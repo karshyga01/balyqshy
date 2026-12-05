@@ -1,0 +1,61 @@
+import type { Lang } from '../lib/types';
+
+export type RouteKey = 'home' | 'bans' | 'ban' | 'forecasts' | 'forecast' | 'rules' | 'guides' | 'article' | 'privacy';
+
+/** Article sections, named by their ru segment. */
+export type ArticleSection = 'pravila' | 'gaidy';
+
+/** URL prefix per language: ru has none, kk lives under /kk/. */
+const PREFIX: Record<Lang, string> = { ru: '', kk: '/kk' };
+
+/** First path segment of every non-home route. */
+const SEGMENT: Record<Lang, Record<Exclude<RouteKey, 'home' | 'article'>, string>> = {
+  ru: {
+    bans: 'zaprety',
+    ban: 'zaprety',
+    forecasts: 'klev',
+    forecast: 'klev',
+    rules: 'pravila',
+    guides: 'gaidy',
+    privacy: 'konfidentsialnost',
+  },
+  kk: {
+    bans: 'tyiym',
+    ban: 'tyiym',
+    forecasts: 'qabu',
+    forecast: 'qabu',
+    rules: 'erezheler',
+    guides: 'nusqaulyqtar',
+    privacy: 'qupialylyq',
+  },
+};
+
+const SECTION_ROUTE: Record<ArticleSection, 'rules' | 'guides'> = { pravila: 'rules', gaidy: 'guides' };
+
+const NEEDS_SLUG: ReadonlySet<RouteKey> = new Set<RouteKey>(['ban', 'forecast', 'article']);
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/**
+ * Site-relative path with trailing slash.
+ * - `ban`, `forecast`: need `slug` (the slug in `lang`).
+ * - `article`: needs `slug` and `section` ('pravila' | 'gaidy'); the kk section
+ *   segment is translated (erezheler / nusqaulyqtar).
+ * Throws on a missing or malformed slug so broken links fail the build.
+ */
+export function localizedPath(key: RouteKey, lang: Lang, slug?: string, section?: ArticleSection): string {
+  const prefix = PREFIX[lang];
+  if (key === 'home') return `${prefix}/`;
+
+  if (NEEDS_SLUG.has(key)) {
+    if (!slug) throw new Error(`localizedPath: route "${key}" needs a slug`);
+    if (!SLUG_RE.test(slug)) throw new Error(`localizedPath: malformed slug "${slug}"`);
+  }
+
+  if (key === 'article') {
+    if (!section) throw new Error('localizedPath: route "article" needs a section');
+    return `${prefix}/${SEGMENT[lang][SECTION_ROUTE[section]]}/${slug}/`;
+  }
+
+  const base = `${prefix}/${SEGMENT[lang][key]}/`;
+  return NEEDS_SLUG.has(key) ? `${base}${slug}/` : base;
+}
