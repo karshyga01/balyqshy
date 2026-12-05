@@ -2,7 +2,7 @@
 // Imported by src/content.config.ts (build-time validation) and by unit tests
 // (Vitest cannot import `astro:content`, so nothing here may depend on it).
 import { z } from 'astro/zod';
-import type { City, Region } from './types';
+import type { BanRecord, City, Region } from './types';
 
 /** Official fisheries basins of Kazakhstan, stored as stable latin ids. */
 export const BASIN_IDS = [
@@ -53,8 +53,62 @@ export const cityDataSchema = z.strictObject({
   nearbyWaters: z.array(slug).min(1),
 });
 
+const isoDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'date: YYYY-MM-DD')
+  .refine((d) => {
+    const t = new Date(`${d}T00:00:00Z`);
+    return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;
+  }, 'date: not a real calendar date');
+const httpsUrl = z
+  .url()
+  .refine((u) => u.startsWith('https://'), 'url must be https');
+
+const banSourceSchema = z.strictObject({ id: slug, title: text, url: httpsUrl, date: isoDate });
+const banPeriodSchema = z.strictObject({
+  from: isoDate,
+  to: isoDate,
+  scope: z.enum(['full', 'partial']),
+  where: l10n,
+  what: l10n,
+  allowed: l10n.optional(),
+  sourceId: slug,
+});
+
+/** Ban record YAML (entry id = file name; regionId is a cross-file ref checked in unit tests). */
+export const banRecordSchema = z
+  .strictObject({
+    regionId: slug,
+    year: z.number().int().min(2000).max(2100),
+    verification: z.enum(['draft', 'verified']),
+    periods: z.array(banPeriodSchema),
+    sources: z.array(banSourceSchema),
+    checkedAt: isoDate,
+    fines: l10n.optional(),
+    notes: l10n.optional(),
+  })
+  .superRefine((rec, ctx) => {
+    const ids = new Set(rec.sources.map((s) => s.id));
+    if (ids.size !== rec.sources.length) {
+      ctx.addIssue({ code: 'custom', path: ['sources'], message: 'duplicate source id' });
+    }
+    rec.periods.forEach((p, i) => {
+      if (p.from > p.to) ctx.addIssue({ code: 'custom', path: ['periods', i, 'to'], message: 'from must be <= to' });
+      if (!ids.has(p.sourceId)) {
+        ctx.addIssue({ code: 'custom', path: ['periods', i, 'sourceId'], message: `unknown sourceId "${p.sourceId}"` });
+      }
+      if (p.from.slice(0, 4) !== String(rec.year) && p.to.slice(0, 4) !== String(rec.year)) {
+        ctx.addIssue({ code: 'custom', path: ['periods', i], message: 'period must touch the record year' });
+      }
+    });
+    if (rec.verification === 'verified' && rec.periods.length > 0 && rec.sources.length === 0) {
+      ctx.addIssue({ code: 'custom', path: ['sources'], message: 'verified record needs sources' });
+    }
+  });
+
 export type RegionData = z.infer<typeof regionDataSchema>;
 export type CityData = z.infer<typeof cityDataSchema>;
+export type BanRecordData = z.infer<typeof banRecordSchema>;
 
 // Compile-time guarantee that the schemas and the shared interfaces stay in sync.
 // (Region.basins is the wider string[]; the schema narrows it to BasinId[].)
@@ -64,4 +118,5 @@ type WithId<T> = { id: string } & T;
 const regionFits: Assignable<WithId<RegionData>, Region> = true;
 const regionKeys: Exact<keyof WithId<RegionData>, keyof Region> = true;
 const cityMatches: Exact<WithId<CityData>, City> = true;
-void [regionFits, regionKeys, cityMatches];
+const banMatches: Exact<BanRecordData, BanRecord> = true;
+void [regionFits, regionKeys, cityMatches, banMatches];

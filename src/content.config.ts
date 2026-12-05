@@ -1,6 +1,7 @@
+import { existsSync, readdirSync } from 'node:fs';
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { cityDataSchema, entryIdFromPath, regionDataSchema } from './lib/schemas';
+import { banRecordSchema, cityDataSchema, entryIdFromPath, regionDataSchema } from './lib/schemas';
 
 // Entry id = file name. (The default glob id would use `data.slug`, which here is an
 // object per language and would collapse every entry to "[object Object]".)
@@ -16,4 +17,15 @@ const cities = defineCollection({
   schema: cityDataSchema,
 });
 
-export const collections = { regions, cities };
+// Ban records. E2E runs (BALYQSHY_TEST=1) read fixtures instead of real data.
+const bansDir = process.env.BALYQSHY_TEST === '1' ? './tests/fixtures/data/bans' : './src/data/bans';
+const hasBanFiles = existsSync(bansDir) && readdirSync(bansDir).some((f) => f.endsWith('.yaml'));
+const bans = defineCollection({
+  // An empty directory makes the glob loader warn on every build; use a no-op loader instead.
+  loader: hasBanFiles
+    ? glob({ pattern: '*.yaml', base: bansDir, generateId })
+    : { name: 'empty-bans', load: async () => {} },
+  schema: banRecordSchema,
+});
+
+export const collections = { regions, cities, bans };

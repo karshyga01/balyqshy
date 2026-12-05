@@ -31,3 +31,46 @@ export interface City {
   /** Water body ids, e.g. 'irtysh', 'kapshagai'. */
   nearbyWaters: string[];
 }
+
+/** Official document a ban period is based on. */
+export interface BanSource {
+  id: string;
+  title: string;
+  /** https URL of the document. */
+  url: string;
+  date: ISODate;
+}
+
+/** One closed-season period; `from` and `to` are inclusive. */
+export interface BanPeriod {
+  from: ISODate;
+  to: ISODate;
+  /** full = fishing banned everywhere in `where`; partial = banned only for some waters/methods. */
+  scope: 'full' | 'partial';
+  where: L10n;
+  what: L10n;
+  /** What is still allowed during a partial ban. */
+  allowed?: L10n;
+  /** Id of an entry in the record's `sources`. */
+  sourceId: string;
+}
+
+/** Ban rules of one region for one year. Data: src/data/bans/<id>.yaml */
+export interface BanRecord {
+  regionId: string;
+  year: number;
+  /** Only 'verified' records are ever shown or used. */
+  verification: 'draft' | 'verified';
+  periods: BanPeriod[];
+  sources: BanSource[];
+  checkedAt: ISODate;
+  fines?: L10n;
+  notes?: L10n;
+}
+
+export type BanStatus =
+  | { kind: 'banned' | 'partial'; year: number; period: BanPeriod; record: BanRecord }
+  | { kind: 'allowed'; year: number; record: BanRecord; next?: BanPeriod }
+  /** No verified record for the current year: last year's periods shifted +1 year, never "allowed". */
+  | { kind: 'reference'; lastYear: number; wouldBe: 'banned' | 'partial' | 'free'; period?: BanPeriod; record: BanRecord }
+  | { kind: 'unknown' };
