@@ -116,7 +116,7 @@ docs/mockups/*.html           — макеты для выбора вида
 ### Task 3: Типы, i18n и справочные данные (регионы, города)
 
 **Files:**
-- Create: `src/lib/types.ts`, `src/i18n/ru.ts`, `src/i18n/kk.ts`, `src/i18n/routes.ts`, `src/content.config.ts`, `src/data/regions/*.yaml` (20), `src/data/cities/*.yaml` (20)
+- Create: `src/lib/types.ts`, `src/lib/schemas.ts` (все Zod-схемы данных, `import { z } from 'astro/zod'`; импортируются и `content.config.ts`, и тестами — Vitest не умеет `astro:content`), `src/i18n/ru.ts`, `src/i18n/kk.ts`, `src/i18n/routes.ts`, `src/content.config.ts`, `src/data/regions/*.yaml` (20), `src/data/cities/*.yaml` (20)
 - Test: `tests/unit/i18n.test.ts`, `tests/unit/data-integrity.test.ts`
 
 **Interfaces:**
@@ -126,7 +126,7 @@ docs/mockups/*.html           — макеты для выбора вида
   export type Lang = 'ru' | 'kk';
   export type ISODate = string; // 'YYYY-MM-DD'
   export type L10n = Record<Lang, string>;
-  export interface Region { slug: L10n; name: L10n; nameIn: L10n /* «в Карагандинской области» / «Қарағанды облысында» */; basins: string[]; }
+  export interface Region { id: string /* = имя файла */; slug: L10n; name: L10n; nameIn: L10n /* «в Карагандинской области» / «Қарағанды облысында» */; basins: string[]; }
   export interface City { id: string; slug: L10n; name: L10n; regionId: string; lat: number; lon: number; description: L10n; nearbyWaters: string[]; }
   // src/i18n/routes.ts
   export type RouteKey = 'home' | 'bans' | 'ban' | 'forecasts' | 'forecast' | 'rules' | 'guides' | 'article' | 'privacy';
@@ -302,7 +302,7 @@ docs/mockups/*.html           — макеты для выбора вида
 ### Task 7: Модели представления для страниц
 
 **Files:**
-- Create: `src/lib/bans/view.ts`, `src/lib/forecast/view.ts`
+- Create: `src/lib/bans/view.ts`, `src/lib/forecast/compute.ts`, `src/lib/forecast/view.ts`
 - Test: `tests/unit/views.test.ts`
 
 **Interfaces:**
@@ -313,7 +313,9 @@ docs/mockups/*.html           — макеты для выбора вида
   export function buildBanView(status: BanStatus, lang: Lang, region: Region, today: ISODate): BanView;
   export interface ForecastDayView { date: ISODate; weekday: string; stars: number; label: string; reason: string; bestWindows: string[]; tempMean: number; windMax: number; pressureMean: number; pressureTrend: 'up'|'down'|'flat'; precipSum: number; moonPhaseName: string; sunrise: string; sunset: string /* 'HH:MM' Алматы */; }
   export interface ForecastView { available: boolean; updatedAt?: string /* 'DD.MM HH:MM' Алматы */; stale: boolean; days: ForecastDayView[] /* до 5 */; attribution: string; }
-  export function buildForecastView(met: MetResult | null, city: City, lang: Lang): ForecastView;
+  export type ScoredDay = DayWeather & { bite: BiteResult; sunrise: Date; sunset: Date; moonPhase: number };
+  export function computeDays(met: MetResult | null, city: City, now: Date): ScoredDay[]; // compute.ts: toDays → только дни с даты todayInKz(now) → sunMoon → scoreDay (prevDay = предыдущий день ряда); не более 5
+  export function buildForecastView(met: MetResult | null, city: City, lang: Lang, now: Date): ForecastView; // использует computeDays
   ```
 - Цвета: `banned` → red; `partial` → amber; `allowed` → green; `reference` и `unknown` → **neutral** (всегда).
 
@@ -373,7 +375,7 @@ docs/mockups/*.html           — макеты для выбора вида
 
 **Files:**
 - Create: `src/pages/zaprety/index.astro`, `src/pages/zaprety/[slug].astro`, `src/pages/kk/tyiym/index.astro`, `src/pages/kk/tyiym/[slug].astro`, `src/components/bans/BanPage.astro` (общая разметка для обоих языков), `src/components/bans/BanStatusIsland.ts` (клиентский скрипт ≤ 3 КБ)
-- Test: `tests/e2e/bans.spec.ts`, фикстура `src/data/bans/karaganda-2026.yaml` (реальная запись из Task 15; до неё — тестовая запись со статусом `verified` и пометкой `notes: TEST`, удаляется в Task 15)
+- Test: `tests/e2e/bans.spec.ts`, фикстуры `tests/fixtures/data/bans/*.yaml` (verified-запись `karaganda-2026` и запись прошлого года для `pavlodar`). Коллекция `bans` подключает этот каталог **только при `BALYQSHY_TEST=1`** (в `content.config.ts` — второй glob-loader по условию env) и тогда игнорирует `src/data/bans/`. E2E собираются с `BALYQSHY_TEST=1 BALYQSHY_MET_FIXTURE=1`.
 
 **Interfaces:**
 - Consumes: `getBanStatus`, `buildBanView`, `todayInKz`, `Base.astro`
@@ -390,7 +392,7 @@ docs/mockups/*.html           — макеты для выбора вида
   test('index lists 20 regions with status chips', ...);
   test('FAQPage JSON-LD parses', ...);
   ```
-- [ ] **Step 2:** Run: `npm run build && npx playwright test tests/e2e/bans.spec.ts`. Expected: FAIL.
+- [ ] **Step 2:** Run: `BALYQSHY_TEST=1 BALYQSHY_MET_FIXTURE=1 npm run build && npx playwright test tests/e2e/bans.spec.ts`. Expected: FAIL.
 - [ ] **Step 3:** Реализовать страницы. Для каждого региона под шапкой ссылки на прогноз клёва его городов.
 - [ ] **Step 4:** Run: тот же. Expected: PASS.
 - [ ] **Step 5:** Commit: `feat: ban pages ru/kk with live status island`.
@@ -405,8 +407,8 @@ docs/mockups/*.html           — макеты для выбора вида
 
 **Interfaces:**
 - Consumes: `getForecast`, `toDays`, `sunMoon`, `scoreDay`, `buildForecastView`, `getBanStatus`
-- Produces: `export async function loadCityForecast(city: City): Promise<{ met: MetResult | null; days: (DayWeather & { bite: BiteResult })[] }>` — один запрос MET на город за сборку (кэш на уровне модуля), используется и главной (Task 11).
-- Тестовый режим (в `load.ts`, не в `getForecast`): при `BALYQSHY_MET_FIXTURE=1` для всех городов берётся `tests/fixtures/met-karaganda.json`, при `BALYQSHY_MET_FIXTURE=missing` — `null`. E2E не ходят в сеть.
+- Produces: `export async function loadCityForecast(city: City, now?: Date): Promise<{ met: MetResult | null; days: ScoredDay[] }>` — один запрос MET на город за сборку (кэш на уровне модуля), дни через `computeDays` (Task 7); используется и главной (Task 11).
+- Тестовый режим (в `load.ts`, не в `getForecast`): при `BALYQSHY_MET_FIXTURE=1` для всех городов берётся `tests/fixtures/met-karaganda.json` (с `fetchedAt` из файла, `stale: false`), **кроме города `zhezkazgan` — для него `null`**. E2E не ходят в сеть. Для детерминизма страницы в тестовом режиме используют `now` = `BALYQSHY_NOW` (ISO), если задано.
 - H1: «Прогноз клёва в {город} на 5 дней» / «{город}: балықтың қабу болжамы 5 күнге». На странице:
   - пояснение «Как считается оценка» с весами из `weights.ts`;
   - описание города;
@@ -417,11 +419,11 @@ docs/mockups/*.html           — макеты для выбора вида
   ```ts
   test('city page shows 5 days with stars and updated time', ...);
   test('shows MET attribution and "это ориентир" note', ...);
-  test('unavailable forecast renders fallback text, page still 200', ...); // фикстура null через BALYQSHY_MET_FIXTURE=missing
+  test('unavailable forecast renders fallback text, page still 200', ...); // /klev/zhezkazgan/ в режиме фикстуры
   test('links to region ban page', ...);
   test('index lists 20 cities', ...);
   ```
-- [ ] **Step 2:** Run: `BALYQSHY_MET_FIXTURE=1 npm run build && npx playwright test tests/e2e/forecast.spec.ts`. Expected: FAIL.
+- [ ] **Step 2:** Run: `BALYQSHY_TEST=1 BALYQSHY_MET_FIXTURE=1 npm run build && npx playwright test tests/e2e/forecast.spec.ts`. Expected: FAIL.
 - [ ] **Step 3:** Реализовать страницы.
 - [ ] **Step 4:** Run: тот же. Expected: PASS.
 - [ ] **Step 5:** Commit: `feat: forecast pages ru/kk`.
@@ -431,8 +433,8 @@ docs/mockups/*.html           — макеты для выбора вида
 ### Task 11: Главная страница с выбором города
 
 **Files:**
-- Create: `src/pages/index.astro` (заменить заглушку), `src/pages/kk/index.astro`, `src/components/home/CityPicker.ts` (≤ 4 КБ)
-- Test: `tests/e2e/home.spec.ts`
+- Create: `src/pages/index.astro` (заменить заглушку), `src/pages/kk/index.astro`, `src/components/home/CityPicker.ts` (≤ 4 КБ), `src/lib/season.ts` (`export function seasonFor(d: ISODate): 'winter' | 'spring' | 'summer' | 'autumn'`)
+- Test: `tests/e2e/home.spec.ts`, `tests/unit/season.test.ts`
 
 **Interfaces:**
 - Consumes: `loadCityForecast`, `buildBanView`, `getBanStatus`
@@ -444,9 +446,9 @@ docs/mockups/*.html           — макеты для выбора вида
   test('default city Astana', ...);
   test('choosing Karaganda persists after reload', ...);
   test('localStorage throwing → still renders Astana', async ({ page }) => { await page.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); }); ... });
-  test('winter season block in December', ...); // фиксированная дата через page.clock.setFixedTime
+  // season.test.ts: seasonFor('2026-12-06')==='winter', '2027-03-01'→'spring', '2027-06-01'→'summer', '2027-09-01'→'autumn', '2027-02-28'→'winter' (блок выбирается при сборке)
   ```
-- [ ] **Step 2:** Run: `BALYQSHY_MET_FIXTURE=1 npm run build && npx playwright test tests/e2e/home.spec.ts`. Expected: FAIL.
+- [ ] **Step 2:** Run: `BALYQSHY_TEST=1 BALYQSHY_MET_FIXTURE=1 npm run build && npx vitest run tests/unit/season.test.ts && npx playwright test tests/e2e/home.spec.ts`. Expected: FAIL.
 - [ ] **Step 3:** Реализовать.
 - [ ] **Step 4:** Run: тот же. Expected: PASS.
 - [ ] **Step 5:** Commit: `feat: home page with city picker`.
@@ -457,7 +459,7 @@ docs/mockups/*.html           — макеты для выбора вида
 
 **Files:**
 - Create: коллекция `articles` в `src/content.config.ts`, `src/pages/[section]/[slug].astro`, `src/pages/kk/[section]/[slug].astro`, `src/pages/pravila/index.astro`, `src/pages/gaidy/index.astro` (+ kk), `src/components/ArticleLayout.astro`
-- Test: `tests/e2e/articles.spec.ts`, тестовые статьи `src/content/articles/ru/_test-*.mdoc` (исключаются из продакшена фильтром `slug.startsWith('_test')`, если `BALYQSHY_TEST` не задан)
+- Test: `tests/e2e/articles.spec.ts`, тестовые статьи `tests/fixtures/data/articles/{ru,kk}/*.mdoc` — подключаются вместо `src/content/articles/` только при `BALYQSHY_TEST=1` (тот же приём, что для `bans` в Task 9).
 
 **Interfaces:**
 - Схема статьи: `{ title: string; description: string; section: 'pravila' | 'gaidy'; level?: 'novichok' | 'lyubitel' | 'fishki'; status: 'draft' | 'published'; updatedAt: ISODate; translationKey: string; regions?: string[]; sources?: { title: string; url: string }[] }`. Пара RU/KZ связывается через `translationKey`.
@@ -472,7 +474,7 @@ docs/mockups/*.html           — макеты для выбора вида
   test('pravila article has disclaimer and sources', ...);
   test('level badge rendered for guides', ...);
   ```
-- [ ] **Step 2:** Run: `BALYQSHY_TEST=1 npm run build && npx playwright test tests/e2e/articles.spec.ts`. Expected: FAIL.
+- [ ] **Step 2:** Run: `BALYQSHY_TEST=1 BALYQSHY_MET_FIXTURE=1 npm run build && npx playwright test tests/e2e/articles.spec.ts`. Expected: FAIL.
 - [ ] **Step 3:** Реализовать.
 - [ ] **Step 4:** Run: тот же. Expected: PASS.
 - [ ] **Step 5:** Commit: `feat: articles with translation pairing`.
@@ -497,7 +499,7 @@ docs/mockups/*.html           — макеты для выбора вида
 - [ ] **Step 2:** Run: `npx vitest run tests/unit/keystatic-parity.test.ts`. Expected: FAIL.
 - [ ] **Step 3:** Реализовать конфиг.
 - [ ] **Step 4:** Run: тест PASS; `npm run dev` → открыть `/keystatic`, создать и удалить тестовую статью (локальный режим). Expected: файл появился и исчез в `src/content/articles/ru/`.
-- [ ] **Step 5:** Run: `npm run build`, затем убедиться, что в `dist/` все публичные страницы — `.html`. Expected: 20 + 20 страниц запретов (ru+kk), 20 + 20 страниц клёва.
+- [ ] **Step 5:** Обновить `playwright.config.ts`, если адаптер изменил структуру `dist/`: e2e должны по-прежнему обслуживать собранные статические файлы, все прежние e2e — зелёные. Run: `npm run build`, затем убедиться, что все публичные страницы в выходном каталоге — `.html`. Expected: 20 + 20 страниц запретов (ru+kk), 20 + 20 страниц клёва.
 - [ ] **Step 6:** Commit: `feat: keystatic admin`.
 
 ---
@@ -538,7 +540,7 @@ docs/mockups/*.html           — макеты для выбора вида
   test('og:image resolves to 1200x630 png');
   test('unknown url → 404 page in ru with links to sections');
   ```
-- [ ] **Step 2:** Run: `BALYQSHY_MET_FIXTURE=1 npm run build && npx vitest run tests/unit/headers.test.ts tests/unit/budget.test.ts && npx playwright test tests/e2e/seo.spec.ts`. Expected: FAIL.
+- [ ] **Step 2:** Run: `BALYQSHY_TEST=1 BALYQSHY_MET_FIXTURE=1 npm run build && npx vitest run tests/unit/headers.test.ts tests/unit/budget.test.ts && npx playwright test tests/e2e/seo.spec.ts`. Expected: FAIL.
 - [ ] **Step 3:** Реализовать файлы. Политику конфиденциальности написать простым языком: какие данные собирает Метрика, зачем, как отказаться, контакт.
 - [ ] **Step 4:** Run: тот же. Expected: PASS.
 - [ ] **Step 5 [владелец]:**
@@ -554,13 +556,12 @@ docs/mockups/*.html           — макеты для выбора вида
 ### Task 15: Данные запретов по 20 регионам
 
 **Files:**
-- Create: `src/data/bans/<regionId>-2026.yaml` × 20; удалить тестовую запись из Task 9
+- Create: `src/data/bans/<regionId>-2026.yaml` × 20
 - Test: существующие схема-тесты + `tests/unit/bans-data.test.ts`
 
 - [ ] **Step 1: Write failing test** `bans-data.test.ts`:
   - для каждого из 20 регионов есть файл `-2026.yaml`;
-  - у каждого периода есть `sourceId` и `https`-URL;
-  - в данных нет `notes: TEST`.
+  - у каждого периода есть `sourceId` и `https`-URL.
 - [ ] **Step 2:** Run: `npx vitest run tests/unit/bans-data.test.ts`. Expected: FAIL.
 - [ ] **Step 3:** Собрать сроки 2026 года:
   - приказ МСХ РК № 78 от 03.03.2026 (prg.kz / zakon.uchet.kz / adilet.zan.kz);
