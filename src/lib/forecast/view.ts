@@ -34,7 +34,6 @@ export interface ForecastView {
 }
 
 const round1 = (x: number) => Math.round(x * 10) / 10;
-const LOCALE = { ru: 'ru-RU', kk: 'kk-KZ' } as const;
 
 export function buildForecastView(met: MetResult | null, city: City, lang: Lang, now: Date): ForecastView {
   const attribution = t(lang, 'met.attribution');
@@ -42,14 +41,13 @@ export function buildForecastView(met: MetResult | null, city: City, lang: Lang,
   if (!met || scored.length === 0) return { available: false, stale: met?.stale ?? false, days: [], attribution };
 
   const series = toDays(met.points);
-  const weekday = new Intl.DateTimeFormat(LOCALE[lang], { weekday: 'long', timeZone: 'UTC' });
 
   const days = scored.map((d): ForecastDayView => {
     const prev = series[series.findIndex((x) => x.date === d.date) - 1];
     const delta = prev ? d.pressureMean - prev.pressureMean : d.pressureLast - d.pressureFirst;
     return {
       date: d.date,
-      weekday: weekday.format(new Date(`${d.date}T12:00:00Z`)),
+      weekday: t(lang, `weekday.${new Date(`${d.date}T12:00:00+05:00`).getUTCDay()}` as DictKey),
       stars: d.bite.stars,
       label: t(lang, `bite.${d.bite.stars}` as DictKey),
       reason: t(lang, d.bite.reasonKey as DictKey),

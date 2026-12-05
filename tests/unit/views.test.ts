@@ -52,6 +52,19 @@ describe('buildBanView', () => {
     expect(v.periods[0].from).toBe('01.04.2026');
   });
 
+  test('reference active shows original last-year dates', () => {
+    const v = view('2027-04-15');
+    expect(v.active[0].from).toBe('01.04.2026');
+    expect(v.active[0].to).toBe('31.05.2026');
+  });
+
+  test('kk reference: banner has year, no permission wording', () => {
+    const v = view('2027-03-01', 'kk');
+    expect(v.tone).toBe('neutral');
+    expect(v.banner).toContain('2027');
+    expect(`${v.headline} ${v.banner}`).not.toMatch(/мүмкін|рұқсат/i);
+  });
+
   test('reference stays neutral even when it would be free', () => {
     const v = view('2027-08-01');
     expect(v.tone).toBe('neutral');
@@ -157,6 +170,8 @@ describe('forecast views', () => {
     expect(['up', 'down', 'flat']).toContain(d.pressureTrend);
     expect(d.label).toMatch(/клёв/);
     expect(d.bestWindows).toHaveLength(2);
+    expect(d.weekday).toBe('Понедельник');
+    expect(buildForecastView(met, city, 'kk', now).days[0].weekday).toBe('Дүйсенбі');
     expect(buildForecastView(met, city, 'kk', now).days[0].label).toMatch(/Қабу/);
   });
 });

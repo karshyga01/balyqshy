@@ -46,6 +46,13 @@ export const kk: Dict = {
   'bite.reason.moon': 'Айдың фазасы қолайсыз',
   'bite.reason.good': 'Ауа райы тұрақты',
 
+  'weekday.0': 'Жексенбі',
+  'weekday.1': 'Дүйсенбі',
+  'weekday.2': 'Сейсенбі',
+  'weekday.3': 'Сәрсенбі',
+  'weekday.4': 'Бейсенбі',
+  'weekday.5': 'Жұма',
+  'weekday.6': 'Сенбі',
   'moon.0': 'Жаңа ай',
   'moon.1': 'Өсіп келе жатқан ай (орақ)',
   'moon.2': 'Бірінші ширек',

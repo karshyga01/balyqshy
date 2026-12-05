@@ -1,5 +1,6 @@
 // View model for ban pages: pages render only what this returns; all texts come from the dictionaries.
 import { t } from '../../i18n';
+import { shiftYear } from '../dates';
 import type { BanPeriod, BanRecord, BanSource, BanStatus, ISODate, Lang, Region } from '../types';
 
 export interface BanPeriodView {
@@ -61,7 +62,19 @@ export function buildBanView(
     source: sourceOf(p),
   });
 
-  const activePeriods = status.kind === 'unknown' || status.kind === 'allowed' ? [] : status.active;
+  // Reference mode: status.active holds last year's periods shifted +1 year; show the original dates.
+  const unshift = (p: BanPeriod): BanPeriod =>
+    status.kind !== 'reference'
+      ? p
+      : (status.record.periods.find(
+          (o) =>
+            o.scope === p.scope &&
+            o.sourceId === p.sourceId &&
+            shiftYear(o.from, 1) === p.from &&
+            shiftYear(o.to, 1) === p.to,
+        ) ?? p);
+  const activePeriods =
+    status.kind === 'unknown' || status.kind === 'allowed' ? [] : status.active.map(unshift);
   const active = activePeriods.map(toView);
   const periods = shown ? [...shown.periods].sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0)).map(toView) : [];
 
