@@ -94,12 +94,39 @@ describe('getBanStatus', () => {
     expect(getBanStatus([record(2026, 'draft', [])], 'karaganda', '2026-04-15').kind).toBe('unknown');
   });
   test('record older than last year → unknown', () => expect(getBanStatus(recs, 'karaganda', '2028-04-15').kind).toBe('unknown'));
-  test('verified record with no periods → allowed', () => {
-    expect(getBanStatus([record(2026, 'verified', [])], 'karaganda', '2026-04-15')).toMatchObject({ kind: 'allowed' });
+  test('two overlapping partial periods are both reported, strictest first', () => {
+    const a = period('2026-04-01', '2026-04-30', 'partial');
+    const b = period('2026-03-15', '2026-04-20', 'partial');
+    const c = period('2026-04-10', '2026-04-12', 'full');
+    const s = getBanStatus([record(2026, 'verified', [a, b])], 'karaganda', '2026-04-15');
+    if (s.kind !== 'partial') expect.unreachable();
+    else {
+      expect(s.active).toHaveLength(2);
+      expect(s.active[0]).toBe(b);
+      expect(s.period).toBe(s.active[0]);
+    }
+    const s2 = getBanStatus([record(2026, 'verified', [a, b, c])], 'karaganda', '2026-04-11');
+    if (s2.kind !== 'banned') expect.unreachable();
+    else expect(s2.active.map((p) => p.scope)).toEqual(['full', 'partial', 'partial']);
+  });
+  test('reference mode reports shifted active periods', () => {
+    const s = getBanStatus(recs, 'karaganda', '2027-04-15');
+    if (s.kind !== 'reference') expect.unreachable();
+    else expect(s.active).toHaveLength(1);
+    const f = getBanStatus(recs, 'karaganda', '2027-03-01');
+    if (f.kind !== 'reference') expect.unreachable();
+    else expect(f.active).toEqual([]);
+  });
+  test('reference mode: last year ban still in force in January is a real ban', () => {
+    const r = record(2026, 'verified', [period('2026-11-01', '2027-03-01', 'full')]);
+    const s = getBanStatus([r], 'karaganda', '2027-01-15');
+    expect(s).toMatchObject({ kind: 'banned', year: 2026, record: r });
+    const after = getBanStatus([r], 'karaganda', '2027-03-02');
+    expect(after).toMatchObject({ kind: 'reference', wouldBe: 'free' });
   });
   test('period spilling over New Year still bans in January of verified next year', () => {
     const r26 = record(2026, 'verified', [period('2026-12-20', '2027-01-10', 'full')]);
-    const r27 = record(2027, 'verified', []);
+    const r27 = record(2027, 'verified', [period('2027-04-01', '2027-05-01', 'full')]);
     expect(getBanStatus([r26, r27], 'karaganda', '2027-01-05')).toMatchObject({ kind: 'banned' });
     expect(getBanStatus([r26, r27], 'karaganda', '2027-01-11').kind).toBe('allowed');
   });
@@ -114,6 +141,19 @@ describe('banRecordSchema', () => {
   test('rejects from > to', () => {
     const bad = { ...valid, periods: [period('2026-05-01', '2026-04-01', 'full')] };
     expect(banRecordSchema.safeParse(bad).success).toBe(false);
+  });
+  test('rejects a period that starts in another year', () => {
+    const bad = { ...valid, periods: [period('2025-12-20', '2026-01-10', 'full')] };
+    expect(banRecordSchema.safeParse(bad).success).toBe(false);
+    const late = { ...valid, periods: [period('2026-12-20', '2028-01-10', 'full')] };
+    expect(banRecordSchema.safeParse(late).success).toBe(false);
+    const ok = { ...valid, periods: [period('2026-12-20', '2027-01-10', 'full')] };
+    expect(banRecordSchema.safeParse(ok).success).toBe(true);
+  });
+  test('verified record needs periods and sources; draft may be empty', () => {
+    expect(banRecordSchema.safeParse({ ...valid, periods: [] }).success).toBe(false);
+    expect(banRecordSchema.safeParse({ ...valid, periods: [], verification: 'draft' }).success).toBe(true);
+    expect(banRecordSchema.safeParse({ ...valid, sources: [], periods: [] }).success).toBe(false);
   });
   test('rejects unknown sourceId', () => {
     const bad = { ...valid, periods: [period('2026-04-01', '2026-05-01', 'full', { sourceId: 'nope' })] };

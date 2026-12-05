@@ -24,7 +24,7 @@ const bans = defineCollection({
   // An empty directory makes the glob loader warn on every build; use a no-op loader instead.
   loader: hasBanFiles
     ? glob({ pattern: '*.yaml', base: bansDir, generateId })
-    : { name: 'empty-bans', load: async () => {} },
+    : { name: 'empty-bans', load: async ({ store }) => store.clear() },
   schema: banRecordSchema,
 });
 

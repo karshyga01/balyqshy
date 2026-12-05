@@ -97,12 +97,20 @@ export const banRecordSchema = z
       if (!ids.has(p.sourceId)) {
         ctx.addIssue({ code: 'custom', path: ['periods', i, 'sourceId'], message: `unknown sourceId "${p.sourceId}"` });
       }
-      if (p.from.slice(0, 4) !== String(rec.year) && p.to.slice(0, 4) !== String(rec.year)) {
-        ctx.addIssue({ code: 'custom', path: ['periods', i], message: 'period must touch the record year' });
+      if (Number(p.from.slice(0, 4)) !== rec.year) {
+        ctx.addIssue({ code: 'custom', path: ['periods', i, 'from'], message: 'period must start in the record year' });
+      }
+      if (Number(p.to.slice(0, 4)) > rec.year + 1) {
+        ctx.addIssue({ code: 'custom', path: ['periods', i, 'to'], message: 'period may end at most in the next year' });
       }
     });
-    if (rec.verification === 'verified' && rec.periods.length > 0 && rec.sources.length === 0) {
-      ctx.addIssue({ code: 'custom', path: ['sources'], message: 'verified record needs sources' });
+    if (rec.verification === 'verified') {
+      if (rec.periods.length === 0) {
+        ctx.addIssue({ code: 'custom', path: ['periods'], message: 'verified record needs at least one period' });
+      }
+      if (rec.sources.length === 0) {
+        ctx.addIssue({ code: 'custom', path: ['sources'], message: 'verified record needs at least one source' });
+      }
     }
   });
 

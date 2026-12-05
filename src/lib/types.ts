@@ -69,8 +69,9 @@ export interface BanRecord {
 }
 
 export type BanStatus =
-  | { kind: 'banned' | 'partial'; year: number; period: BanPeriod; record: BanRecord }
+  /** `active` = every period covering today, strictest first (full before partial, then earlier `from`); `period` = active[0]. */
+  | { kind: 'banned' | 'partial'; year: number; period: BanPeriod; active: BanPeriod[]; record: BanRecord }
   | { kind: 'allowed'; year: number; record: BanRecord; next?: BanPeriod }
   /** No verified record for the current year: last year's periods shifted +1 year, never "allowed". */
-  | { kind: 'reference'; lastYear: number; wouldBe: 'banned' | 'partial' | 'free'; period?: BanPeriod; record: BanRecord }
+  | { kind: 'reference'; lastYear: number; wouldBe: 'banned' | 'partial' | 'free'; period?: BanPeriod; /** shifted periods covering today; empty when 'free' */ active: BanPeriod[]; record: BanRecord }
   | { kind: 'unknown' };
