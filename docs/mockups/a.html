@@ -1,0 +1,600 @@
+<!doctype html>
+<!--
+  Balyqshy — макет A «Природа Казахстана»
+  ======================================
+  Тёмная тема: глубокая сине-бирюзовая вода, тёплый песок, акцент цвета рассвета.
+  Запоминающийся элемент: рассвет на горизонте, отражение солнца в воде = оценка клёва (5 бликов, горят 3).
+
+  DESIGN TOKENS (для переноса в CHOICE.md / Task 8)
+  -------------------------------------------------
+  Цвета (hex):
+    --deep      #082A31   фон страницы (глубокая вода)
+    --water     #0F3F48   поверхность карточек
+    --water-2   #155763   приподнятая поверхность, ховер, поля
+    --teal      #3FB5B0   ссылки, данные, фокус
+    --foam      #BFE8E2   светлый бирюзовый (иконки на тёмном)
+    --sand      #E8D6B3   тёплый песок: нейтральные плашки, частичный запрет
+    --text      #F4ECDD   основной текст (песочно-белый)
+    --muted     #A3BDBB   вторичный текст
+    --sun       #FF9D5C   рассвет, акцент (кнопки, «горящие» блики)
+    --sun-2     #FFCB6B   рассвет, светлая часть градиента
+    --ok        #7BD8A6   статус «можно» (только при проверенных данных текущего года)
+    --ban       #FF8A6B   статус «полный запрет»
+    --line      rgba(232,214,179,.14)  линии и рамки
+    Небо (градиент героя): #0A2A3A → #1C4F63 → #C9875F → #FFCB6B
+  Шрифт: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", system-ui,
+         -apple-system, "Roboto", "Noto Sans", sans-serif
+         (в продакшене — самостоятельно хостируемый шрифт с казахской кириллицей, напр. Manrope/Golos/Onest)
+    Шкала: 13 / 15 / 17 / 20 / 26 / 34 / 48 / 64 px; заголовки 650, трекинг -0.02em; текст 400, 1.55
+  Радиусы: --r-xl 28px (герой, крупные блоки) · --r-l 18px (карточки) · --r-m 12px (поля, таблица) · --r-pill 999px (чипы, кнопки)
+  Тени:   --shadow 0 24px 60px -28px rgba(1,14,18,.85)
+          --glow   0 0 18px rgba(255,157,92,.55)  (только «горящие» блики)
+  Иконки: линейные, 24×24, stroke 1.75, скругленные концы.
+-->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Balyqshy — макет A «Природа Казахстана»</title>
+<style>
+  /* ——— Оболочка презентации (не часть дизайна сайта) ——— */
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #1b1f22; color: #e9ecee; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  .shell-head { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; padding: 14px 24px; background: #15181b; border-bottom: 1px solid #2c3236; }
+  .shell-head h1 { margin: 0; font-size: 16px; font-weight: 600; }
+  .shell-head h1 span { color: #9aa5ac; font-weight: 400; }
+  .tabs { display: flex; gap: 4px; padding: 3px; background: #23282c; border-radius: 10px; }
+  .tabs button { font: inherit; color: #c9d1d6; background: none; border: 0; padding: 7px 14px; border-radius: 8px; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: #e9ecee; color: #15181b; }
+  .tabs button:focus-visible { outline: 2px solid #6cc4ff; outline-offset: 2px; }
+  .specimen { margin: 0 0 0 auto; color: #9aa5ac; font-size: 14px; }
+  .specimen b { color: #e9ecee; font-weight: 500; letter-spacing: .04em; }
+  .stage { display: grid; grid-template-columns: 414px minmax(0, 1fr); gap: 32px; padding: 28px 24px 64px; align-items: start; }
+  figure { margin: 0; }
+  figcaption { color: #9aa5ac; font-size: 13px; margin: 0 0 10px; }
+  .bezel { width: 414px; padding: 12px; background: #050708; border-radius: 44px; box-shadow: 0 0 0 1px #33393d, 0 30px 60px -30px #000; }
+  .bezel iframe { display: block; width: 390px; border: 0; border-radius: 32px; background: #000; }
+  .browser { border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #33393d, 0 30px 60px -30px #000; background: #000; }
+  .browser .bar { display: flex; gap: 8px; align-items: center; padding: 9px 14px; background: #2a2f33; }
+  .browser .bar i { width: 11px; height: 11px; border-radius: 50%; background: #4a5257; }
+  .browser .url { margin-left: 12px; flex: 1; max-width: 560px; padding: 4px 12px; border-radius: 6px; background: #1b1f22; color: #b4bdc2; font-size: 13px; }
+  .scaler { overflow: hidden; }
+  .scaler iframe { display: block; width: 1280px; border: 0; transform-origin: 0 0; }
+  @media (max-width: 1100px) { .stage { grid-template-columns: 1fr; } .bezel { margin: 0 auto; } }
+</style>
+</head>
+<body>
+<header class="shell-head">
+  <h1>Balyqshy <span>— макет A «Природа Казахстана»</span></h1>
+  <div class="tabs" role="tablist" aria-label="Экран">
+    <button role="tab" data-screen="home" aria-selected="true">Главная</button>
+    <button role="tab" data-screen="ban" aria-selected="false">Запрет: Карагандинская область</button>
+  </div>
+  <p class="specimen">Казахские буквы: <b>Әә Ғғ Ққ Ңң Өө Ұұ Үү Һһ Іі</b></p>
+</header>
+<main class="stage">
+  <figure>
+    <figcaption>Телефон, 390 px</figcaption>
+    <div class="bezel"><iframe id="f-phone" title="Мобильная версия" scrolling="no"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>Компьютер, 1280 px (масштабируется под ширину окна)</figcaption>
+    <div class="browser">
+      <div class="bar"><i></i><i></i><i></i><span class="url">balyqshy.kz</span></div>
+      <div class="scaler"><iframe id="f-desk" title="Десктопная версия" scrolling="no"></iframe></div>
+    </div>
+  </figure>
+</main>
+
+<!-- ===================== СТИЛИ САЙТА (направление A) ===================== -->
+<template id="site-css"><style>
+:root {
+  --deep: #082A31; --water: #0F3F48; --water-2: #155763; --teal: #3FB5B0; --foam: #BFE8E2;
+  --sand: #E8D6B3; --text: #F4ECDD; --muted: #A3BDBB; --sun: #FF9D5C; --sun-2: #FFCB6B;
+  --ok: #7BD8A6; --ban: #FF8A6B; --line: rgba(232,214,179,.14);
+  --r-xl: 28px; --r-l: 18px; --r-m: 12px; --r-pill: 999px;
+  --shadow: 0 24px 60px -28px rgba(1,14,18,.85);
+  --glow: 0 0 18px rgba(255,157,92,.55);
+  --font: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Roboto", "Noto Sans", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--deep); }
+body { margin: 0; background: var(--deep); color: var(--text); font: 400 16px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+a { color: var(--teal); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--foam); }
+:focus-visible { outline: 2px solid var(--sun-2); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { margin: 0; font-weight: 650; letter-spacing: -0.02em; line-height: 1.15; }
+h2 { font-size: 20px; }
+p { margin: 0; }
+.ico { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.25em; }
+.wrap { padding: 0 18px; }
+.muted { color: var(--muted); }
+
+/* шапка */
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 18px 8px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; margin-right: auto; }
+.brand .ico { width: 34px; height: 34px; color: var(--sun-2); stroke-width: 1.6; }
+.brand b { display: block; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; }
+.brand small { display: block; color: var(--muted); font-size: 12.5px; }
+.menu { order: 3; width: 100%; display: flex; gap: 4px; overflow-x: auto; margin: 0 -8px; }
+.menu a { color: var(--text); text-decoration: none; padding: 7px 14px; border-radius: var(--r-pill); font-size: 15px; white-space: nowrap; }
+.menu a[aria-current] { background: var(--water-2); }
+.menu a:hover { background: var(--water); }
+.lang { display: flex; padding: 3px; border-radius: var(--r-pill); background: var(--water); font-size: 13px; font-weight: 600; }
+.lang a { color: var(--muted); text-decoration: none; padding: 4px 10px; border-radius: var(--r-pill); }
+.lang a[aria-current] { background: var(--sand); color: var(--deep); }
+
+/* герой: рассвет над водой */
+.hero { --water-h: 172px; position: relative; overflow: hidden; min-height: 560px; margin: 0 10px; border-radius: var(--r-xl);
+  background: linear-gradient(180deg, #0A2A3A 0%, #1C4F63 38%, #C9875F 66%, #FFCB6B 100%); }
+.hero .hills { position: absolute; left: 0; right: 0; bottom: calc(var(--water-h) - 1px); width: 100%; height: 64px; }
+.hero .water { position: absolute; left: 0; right: 0; bottom: 0; height: var(--water-h);
+  background: linear-gradient(180deg, #1E5A63 0%, #0F3F48 45%, #082A31 100%); z-index: 2; }
+.hero .water::before { content: ""; position: absolute; inset: 0; opacity: .5;
+  background: repeating-linear-gradient(180deg, transparent 0 13px, rgba(191,232,226,.07) 13px 14px); }
+.sun { position: absolute; z-index: 1; left: 50%; bottom: calc(var(--water-h) - 46px); width: 92px; height: 92px; margin-left: -46px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #FFF1C9 0%, var(--sun-2) 45%, var(--sun) 100%);
+  box-shadow: 0 0 60px 18px rgba(255,190,110,.45); animation: rise 1.4s cubic-bezier(.2,.7,.2,1) both; }
+.glints { position: absolute; z-index: 3; left: 50%; top: calc(100% - var(--water-h) + 16px); transform: translateX(-50%);
+  list-style: none; margin: 0; padding: 0; display: grid; justify-items: center; gap: 13px; }
+.glints li { height: 7px; border-radius: var(--r-pill); background: rgba(232,214,179,.16); }
+.glints li:nth-child(1) { width: 168px; } .glints li:nth-child(2) { width: 132px; } .glints li:nth-child(3) { width: 100px; }
+.glints li:nth-child(4) { width: 70px; } .glints li:nth-child(5) { width: 44px; }
+.glints li.on { background: linear-gradient(90deg, rgba(255,157,92,0), var(--sun-2) 30%, #FFF1C9 50%, var(--sun-2) 70%, rgba(255,157,92,0)); box-shadow: var(--glow);
+  animation: glint .5s ease-out both; }
+.glints li.on:nth-child(1) { animation-delay: .9s; } .glints li.on:nth-child(2) { animation-delay: 1.05s; } .glints li.on:nth-child(3) { animation-delay: 1.2s; }
+.score { position: absolute; z-index: 3; left: 50%; bottom: 22px; transform: translateX(-50%); text-align: center; white-space: nowrap; color: var(--sand); font-size: 14px; }
+.score b { color: var(--text); font-size: 17px; }
+@keyframes rise { from { transform: translateY(70px); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes glint { from { opacity: 0; transform: scaleX(.3); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sun, .glints li.on { animation: none; } }
+
+.hero-text { position: relative; z-index: 4; padding: 22px 20px 0; }
+.city { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 15px; color: var(--text); cursor: pointer;
+  background: rgba(8,42,49,.55); border: 1px solid rgba(244,236,221,.22); padding: 8px 14px 8px 12px; border-radius: var(--r-pill); backdrop-filter: blur(6px); }
+.city .ico { color: var(--sun-2); }
+.city span { color: var(--muted); }
+.hero h1 { margin-top: 18px; font-size: 40px; line-height: 1.05; letter-spacing: -0.035em; font-weight: 700; max-width: 12ch; }
+.hero .lead { margin-top: 12px; font-size: 16px; color: #E9F1EE; max-width: 34ch; }
+.best { margin-top: 14px; font-size: 15px; color: var(--sand); }
+.best b { color: var(--text); font-weight: 600; }
+
+/* полоса карточек под героем */
+.cards { display: grid; gap: 12px; padding: 12px 10px 0; }
+.card { background: var(--water); border-radius: var(--r-l); padding: 18px; box-shadow: var(--shadow); }
+.card h2 { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.status-big { display: flex; align-items: center; gap: 10px; margin: 8px 0 6px; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: var(--ok); }
+.status-big .ico { width: 30px; height: 30px; stroke-width: 2.2; }
+.card .note { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 16px; border-radius: var(--r-pill); font-weight: 600; font-size: 15px; text-decoration: none;
+  background: var(--sun); color: #2B1407; }
+.btn:hover { background: var(--sun-2); color: #2B1407; }
+.btn.ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px rgba(244,236,221,.3); }
+.btn.ghost:hover { background: var(--water-2); color: var(--text); }
+
+.days { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.days li { text-align: center; padding: 10px 0 8px; border-radius: var(--r-m); background: var(--deep); font-size: 13px; color: var(--muted); }
+.days li[aria-current] { background: var(--water-2); color: var(--text); }
+.days b { display: block; color: var(--text); font-size: 20px; font-weight: 650; margin: 2px 0 4px; }
+.pips { display: inline-flex; gap: 3px; }
+.pips i { width: 5px; height: 5px; border-radius: 50%; background: rgba(232,214,179,.22); }
+.pips i.on { background: var(--sun-2); }
+
+.cond { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; margin: 12px 0 0; }
+.cond div { display: flex; gap: 10px; align-items: flex-start; }
+.cond .ico { color: var(--foam); margin-top: 2px; }
+.cond dt { font-size: 13px; color: var(--muted); }
+.cond dd { margin: 0; font-weight: 600; }
+.cond dd small { display: block; font-weight: 400; font-size: 13px; color: var(--sand); }
+
+/* сезон, города, гайды */
+section.block { padding: 36px 18px 0; }
+section.block > h2 { font-size: 26px; margin-bottom: 14px; }
+.season { position: relative; overflow: hidden; border-radius: var(--r-xl); padding: 24px 20px; background:
+  radial-gradient(120% 90% at 100% 0%, rgba(191,232,226,.18), transparent 60%), linear-gradient(160deg, #155763, #0F3F48 70%); }
+.season h2 { font-size: 26px; }
+.season p { margin-top: 8px; color: #E2ECE9; max-width: 52ch; }
+.season .ice { display: flex; gap: 10px; margin-top: 14px; padding: 12px 14px; border-radius: var(--r-m); background: rgba(8,42,49,.6); font-size: 15px; }
+.season .ice .ico { color: var(--foam); margin-top: 2px; }
+.season .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.chips a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: var(--r-pill); background: var(--water); color: var(--text); text-decoration: none; font-size: 15px; }
+.chips a:hover { background: var(--water-2); }
+.chips .pips i { width: 4px; height: 4px; }
+
+.guides { display: grid; gap: 14px; list-style: none; margin: 0; padding: 0; }
+.guide { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; color: var(--text); text-decoration: none; }
+.guide .art { aspect-ratio: 1; border-radius: var(--r-l); overflow: hidden; }
+.guide .art svg { display: block; width: 100%; height: 100%; }
+.guide h3 { font-size: 17px; font-weight: 600; line-height: 1.3; }
+.guide:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+.level { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: var(--r-pill); font-size: 12.5px; font-weight: 600; }
+.level.new { background: rgba(123,216,166,.16); color: var(--ok); }
+.level.mid { background: rgba(63,181,176,.18); color: var(--foam); }
+.level.pro { background: rgba(255,157,92,.16); color: var(--sun-2); }
+
+/* подвал */
+.foot { margin-top: 48px; padding: 28px 18px 36px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; display: grid; gap: 10px; }
+.foot .kz { color: var(--sand); font-size: 15px; }
+.foot .kz b { color: var(--text); font-weight: 600; letter-spacing: .03em; }
+.sample { display: inline-flex; gap: 8px; align-items: center; color: var(--sand); font-size: 13px; }
+.sample::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: repeating-linear-gradient(45deg, var(--sand) 0 2px, transparent 2px 4px); }
+
+/* ——— страница запрета ——— */
+.crumbs { padding: 6px 18px 0; font-size: 14px; color: var(--muted); }
+.crumbs a { color: var(--muted); }
+.ban-head { padding: 14px 18px 0; }
+.ban-head h1 { font-size: 32px; letter-spacing: -0.03em; line-height: 1.08; max-width: 20ch; }
+.ban-head .sample { margin-top: 12px; }
+.notice { display: flex; gap: 12px; margin: 18px 10px 0; padding: 16px 18px; border-radius: var(--r-l); background: rgba(232,214,179,.09); box-shadow: inset 0 0 0 1px rgba(232,214,179,.35); color: var(--text); }
+.notice .ico { color: var(--sand); width: 22px; height: 22px; margin-top: 1px; }
+.notice p + p { margin-top: 6px; font-size: 14px; color: var(--sand); }
+.notice b { font-weight: 650; }
+
+.ban-grid { display: grid; gap: 12px; padding: 12px 10px 0; }
+.today { background: var(--water); border-radius: var(--r-l); padding: 18px; }
+.today h2 { font-size: 15px; font-weight: 600; color: var(--muted); }
+.today .verdict { margin: 8px 0 6px; font-size: 24px; font-weight: 650; letter-spacing: -0.02em; color: var(--sand); line-height: 1.2; }
+.today .verdict span { display: inline-block; padding: 1px 10px; margin-right: 6px; border-radius: var(--r-pill); font-size: 13px; vertical-align: 4px; background: rgba(232,214,179,.16); }
+.today p.small { font-size: 14px; color: var(--muted); }
+.track { position: relative; margin: 26px 0 6px; height: 14px; border-radius: var(--r-pill); background: var(--deep); }
+.track i { position: absolute; top: 0; bottom: 0; border-radius: var(--r-pill); }
+.track .full { background: var(--ban); }
+.track .part { background: repeating-linear-gradient(45deg, var(--sand) 0 4px, rgba(232,214,179,.55) 4px 8px); }
+.track .now { position: absolute; top: -9px; width: 2px; height: 32px; background: var(--text); border-radius: 2px; }
+.track .now::after { content: "6 дек"; position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 11.5px; color: var(--text); white-space: nowrap; }
+.months { display: grid; grid-template-columns: repeat(12, 1fr); font-size: 11px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.legend .l-full::before { background: var(--ban); }
+.legend .l-part::before { background: repeating-linear-gradient(45deg, var(--sand) 0 2px, rgba(232,214,179,.55) 2px 4px); }
+
+.sec { padding: 32px 8px 0; }
+.sec > h2 { font-size: 22px; margin-bottom: 12px; padding: 0 10px; }
+.periods { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.period { background: var(--water); border-radius: var(--r-l); padding: 16px 18px; display: grid; gap: 4px; border-left: 5px solid var(--ban); }
+.period.part { border-left-color: var(--sand); }
+.period .dates { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.period .kind { font-size: 13px; font-weight: 600; color: var(--ban); }
+.period.part .kind { color: var(--sand); }
+.period .where { font-size: 14px; color: var(--muted); }
+.allowed { list-style: none; margin: 0; padding: 0 10px; display: grid; gap: 10px; }
+.allowed li { display: flex; gap: 10px; }
+.allowed .ico { color: var(--teal); margin-top: 2px; }
+.fines { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--water); border-radius: var(--r-l); overflow: hidden; font-size: 15px; }
+.fines th, .fines td { text-align: left; vertical-align: top; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+.fines tr:last-child td { border-bottom: 0; }
+.fines th { font-size: 13px; font-weight: 600; color: var(--muted); background: rgba(8,42,49,.5); }
+.fines td b { white-space: nowrap; }
+.caption { padding: 10px 10px 0; font-size: 13px; color: var(--muted); }
+.faq { display: grid; gap: 8px; }
+.faq details { background: var(--water); border-radius: var(--r-l); padding: 0 18px; }
+.faq summary { cursor: pointer; list-style: none; padding: 16px 28px 16px 0; font-weight: 600; position: relative; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: 0; top: 12px; font-size: 22px; font-weight: 400; color: var(--sun-2); }
+.faq details[open] summary::after { content: "–"; }
+.faq details p { padding: 0 0 16px; color: #DCE6E3; }
+.source { background: linear-gradient(160deg, #155763, #0F3F48); border-radius: var(--r-l); padding: 18px; display: grid; gap: 10px; margin: 12px 10px 0; }
+.ban-side { display: grid; gap: 14px; padding: 12px 10px 0; }
+.source h2 { font-size: 15px; font-weight: 600; color: var(--muted); }
+.source a.doc { display: flex; gap: 10px; align-items: flex-start; font-size: 17px; font-weight: 600; color: var(--text); }
+.source a.doc .ico { color: var(--sun-2); margin-top: 2px; }
+.checked { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--sand); }
+.checked .ico { color: var(--ok); }
+.disclaimer { font-size: 13.5px; color: var(--muted); padding: 14px 16px; border-radius: var(--r-l); box-shadow: inset 0 0 0 1px var(--line); }
+.citylist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; background: var(--water); border-radius: var(--r-l); overflow: hidden; }
+.citylist a { display: flex; align-items: center; gap: 10px; padding: 13px 16px; color: var(--text); text-decoration: none; }
+.citylist a:hover { background: var(--water-2); }
+.citylist a span { margin-right: auto; }
+.citylist small { color: var(--muted); font-size: 13px; min-width: 64px; text-align: right; }
+
+/* ——— десктоп ——— */
+@media (min-width: 900px) {
+  .top { padding: 20px 40px; gap: 28px; }
+  .brand { margin-right: 0; }
+  .menu { order: 0; width: auto; margin: 0 auto 0 0; }
+  .hero { --water-h: 200px; margin: 0 24px; min-height: 610px; }
+  .sun { left: 73%; width: 118px; height: 118px; margin-left: -59px; bottom: calc(var(--water-h) - 59px); }
+  .glints { left: 73%; }
+  .glints li:nth-child(1) { width: 230px; } .glints li:nth-child(2) { width: 180px; } .glints li:nth-child(3) { width: 136px; }
+  .glints li:nth-child(4) { width: 96px; } .glints li:nth-child(5) { width: 60px; }
+  .score { left: calc(73% + 140px); bottom: auto; top: calc(100% - var(--water-h) + 6px); transform: none; text-align: left; white-space: normal; width: 150px; font-size: 14px; line-height: 1.4; }
+  .score b { display: block; font-size: 22px; }
+  .hero-text { padding: 44px 56px 0; max-width: 680px; }
+  .hero h1 { font-size: 64px; }
+  .hero .lead { font-size: 18px; }
+  .cards { grid-template-columns: 1fr 1.25fr 1.1fr; gap: 16px; padding: 0 56px; margin-top: -70px; position: relative; z-index: 5; }
+  .card { padding: 22px; }
+  .home-lower { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; padding: 0 40px; }
+  section.block { padding: 56px 16px 0; }
+  .season { padding: 36px; }
+  .season h2 { font-size: 34px; }
+  .guide { grid-template-columns: 120px 1fr; }
+  .foot { padding: 32px 56px 44px; grid-template-columns: 1fr auto; }
+  .crumbs { padding: 6px 64px 0; }
+  .ban-head { padding: 16px 64px 0; }
+  .ban-head h1 { font-size: 48px; }
+  .notice { margin: 24px 56px 0; padding: 20px 24px; font-size: 17px; max-width: 900px; }
+  .ban-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 40px; padding: 0 56px; align-items: start; }
+  .ban-grid { padding: 24px 0 0; grid-column: 1; grid-row: 1; }
+  .ban-layout > .source { grid-column: 2; grid-row: 1; margin: 24px 0 0; }
+  .ban-main { grid-column: 1; grid-row: 2; }
+  .ban-side { grid-column: 2; grid-row: 2; padding: 22px 0 0; }
+  .sec { padding: 40px 0 0; }
+  .sec > h2 { padding: 0; font-size: 26px; }
+  .periods { grid-template-columns: repeat(3, 1fr); }
+  .allowed { padding: 0; }
+  .caption { padding: 10px 0 0; }
+  .today { padding: 24px 28px; }
+  .today .verdict { font-size: 30px; }
+}
+</style></template>
+
+<!-- ===================== ИКОНКИ ===================== -->
+<template id="sprite">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mark" viewBox="0 0 24 24"><path d="M5.5 13a6.5 6.5 0 0 1 13 0"/><path d="M12 3.5v2M4.6 6.6l1.4 1.4M19.4 6.6 18 8"/><path d="M2 16.5c2 0 2-1.2 4-1.2s2 1.2 4 1.2 2-1.2 4-1.2 2 1.2 4 1.2 2-1.2 4-1.2M5 20c1.7 0 1.7-1 3.5-1s1.8 1 3.5 1 1.8-1 3.5-1 1.8 1 3.5 1"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13" r="1.2"/></symbol>
+  <symbol id="i-temp" viewBox="0 0 24 24"><path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 4v4M4.9 9.9l1.8 1.8M19.1 9.9l-1.8 1.8"/></symbol>
+  <symbol id="i-ice" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></symbol>
+  <symbol id="i-fish" viewBox="0 0 24 24"><path d="M6 12c2.5-4 7-5.5 11-3.5 1.6.8 3 2 4 3.5-1 1.5-2.4 2.7-4 3.5-4 2-8.5.5-11-3.5z"/><path d="M6 12 2.5 8.5v7z"/><circle cx="16.5" cy="11" r=".6"/></symbol>
+</svg>
+</template>
+
+<!-- ===================== ГЛАВНАЯ ===================== -->
+<template id="home">
+<header class="top">
+  <a class="brand" href="#"><svg class="ico"><use href="#i-mark"/></svg><span><b>Balyqshy</b><small>рыбалка в Казахстане</small></span></a>
+  <nav class="menu" aria-label="Разделы"><a href="#">Запреты</a><a href="#">Клёв</a><a href="#">Правила</a><a href="#">Гайды</a></nav>
+  <div class="lang" role="group" aria-label="Язык сайта"><a href="#" aria-current="true">RU</a><a href="#" lang="kk">KZ</a></div>
+</header>
+
+<section class="hero" aria-labelledby="h-bite">
+  <svg class="hills" viewBox="0 0 1280 64" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#2E5C66" opacity=".55" d="M0 40 C120 22 210 30 300 18 C390 8 470 26 560 22 C690 16 760 34 880 26 C990 18 1080 4 1180 14 C1230 18 1260 24 1280 26 V64 H0Z"/>
+    <path fill="#123F48" d="M0 52 C90 44 160 48 250 38 C330 30 400 46 500 44 C620 42 700 30 820 40 C930 50 1040 36 1130 42 C1200 46 1250 48 1280 46 V64 H0Z"/>
+  </svg>
+  <div class="sun" aria-hidden="true"></div>
+  <div class="water" aria-hidden="true"></div>
+  <ol class="glints" aria-hidden="true"><li class="on"></li><li class="on"></li><li class="on"></li><li></li><li></li></ol>
+  <p class="score">Клёв <b>3 из 5</b> — по давлению, ветру и луне</p>
+  <div class="hero-text">
+    <button class="city" type="button" aria-haspopup="listbox"><svg class="ico"><use href="#i-pin"/></svg><span>Ваш город:</span> Караганда <svg class="ico"><use href="#i-chev"/></svg></button>
+    <h1 id="h-bite">Клёв сегодня средний</h1>
+    <p class="lead">Давление растёт второй день после циклона. Окунь осторожный, щука активнее у бровок.</p>
+    <p class="best">Лучшее время: <b>7:40–9:30</b> и <b>14:50–16:10</b></p>
+  </div>
+</section>
+
+<div class="cards">
+  <article class="card">
+    <h2>Можно ли ловить сегодня</h2>
+    <p class="status-big"><svg class="ico"><use href="#i-check"/></svg>Можно</p>
+    <p>Нерестового запрета в Карагандинской области сейчас нет.</p>
+    <p class="note">По приказу на 2026 год. Проверено 28 ноября 2026.</p>
+    <a class="btn ghost" href="#">Сроки запретов в области</a>
+  </article>
+  <article class="card">
+    <h2>Клёв на 5 дней</h2>
+    <ol class="days">
+      <li aria-current="date">Вс<b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></li>
+      <li>Пн<b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></li>
+      <li>Вт<b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></li>
+      <li>Ср<b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></li>
+      <li>Чт<b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></li>
+    </ol>
+    <a class="btn" href="#">Прогноз клёва в Караганде</a>
+  </article>
+  <article class="card">
+    <h2>Условия сегодня</h2>
+    <dl class="cond">
+      <div><svg class="ico"><use href="#i-gauge"/></svg><span><dt>Давление</dt><dd>752 мм<small>растёт</small></dd></span></div>
+      <div><svg class="ico"><use href="#i-wind"/></svg><span><dt>Ветер</dt><dd>ЮЗ 4 м/с<small>порывы до 7</small></dd></span></div>
+      <div><svg class="ico"><use href="#i-temp"/></svg><span><dt>Воздух</dt><dd>−14°<small>ночью −19°</small></dd></span></div>
+      <div><svg class="ico"><use href="#i-moon"/></svg><span><dt>Луна</dt><dd>Убывает<small>12% диска</small></dd></span></div>
+    </dl>
+    <p class="note">Восход 7:48, закат 16:08. Погода: MET Norway, обновлено в 06:00.</p>
+  </article>
+</div>
+
+<div class="home-lower">
+  <div>
+    <section class="block">
+      <div class="season">
+        <h2>Сейчас сезон зимней рыбалки</h2>
+        <p>Первый лёд держится на прудах и в заливах водохранилищ. Окунь стоит у бровок, щука — у травы на мелководье.</p>
+        <p class="ice"><svg class="ico"><use href="#i-ice"/></svg><span>Проверяйте лёд пешнёй на каждом шаге. Одному человеку нужно не меньше 7 см прозрачного льда.</span></p>
+        <div class="links">
+          <a class="btn" href="#">Гайд для новичка</a>
+          <a class="btn ghost" href="#">Правила на льду</a>
+        </div>
+      </div>
+    </section>
+    <section class="block">
+      <h2>Популярные города</h2>
+      <ul class="chips">
+        <li><a href="#">Астана <span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></a></li>
+        <li><a href="#">Алматы <span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></a></li>
+        <li><a href="#">Павлодар <span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></a></li>
+        <li><a href="#">Семей <span class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></a></li>
+        <li><a href="#">Усть-Каменогорск <span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></a></li>
+        <li><a href="#">Темиртау <span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></a></li>
+      </ul>
+    </section>
+  </div>
+  <div>
+    <section class="block">
+      <h2>Свежие гайды</h2>
+      <ul class="guides">
+        <li><a class="guide" href="#">
+          <span class="art"><svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" fill="#BFE8E2"/><rect y="52" width="96" height="44" fill="#E9F6F3"/><ellipse cx="34" cy="70" rx="9" ry="3.5" fill="#0F3F48"/><ellipse cx="64" cy="78" rx="7" ry="3" fill="#0F3F48"/><path d="M58 24 70 52H46z" fill="#FF9D5C"/><path d="M58 24v28" stroke="#082A31" stroke-width="2"/></svg></span>
+          <span><h3>Зимняя рыбалка для новичка: что взять и как не провалиться под лёд</h3><span class="level new">новичок</span></span></a></li>
+        <li><a class="guide" href="#">
+          <span class="art"><svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" fill="#155763"/><path d="M22 66 48 30l26 36z" fill="#FFCB6B"/><path d="M40 66 48 50l8 16z" fill="#082A31"/><rect y="66" width="96" height="30" fill="#E8D6B3"/></svg></span>
+          <span><h3>Как выбрать палатку для зимней рыбалки</h3><span class="level mid">любитель</span></span></a></li>
+        <li><a class="guide" href="#">
+          <span class="art"><svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" fill="#0F3F48"/><path d="M18 50c8-12 22-17 36-11 5 2 10 6 13 11-3 5-8 9-13 11-14 6-28 1-36-11z" fill="#3FB5B0"/><path d="M18 50 8 40v20z" fill="#3FB5B0"/><path d="M30 40v20M38 37v26M46 37v26" stroke="#0F3F48" stroke-width="3"/><circle cx="58" cy="47" r="2" fill="#082A31"/></svg></span>
+          <span><h3>Зимняя рыбалка на окуня и щуку</h3><span class="level pro">фишки</span></span></a></li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<footer class="foot">
+  <div>
+    <p class="kz">Қазақша нұсқасы: <b>Әә Ғғ Ққ Ңң Өө Ұұ Үү Һһ Іі</b></p>
+    <p>Оценка клёва — ориентир, а не гарантия. Данные погоды: MET Norway.</p>
+  </div>
+  <p class="sample">Все цифры на макете — пример данных</p>
+</footer>
+</template>
+
+<!-- ===================== СТРАНИЦА ЗАПРЕТА ===================== -->
+<template id="ban">
+<header class="top">
+  <a class="brand" href="#"><svg class="ico"><use href="#i-mark"/></svg><span><b>Balyqshy</b><small>рыбалка в Казахстане</small></span></a>
+  <nav class="menu" aria-label="Разделы"><a href="#" aria-current="page">Запреты</a><a href="#">Клёв</a><a href="#">Правила</a><a href="#">Гайды</a></nav>
+  <div class="lang" role="group" aria-label="Язык сайта"><a href="#" aria-current="true">RU</a><a href="#" lang="kk">KZ</a></div>
+</header>
+
+<nav class="crumbs" aria-label="Навигация"><a href="#">Запреты</a> / Карагандинская область</nav>
+<div class="ban-head">
+  <h1>Запрет на рыбалку в Карагандинской области 2027</h1>
+  <p class="sample">Даты, номер приказа и штрафы — пример данных для макета</p>
+</div>
+
+<div class="notice" role="note">
+  <svg class="ico"><use href="#i-info"/></svg>
+  <div>
+    <p><b>Приказ на 2027 год ещё не опубликован.</b> В 2026 году запрет действовал в эти даты — ориентируйтесь на них, мы обновим страницу сразу после выхода приказа.</p>
+    <p>Обычно приказ выходит в марте.</p>
+  </div>
+</div>
+
+<div class="ban-layout">
+    <div class="ban-grid">
+      <section class="today" aria-labelledby="h-today">
+        <h2 id="h-today">Сегодня, 6 декабря</h2>
+        <p class="verdict"><span>ориентир 2026</span>В прошлом году в эти даты запрета не было</p>
+        <p class="small">Это не разрешение на 2027 год: сроки станут точными после выхода приказа.</p>
+        <div class="track" aria-hidden="true">
+          <i class="full" style="left:25%;width:16.7%"></i>
+          <i class="part" style="left:41.7%;width:5.5%"></i>
+          <i class="part" style="left:75%;width:16.7%"></i>
+          <span class="now" style="left:93.5%"></span>
+        </div>
+        <div class="months" aria-hidden="true"><span>янв</span><span>фев</span><span>мар</span><span>апр</span><span>май</span><span>июн</span><span>июл</span><span>авг</span><span>сен</span><span>окт</span><span>ноя</span><span>дек</span></div>
+        <p class="legend"><span class="l-full">полный запрет</span><span class="l-part">частичный запрет</span></p>
+      </section>
+    </div>
+    <section class="source" aria-labelledby="h-src">
+      <h2 id="h-src">Первоисточник</h2>
+      <a class="doc" href="#"><svg class="ico"><use href="#i-doc"/></svg>Приказ МСХ РК № 78 от 03.03.2026</a>
+      <p class="checked"><svg class="ico"><use href="#i-check"/></svg>Проверено: 28 ноября 2026</p>
+      <a href="#">Как мы проверяем сроки</a>
+    </section>
+  <div class="ban-main">
+    <section class="sec" aria-labelledby="h-per">
+      <h2 id="h-per">Периоды запрета в 2026 году</h2>
+      <ul class="periods">
+        <li class="period"><span class="kind">Полный запрет</span><span class="dates">01.04 – 31.05</span><span class="where">Любой лов на всех водоёмах области</span></li>
+        <li class="period part"><span class="kind">Частичный запрет</span><span class="dates">01.06 – 20.06</span><span class="where">Можно с берега одной удочкой, не больше двух крючков</span></li>
+        <li class="period part"><span class="kind">Частичный запрет</span><span class="dates">01.10 – 30.11</span><span class="where">Зимовальные ямы на р. Нура ниже Самаркандского водохранилища</span></li>
+      </ul>
+    </section>
+
+    <section class="sec" aria-labelledby="h-allow">
+      <h2 id="h-allow">Что можно во время частичного запрета</h2>
+      <ul class="allowed">
+        <li><svg class="ico"><use href="#i-check"/></svg>Ловить с берега одной поплавочной или донной удочкой</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>Не больше двух крючков на одного рыбака</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>На платных водоёмах — по правилам владельца, если он их согласовал с инспекцией</li>
+      </ul>
+    </section>
+
+    <section class="sec" aria-labelledby="h-fine">
+      <h2 id="h-fine">Штрафы</h2>
+      <table class="fines">
+        <thead><tr><th scope="col">Нарушение</th><th scope="col">Штраф</th></tr></thead>
+        <tbody>
+          <tr><td>Ловля в запрет или в запретном месте</td><td><b>30 МРП</b><br><span class="muted">129 750 ₸ и изъятие улова</span></td></tr>
+          <tr><td>Сети, электроудочки и другие запрещённые орудия</td><td><b>50 МРП</b><br><span class="muted">216 250 ₸; при крупном ущербе — уголовное дело</span></td></tr>
+          <tr><td>Улов больше суточной нормы</td><td><b>10 МРП</b><br><span class="muted">43 250 ₸</span></td></tr>
+        </tbody>
+      </table>
+      <p class="caption">МРП в 2026 году — 4 325 ₸.</p>
+    </section>
+
+    <section class="sec faq" aria-labelledby="h-faq">
+      <h2 id="h-faq">Частые вопросы</h2>
+      <details open><summary>Можно ли ловить с берега во время запрета?</summary><p>В апреле и мае 2026 года — нет, действовал полный запрет. С 1 по 20 июня с берега разрешалась одна удочка с двумя крючками.</p></details>
+      <details><summary>Когда выйдет приказ на 2027 год?</summary><p>Обычно Минсельхоз публикует его в марте. Мы обновим страницу в день публикации и поменяем статус.</p></details>
+      <details><summary>Действует ли запрет на платных прудах?</summary><p>Да, если владелец не согласовал отдельные правила с инспекцией. Спросите у владельца документ.</p></details>
+      <details><summary>Что будет, если поймают с сетью?</summary><p>Штраф 50 МРП и изъятие сетей и лодки. При крупном ущербе — уголовная ответственность.</p></details>
+    </section>
+  </div>
+
+  <aside class="ban-side">
+    <section aria-labelledby="h-cities">
+      <h2 id="h-cities" style="font-size:20px;margin:0 8px 10px">Клёв в городах области</h2>
+      <ul class="citylist">
+        <li><a href="#"><svg class="ico"><use href="#i-fish"/></svg><span>Караганда</span><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><small>средний</small></a></li>
+        <li><a href="#"><svg class="ico"><use href="#i-fish"/></svg><span>Темиртау</span><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><small>средний</small></a></li>
+        <li><a href="#"><svg class="ico"><use href="#i-fish"/></svg><span>Балхаш</span><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><small>хороший</small></a></li>
+        <li><a href="#"><svg class="ico"><use href="#i-fish"/></svg><span>Каркаралинск</span><span class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><small>слабый</small></a></li>
+        <li><a href="#"><svg class="ico"><use href="#i-fish"/></svg><span>Шахтинск</span><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><small>средний</small></a></li>
+      </ul>
+    </section>
+    <p class="disclaimer">Balyqshy — справочный сайт. Мы сверяем сроки с приказами, но решает текст приказа и решения инспекции. Перед поездкой откройте первоисточник.</p>
+  </aside>
+</div>
+
+<footer class="foot">
+  <div>
+    <p class="kz">Қазақша нұсқасы: <b>Әә Ғғ Ққ Ңң Өө Ұұ Үү Һһ Іі</b></p>
+    <p>Справочная информация, не юридическая консультация.</p>
+  </div>
+  <p class="sample">Все цифры на макете — пример данных</p>
+</footer>
+</template>
+
+<script>
+(() => {
+  const T = id => document.getElementById(id).innerHTML;
+  const css = T('site-css'), sprite = T('sprite');
+  const guard = '<script>document.addEventListener("click",e=>{const a=e.target.closest("a,button");if(a)e.preventDefault();});<\/script>';
+  const build = id => '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + css + '</head><body>' + sprite + T(id) + guard + '</body></html>';
+  const urls = { home: 'balyqshy.kz', ban: 'balyqshy.kz/zaprety/karagandinskaya-oblast/' };
+  const phone = document.getElementById('f-phone'), desk = document.getElementById('f-desk');
+  const scaler = desk.parentElement, url = document.querySelector('.url');
+  function fit() {
+    for (const f of [phone, desk]) { const d = f.contentDocument; if (d && d.documentElement) f.style.height = d.documentElement.offsetHeight + 'px'; }
+    const s = Math.min(1, scaler.clientWidth / 1280);
+    desk.style.transform = 'scale(' + s + ')';
+    scaler.style.height = Math.ceil(desk.offsetHeight * s) + 'px';
+  }
+  for (const f of [phone, desk]) f.addEventListener('load', () => { fit(); new ResizeObserver(fit).observe(f.contentDocument.documentElement); });
+  addEventListener('resize', fit);
+  function show(id) {
+    phone.srcdoc = build(id); desk.srcdoc = build(id); url.textContent = urls[id];
+    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.screen === id));
+    history.replaceState(null, '', '#' + id);
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.screen)));
+  show(location.hash === '#ban' ? 'ban' : 'home');
+})();
+</script>
+</body>
+</html>
