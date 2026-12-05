@@ -23,3 +23,8 @@ export function shiftYear(d: ISODate, years: number): ISODate {
   }
   return `${String(year).padStart(4, '0')}${rest}`;
 }
+
+/** Kazakhstan calendar date of an ISO timestamp (any offset), independent of the machine's timezone. */
+export function kzDateOf(iso: string): ISODate {
+  return todayInKz(new Date(iso));
+}
