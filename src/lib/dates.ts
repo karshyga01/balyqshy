@@ -28,3 +28,15 @@ export function shiftYear(d: ISODate, years: number): ISODate {
 export function kzDateOf(iso: string): ISODate {
   return todayInKz(new Date(iso));
 }
+
+const KZ_TIME = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Almaty',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** 'HH:MM' wall-clock time in Kazakhstan (Asia/Almaty) of an instant. */
+export function kzTimeOf(d: Date): string {
+  return KZ_TIME.format(d);
+}
