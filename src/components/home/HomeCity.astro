@@ -1,0 +1,184 @@
+---
+// Hero of the home page: city picker and the city's bite score over the dawn, rendered for `current` (the
+// default city) and swapped in place by CityPicker.ts together with HomeBan ([data-home] fields). Also
+// embeds the city summaries. Without JS the picker is a list of links to the forecast pages.
+import { t } from '../../i18n';
+import type { CitySummary, HomeData } from '../../lib/home/summary';
+import type { Lang } from '../../lib/types';
+import Icon from '../Icon.astro';
+import SkyHero from '../SkyHero.astro';
+
+interface Props {
+  lang: Lang;
+  /** Every city, sorted for the picker. */
+  cities: CitySummary[];
+  current: CitySummary;
+}
+
+const { lang, cities, current: c } = Astro.props;
+const data: HomeData = { default: c.id, cities };
+// Escape "<" so data can never close the <script> element.
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+<SkyHero glints={c.score?.stars ?? 0} labelledby="h-home" class="home-sky">
+  <details class="picker" data-home="picker">
+    <summary>
+      <Icon name="pin" />
+      <span class="picker-label">{t(lang, 'home.city')}</span>
+      <b data-home="city">{c.name}</b>
+      <Icon name="chev" class="chev" />
+    </summary>
+    <ul class="picker-list" aria-label={t(lang, 'home.city.list')}>
+      {
+        cities.map((city) => (
+          <li>
+            <a href={city.forecast} data-city={city.id} aria-current={city.id === c.id ? 'true' : undefined}>
+              {city.name}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </details>
+  <h1 id="h-home">
+    <span class="when" data-home="when" hidden={!c.when}>{c.when}</span>
+    <span data-home="verdict">{c.verdict}</span>
+  </h1>
+  <p class="lead" data-home="lead">{c.lead}</p>
+  <p class="best" data-home="best" hidden={!c.best}>{c.best}</p>
+  <a class="btn" data-home="forecast" href={c.forecast}>{t(lang, 'home.forecastLink')}</a>
+  <p slot="score" data-home="score" hidden={!c.score}>{c.score?.text}</p>
+</SkyHero>
+
+<script is:inline type="application/json" id="home-data" set:html={json} />
+<script src="./CityPicker.ts"></script>
+
+<style>
+  .picker {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+  }
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    padding: 8px 14px 8px 12px;
+    border: 1px solid rgba(244, 236, 221, 0.22);
+    border-radius: var(--r-pill);
+    background: rgba(8, 42, 49, 0.55);
+    backdrop-filter: blur(6px);
+    color: var(--text);
+    font-size: var(--text-15);
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary :global(.ico) {
+    color: var(--sun-2);
+  }
+  .picker[open] summary :global(.chev) {
+    transform: rotate(180deg);
+  }
+  .picker-label {
+    color: var(--muted);
+  }
+  summary b {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Opens over the hero: the page below does not move. */
+  .picker-list {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    width: min(340px, calc(100vw - 60px));
+    max-height: 340px;
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+    border-radius: var(--r-m);
+    background: var(--water);
+    box-shadow: var(--shadow);
+    list-style: none;
+  }
+  .picker-list a {
+    display: block;
+    padding: 9px 10px;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: var(--text-15);
+    text-decoration: none;
+  }
+  .picker-list a:hover {
+    background: var(--water-2);
+  }
+  .picker-list a[aria-current] {
+    background: var(--water-2);
+    color: var(--sun-2);
+  }
+  h1 {
+    max-width: 14ch;
+    margin-top: 18px;
+    font-size: var(--text-34);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: var(--tracking-display);
+  }
+  .when {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 1px 10px;
+    border-radius: var(--r-pill);
+    background: rgba(232, 214, 179, 0.16);
+    color: var(--sand);
+    font-size: var(--text-15);
+    font-weight: 600;
+    letter-spacing: 0;
+    vertical-align: 6px;
+  }
+  .lead {
+    max-width: 34ch;
+    margin-top: 12px;
+    color: #e9f1ee;
+  }
+  .best {
+    margin-top: 6px;
+    color: var(--sand);
+    font-size: var(--text-15);
+  }
+  .btn {
+    margin-top: 18px;
+  }
+  [hidden] {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    h1 {
+      max-width: 12ch;
+      font-size: var(--text-64);
+    }
+    .when {
+      font-size: var(--text-17);
+      vertical-align: 14px;
+    }
+    .lead {
+      font-size: var(--text-17);
+    }
+    .picker-list {
+      width: 420px;
+      max-height: 400px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -31,7 +31,7 @@ const lit = glints === undefined ? undefined : Math.max(0, Math.min(5, Math.roun
   <div class="water" aria-hidden="true"></div>
   {
     lit !== undefined && (
-      <ol class="glints" aria-hidden="true">
+      <ol class="glints" aria-hidden="true" data-glints>
         {[1, 2, 3, 4, 5].map((n) => (
           <li class:list={{ on: n <= lit }} />
         ))}

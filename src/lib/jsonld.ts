@@ -30,3 +30,19 @@ export function faqPage(items: { question: string; answer: string }[]): object {
     })),
   };
 }
+
+/** The site itself (home pages). `url`: absolute URL of the home page in `inLanguage`. */
+export function webSite(name: string, url: string, inLanguage: string): object {
+  return { '@context': 'https://schema.org', '@type': 'WebSite', name, url, inLanguage };
+}
+
+/** Publisher of the site (home pages). `site`: the site root. */
+export function organization(name: string, site: URL): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name,
+    url: new URL('/', site).href,
+    logo: new URL('/favicon.svg', site).href,
+  };
+}

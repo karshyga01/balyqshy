@@ -1,0 +1,143 @@
+---
+// Home page (shared by / and /kk/): the chosen city's bite score and ban status (picker island), the season
+// block and popular cities. Everything is computed at build time; the picker only swaps embedded texts.
+import { t } from '../../i18n';
+import { localizedPath } from '../../i18n/routes';
+import { BUILD_DAY, loadBanRegions } from '../../lib/bans/load';
+import { todayInKz } from '../../lib/dates';
+import { forecastNow, loadCityForecast } from '../../lib/forecast/load';
+import { DEFAULT_CITY, citySummary } from '../../lib/home/summary';
+import { organization, webSite } from '../../lib/jsonld';
+import { seasonFor } from '../../lib/season';
+import type { Lang } from '../../lib/types';
+import Base from '../../layouts/Base.astro';
+import OutboundLink from '../OutboundLink.astro';
+import Stars from '../Stars.astro';
+import HomeBan from './HomeBan.astro';
+import HomeCity from './HomeCity.astro';
+import SeasonBlock from './SeasonBlock.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const POPULAR = ['astana', 'almaty', 'karaganda', 'pavlodar', 'oskemen', 'semey'];
+
+const now = forecastNow();
+const forecastToday = todayInKz(now);
+const regions = await loadBanRegions(lang);
+const cities = (
+  await Promise.all(
+    regions.flatMap(({ region, cities, records }) =>
+      cities.map(async (city) => {
+        const { days } = await loadCityForecast(city, now);
+        return citySummary(lang, city, region, records, days, forecastToday, BUILD_DAY);
+      }),
+    ),
+  )
+).sort((a, b) => a.name.localeCompare(b.name, lang));
+
+const current = cities.find((c) => c.id === DEFAULT_CITY);
+if (!current) throw new Error(`home: default city "${DEFAULT_CITY}" has no data`);
+const popular = POPULAR.map((id) => {
+  const c = cities.find((x) => x.id === id);
+  if (!c) throw new Error(`home: popular city "${id}" has no data`);
+  return c;
+});
+
+const site = Astro.site ?? new URL('https://balyqshy.com');
+const paths = { ru: localizedPath('home', 'ru'), kk: localizedPath('home', 'kk') };
+const name = t(lang, 'site.name');
+---
+
+<Base
+  lang={lang}
+  title={`${name} — ${t(lang, 'site.tagline')}`}
+  description={t(lang, 'site.description')}
+  alternates={paths}
+  langSwitch={paths}
+  jsonLd={[webSite(name, new URL(paths[lang], site).href, lang === 'ru' ? 'ru-KZ' : 'kk-KZ'), organization(name, site)]}
+>
+  <HomeCity lang={lang} cities={cities} current={current} />
+
+  <div class="wrap">
+    <p class="meta">
+      {t(lang, 'forecast.note')}
+      <OutboundLink href="https://api.met.no/" kind="external" data-home="attribution">
+        {t(lang, 'met.attribution')}
+      </OutboundLink>
+    </p>
+
+    <div class="grid">
+      <HomeBan lang={lang} current={current} banDay={BUILD_DAY} />
+      <SeasonBlock lang={lang} season={seasonFor(BUILD_DAY)} />
+    </div>
+
+    <section class="popular" aria-labelledby="h-popular">
+      <h2 id="h-popular">{t(lang, 'home.popular')}</h2>
+      <ul class="chips" data-home="popular">
+        {
+          popular.map((c) => (
+            <li>
+              <a class="chip" href={c.forecast}>
+                {c.name}
+                {c.score ? (
+                  <Stars stars={c.score.stars} label={c.verdict} size="sm" />
+                ) : (
+                  <span class="none">{t(lang, 'forecast.index.noData')}</span>
+                )}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  .meta :global(a) {
+    color: var(--muted);
+  }
+  .grid {
+    display: grid;
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .popular {
+    margin-top: 40px;
+  }
+  .popular h2 {
+    margin-bottom: 14px;
+    font-size: var(--text-26);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .none {
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  @media (min-width: 900px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      align-items: start;
+      gap: 24px;
+      margin-top: 28px;
+    }
+  }
+</style>

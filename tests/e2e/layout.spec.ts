@@ -119,7 +119,8 @@ test('kazakh glyphs use self-hosted font', async ({ page }) => {
   // «Нұсқаулықтар» (ұ from the cyrillic file, қ from cyrillic-ext) and the bold heading.
   await page.evaluate(() => document.fonts.ready);
   expect(await renderedFontsOf(page, 'header nav a[href="/kk/nusqaulyqtar/"]')).toEqual([FONT_FAMILY]);
-  expect(await renderedFontsOf(page, 'h1')).toEqual([FONT_FAMILY]);
+  // The kk home h1 is Kazakh text («Қабу …»), drawn from both Onest subset files: one family, listed per file.
+  expect([...new Set(await renderedFontsOf(page, 'h1'))]).toEqual([FONT_FAMILY]);
 });
 
 test('no requests to fonts.googleapis.com', async ({ page }) => {
@@ -146,6 +147,7 @@ test('main font is preloaded', async ({ page }) => {
 });
 
 test('no client-side JavaScript on layout pages', async ({ page }) => {
-  await page.goto('/');
+  // The layout itself adds no script (the home page has its city picker island, see home.spec.ts).
+  await page.goto('/zaprety/');
   await expect(page.locator('script:not([type="application/ld+json"])')).toHaveCount(0);
 });

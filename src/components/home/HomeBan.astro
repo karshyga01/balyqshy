@@ -1,0 +1,96 @@
+---
+// «Можно ли ловить сегодня» card of the home page: ban status of the chosen city's region on the build day,
+// rendered for the default city and swapped by CityPicker.ts ([data-home] fields). Static status with its
+// date, like RegionBan on forecast pages; the region's ban page has the live status. Green only from a
+// verified current-year record (citySummary → getBanStatus).
+import { t } from '../../i18n';
+import { formatDate } from '../../lib/bans/view';
+import type { CitySummary } from '../../lib/home/summary';
+import type { ISODate, Lang } from '../../lib/types';
+import Icon from '../Icon.astro';
+
+interface Props {
+  lang: Lang;
+  current: CitySummary;
+  /** Day the statuses were computed for (the build day). */
+  banDay: ISODate;
+}
+
+const { lang, current: c, banDay } = Astro.props;
+---
+
+<section class="ban card" data-home="ban" data-tone={c.ban.tone} aria-labelledby="h-home-ban">
+  <h2 id="h-home-ban">{t(lang, 'home.ban.title')}</h2>
+  <p class="region" data-home="region">{c.ban.region}</p>
+  <p class="asof" data-home="ban-asof">{t(lang, 'ban.asOf', { date: formatDate(banDay) })}</p>
+  <p class="verdict" data-home="ban-label">{c.ban.label}</p>
+  <p class="sub" data-home="ban-sub">{c.ban.sub}</p>
+  <p class="disclaimer">{t(lang, 'disclaimer', { doc: t(lang, 'ban.doc.unknown') })}</p>
+  <a class="btn btn-ghost" data-home="ban-link" href={c.ban.href}>
+    <Icon name="ban" />
+    {t(lang, 'forecast.ban.link')}
+  </a>
+</section>
+
+<style>
+  .ban {
+    --tone: var(--water-2);
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 6px;
+    border-top: 5px solid var(--tone);
+  }
+  .ban[data-tone='red'] {
+    --tone: var(--ban);
+  }
+  .ban[data-tone='amber'] {
+    --tone: var(--sun-2);
+  }
+  .ban[data-tone='green'] {
+    --tone: var(--ok);
+  }
+  h2 {
+    color: var(--muted);
+    font-size: var(--text-15);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .region {
+    max-width: 100%;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .asof,
+  .disclaimer {
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  /* Two lines and one line reserved: another city's status never moves the page. */
+  .verdict,
+  .sub {
+    justify-self: stretch;
+  }
+  .verdict {
+    min-height: calc(2 * 1.25em);
+    margin-top: 4px;
+    color: var(--tone);
+    font-size: var(--text-26);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .ban[data-tone='neutral'] .verdict {
+    color: var(--text);
+  }
+  .sub {
+    min-height: 1.5em;
+    line-height: 1.5;
+    color: var(--sand);
+  }
+  .btn {
+    margin-top: 8px;
+  }
+</style>

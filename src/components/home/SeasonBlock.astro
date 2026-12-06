@@ -1,0 +1,122 @@
+---
+// «Сезон сейчас» block of the home page, picked at build time by seasonFor(build day).
+// Destinations (wave 1 has no «места» section): winter → winter guides + ice rules, spring → bans,
+// summer → forecast, autumn → forecast + guides. Articles exist in ru only for now, so kk links go to the
+// kk section indexes and never to a kk article slug that is not built.
+import { t, type DictKey } from '../../i18n';
+import { localizedPath, type ArticleSection } from '../../i18n/routes';
+import type { Season } from '../../lib/season';
+import type { Lang } from '../../lib/types';
+import Icon from '../Icon.astro';
+
+interface Props {
+  lang: Lang;
+  season: Season;
+}
+
+const { lang, season } = Astro.props;
+
+interface SeasonLink {
+  href: string;
+  label: DictKey;
+}
+
+/** An article in ru; in kk (no translations yet) the kk index of its section. */
+function article(section: ArticleSection, slug: string, label: DictKey): SeasonLink {
+  if (lang === 'ru') return { href: localizedPath('article', 'ru', slug, section), label };
+  return section === 'gaidy'
+    ? { href: localizedPath('guides', lang), label: 'nav.guides' }
+    : { href: localizedPath('rules', lang), label: 'nav.rules' };
+}
+
+const WINTER: SeasonLink[] = [
+  article('gaidy', 'zimnyaya-rybalka-dlya-novichka', 'home.season.link.guide'),
+  article('gaidy', 'chto-vzyat-na-zimnyuyu-rybalku', 'home.season.link.gear'),
+  article('pravila', 'pravila-rybalki-na-ldu', 'home.season.link.ice'),
+].filter((l, i, all) => all.findIndex((x) => x.href === l.href) === i);
+
+const forecasts: SeasonLink = { href: localizedPath('forecasts', lang), label: 'home.season.link.forecast' };
+const LINKS: Record<Season, SeasonLink[]> = {
+  winter: WINTER,
+  spring: [{ href: localizedPath('bans', lang), label: 'home.season.link.bans' }],
+  summer: [forecasts],
+  autumn: [forecasts, { href: localizedPath('guides', lang), label: 'nav.guides' }],
+};
+const links = LINKS[season];
+---
+
+<section class="season" data-season={season} aria-labelledby="h-season">
+  <p class="eyebrow">{t(lang, 'home.season.label')}</p>
+  <h2 id="h-season">{t(lang, `home.season.${season}.title`)}</h2>
+  <p class="text">{t(lang, `home.season.${season}.text`)}</p>
+  {
+    season === 'winter' && (
+      <p class="ice">
+        <Icon name="ice" />
+        <span>{t(lang, 'home.season.winter.ice')}</span>
+      </p>
+    )
+  }
+  <div class="links">
+    {
+      links.map((l, i) => (
+        <a class:list={['btn', { 'btn-ghost': i > 0 }]} href={l.href}>
+          {t(lang, l.label)}
+        </a>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .season {
+    padding: 24px 20px;
+    border-radius: var(--r-xl);
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(191, 232, 226, 0.18), transparent 60%),
+      linear-gradient(160deg, #155763, #0f3f48 70%);
+  }
+  .eyebrow {
+    color: var(--sand);
+    font-size: var(--text-13);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  h2 {
+    margin-top: 6px;
+    font-size: var(--text-26);
+  }
+  .text {
+    max-width: 52ch;
+    margin-top: 8px;
+    color: #e2ece9;
+  }
+  .ice {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: var(--r-m);
+    background: rgba(8, 42, 49, 0.6);
+    font-size: var(--text-15);
+  }
+  .ice :global(.ico) {
+    margin-top: 2px;
+    color: var(--foam);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  @media (min-width: 900px) {
+    .season {
+      padding: 32px;
+    }
+    h2 {
+      font-size: var(--text-34);
+    }
+  }
+</style>
