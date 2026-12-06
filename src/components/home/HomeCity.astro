@@ -46,9 +46,9 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     <span data-home="verdict">{c.verdict}</span>
   </h1>
   <p class="lead" data-home="lead">{c.lead}</p>
-  <p class="best" data-home="best" hidden={!c.best}>{c.best}</p>
+  <p class="best" data-home="best" data-empty={!c.best || undefined}>{c.best}</p>
   <a class="btn" data-home="forecast" href={c.forecast}>{t(lang, 'home.forecastLink')}</a>
-  <p slot="score" data-home="score" hidden={!c.score}>{c.score?.text}</p>
+  <p slot="score" class="score-text" data-home="score" data-empty={!c.score || undefined}>{c.score?.text}</p>
 </SkyHero>
 
 <script is:inline type="application/json" id="home-data" set:html={json} />
@@ -127,8 +127,13 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     background: var(--water-2);
     color: var(--sun-2);
   }
+  /*
+   * Boxes below the picker have fixed heights, so swapping the city (CityPicker.ts) never moves the page:
+   * h1 two lines (chip + longest verdict, or «Прогноз временно недоступен»), lead two lines, best time two
+   * lines on phones and one on wide screens, score one line. Empty fields keep their box ([data-empty]).
+   */
   h1 {
-    max-width: 14ch;
+    min-height: calc(2 * 1.08em);
     margin-top: 18px;
     font-size: var(--text-34);
     font-weight: 700;
@@ -149,13 +154,26 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   }
   .lead {
     max-width: 34ch;
+    min-height: calc(2 * 1.55em);
     margin-top: 12px;
     color: #e9f1ee;
+    line-height: 1.55;
   }
   .best {
+    min-height: calc(2 * 1.5em);
     margin-top: 6px;
     color: var(--sand);
     font-size: var(--text-15);
+    line-height: 1.5;
+  }
+  /* Centred under the sun on phones: a fixed width, so its box does not follow the text. */
+  .score-text {
+    min-width: 14em;
+    min-height: 1.5em;
+    line-height: 1.5;
+  }
+  [data-empty] {
+    visibility: hidden;
   }
   .btn {
     margin-top: 18px;
@@ -165,8 +183,11 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   }
   @media (min-width: 900px) {
     h1 {
-      max-width: 12ch;
-      font-size: var(--text-64);
+      font-size: var(--text-48);
+    }
+    /* Beside the sun in SkyHero's fixed-width score column. */
+    .score-text {
+      min-width: 0;
     }
     .when {
       font-size: var(--text-17);
@@ -174,6 +195,9 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     }
     .lead {
       font-size: var(--text-17);
+    }
+    .best {
+      min-height: 1.5em;
     }
     .picker-list {
       width: 420px;

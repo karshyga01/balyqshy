@@ -3,6 +3,9 @@
 // no forecast. Ban fixtures: verified karaganda-2026 and pavlodar-2025 only, so Astana is «Данные уточняются».
 import { gzipSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
+import { fill, type Dict } from '../../src/i18n';
+import { kk } from '../../src/i18n/kk';
+import { ru } from '../../src/i18n/ru';
 
 const KEY = 'balyqshy:city';
 const field = (page: Page, name: string) => page.locator(`[data-home="${name}"]`);
@@ -107,38 +110,127 @@ test('works without JavaScript: Astana, build date, picker links to forecast pag
   await ctx.close();
 });
 
-test('restoring the saved city does not shift the layout', async ({ page }) => {
-  const boxes = () =>
-    page.evaluate(() =>
-      [
-        '[data-home="picker"] summary',
-        'h1',
-        '[data-home="score"]',
-        '[data-home="forecast"]',
-        '[data-home="ban"]',
-        '[data-home="ban-label"]',
-        '[data-season]',
-      ].map((sel) => {
+// Every box below the picker keeps its size whatever city is shown. Fixture builds give every city the same
+// forecast, so the test swaps to cities with really different data: zhezkazgan (no forecast: no score,
+// chip or best time) and karaganda rewritten to the longest texts any city can get in that language.
+const SHIFT_BOXES = [
+  '.home-sky',
+  'h1',
+  '[data-home="lead"]',
+  '[data-home="best"]',
+  '[data-home="forecast"]',
+  '[data-home="score"]',
+  '[data-home="ban"]',
+  '[data-home="ban-label"]',
+  '[data-home="ban-sub"]',
+  '[data-season]',
+  '[data-home="popular"]',
+];
+
+const longest = (xs: string[]) => xs.reduce((a, b) => (b.length > a.length ? b : a));
+
+/** Longest texts a city summary can hold in `d`'s language (see src/lib/home/summary.ts). */
+function worstCase(d: Dict) {
+  const when = longest([d['forecast.when.today'], d['forecast.when.tomorrow'], '08.12']);
+  const reasons = (['pressure', 'wind', 'temp', 'precip', 'moon', 'good'] as const).map((r) => d[`bite.reason.${r}`]);
+  return {
+    when,
+    verdict: longest(([1, 2, 3, 4, 5] as const).map((n) => d[`bite.${n}`])),
+    lead: longest([...reasons, d['home.noForecast']]),
+    best: `${d['forecast.best']}: 07:40–09:30, 14:50–16:10`,
+    score: { stars: 5, text: fill(d['forecast.score'], { day: when, stars: 5 }) },
+    ban: {
+      tone: 'red',
+      label: longest([
+        d['ban.status.banned'],
+        d['ban.status.partial'],
+        d['ban.status.allowed'],
+        d['ban.status.unknown'],
+        d['ban.reference.banned'],
+        d['ban.reference.partial'],
+        d['ban.reference.free'],
+      ]),
+      sub: longest([fill(d['ban.until'], { date: '30.05.2027' }), fill(d['ban.next'], { date: '01.04.2027' })]),
+      region: d === ru ? 'Восточно-Казахстанская область' : 'Шығыс Қазақстан облысы',
+    },
+  };
+}
+
+/** Serve `path` with the summary of city `id` patched by `patch`. */
+async function patchSummary(page: Page, path: string, id: string, patch: ReturnType<typeof worstCase>) {
+  await page.route(
+    (url) => url.pathname === path,
+    async (route) => {
+      const res = await route.fetch();
+      const html = (await res.text()).replace(
+        /(<script type="application\/json" id="home-data">)(.*?)(<\/script>)/s,
+        (_, open: string, json: string, close: string) => {
+          const data = JSON.parse(json);
+          const city = data.cities.find((c: { id: string }) => c.id === id);
+          Object.assign(city, patch, { ban: { ...city.ban, ...patch.ban } });
+          return open + JSON.stringify(data).replace(/</g, '\u003c') + close;
+        },
+      );
+      await route.fulfill({ response: res, body: html });
+    },
+  );
+}
+
+async function boxes(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  return page.evaluate(
+    (sels) =>
+      sels.map((sel) => {
         const r = document.querySelector(sel)!.getBoundingClientRect();
         return { sel, x: r.x, y: r.y, w: r.width, h: r.height };
       }),
-    );
-  await page.goto('/');
-  await page.evaluate(() => document.fonts.ready);
-  const before = await boxes();
-  await page.evaluate((k) => localStorage.setItem(k, 'karaganda'), KEY);
-  await page.reload();
-  await expect(field(page, 'city')).toHaveText('Караганда');
-  await page.evaluate(() => document.fonts.ready);
-  const after = await boxes();
-  for (let i = 0; i < before.length; i++) {
-    const b = after[i];
-    if (b.sel === '[data-home="picker"] summary') {
-      // The summary holds the city name: only its width may change, it stays in place.
-      expect({ ...b, w: 0 }).toEqual({ ...before[i], w: 0 });
-    } else {
-      expect(b).toEqual(before[i]);
-    }
+    SHIFT_BOXES,
+  );
+}
+
+/** Layout-shift score of the page load so far (Chromium Layout Instability API). */
+function loadShift(page: Page) {
+  return page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let sum = 0;
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+            if (!e.hadRecentInput) sum += e.value;
+          }
+        }).observe({ type: 'layout-shift', buffered: true });
+        setTimeout(() => resolve(sum), 300);
+      }),
+  );
+}
+
+test('swapping the city never shifts the layout (no forecast, longest texts)', async ({ page }) => {
+  for (const [path, dict, zh, kar] of [
+    ['/', ru, 'Жезказган', 'Караганда'],
+    ['/kk/', kk, 'Жезқазған', 'Қарағанды'],
+  ] as const) {
+    await page.goto(path);
+    await expect(field(page, 'city')).toHaveText('Астана');
+    const base = await boxes(page);
+    const baseShift = await loadShift(page);
+
+    // Saved city without a forecast, restored on load.
+    await page.evaluate((k) => localStorage.setItem(k, 'zhezkazgan'), KEY);
+    await page.reload();
+    await expect(field(page, 'city')).toHaveText(zh);
+    await expect(field(page, 'score')).toBeHidden();
+    expect(await boxes(page), `${path} zhezkazgan`).toEqual(base);
+    expect(await loadShift(page), `${path} zhezkazgan CLS`).toBeLessThanOrEqual(baseShift + 0.001);
+
+    // Longest possible texts, chosen in the picker.
+    await page.evaluate((k) => localStorage.removeItem(k), KEY);
+    await patchSummary(page, path, 'karaganda', worstCase(dict));
+    await page.reload();
+    await choose(page, kar);
+    await expect(field(page, 'ban')).toHaveAttribute('data-tone', 'red');
+    expect(await boxes(page), `${path} longest texts`).toEqual(base);
+    await page.unrouteAll();
+    await page.evaluate((k) => localStorage.removeItem(k), KEY);
   }
 });
 

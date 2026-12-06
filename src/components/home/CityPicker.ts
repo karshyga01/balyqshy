@@ -24,21 +24,25 @@ function save(id: string) {
 
 const el = (name: string) => document.querySelector<HTMLElement>(`[data-home="${name}"]`);
 
-/** Set the text of [data-home=name]; hide it when empty unless its box is reserved (`keep`). */
+/**
+ * Set the text of [data-home=name]. Empty: `keep` fields stay in place, invisible ([data-empty]), so their
+ * box keeps its size; other fields are hidden (only inside boxes with a reserved height, e.g. the h1 chip).
+ */
 function put(name: string, text: string, keep = false) {
   const node = el(name);
   if (!node) return;
   node.textContent = text;
-  if (!keep) node.hidden = !text;
+  if (keep) node.toggleAttribute('data-empty', !text);
+  else node.hidden = !text;
 }
 
 function apply(c: CitySummary, picker: HTMLElement) {
   put('city', c.name);
   put('when', c.when);
   put('verdict', c.verdict);
-  put('score', c.score ? c.score.text : '');
+  put('score', c.score ? c.score.text : '', true);
   put('lead', c.lead);
-  put('best', c.best);
+  put('best', c.best, true);
   put('region', c.ban.region);
   put('ban-label', c.ban.label);
   put('ban-sub', c.ban.sub, true);
@@ -56,8 +60,13 @@ function apply(c: CitySummary, picker: HTMLElement) {
 
 const source = document.getElementById('home-data');
 const picker = el('picker') as HTMLDetailsElement | null;
-if (source && picker) {
-  const data = JSON.parse(source.textContent ?? '') as HomeData;
+let data: HomeData | undefined;
+try {
+  data = JSON.parse(source?.textContent ?? '') as HomeData;
+} catch {
+  // Broken data: keep the server-rendered default city and the plain links.
+}
+if (data && picker) {
   const byId = new Map(data.cities.map((c) => [c.id, c]));
   const saved = byId.get(load() ?? '');
   if (saved && saved.id !== data.default) apply(saved, picker);

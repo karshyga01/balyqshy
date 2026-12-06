@@ -172,7 +172,7 @@ export const ru = {
   'home.city': 'Ваш город:',
   'home.city.list': 'Выберите город',
   'home.forecastLink': 'Прогноз на 5 дней',
-  'home.noForecast': 'Сервис погоды не ответил, когда сайт обновлялся. Загляните позже.',
+  'home.noForecast': 'Сервис погоды не ответил. Загляните позже.',
   'home.ban.title': 'Можно ли ловить сегодня',
   'home.popular': 'Популярные города',
   'home.season.label': 'Сезон сейчас',
