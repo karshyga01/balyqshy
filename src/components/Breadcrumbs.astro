@@ -1,0 +1,50 @@
+---
+// Visible breadcrumbs; the last item is the current page. JSON-LD: breadcrumbList() in src/lib/jsonld.ts.
+import { t } from '../i18n';
+import type { Crumb } from '../lib/jsonld';
+import type { Lang } from '../lib/types';
+
+interface Props {
+  lang: Lang;
+  crumbs: Crumb[];
+}
+
+const { lang, crumbs } = Astro.props;
+const last = crumbs.length - 1;
+---
+
+<nav class="crumbs wrap" aria-label={t(lang, 'crumbs.label')}>
+  <ol>
+    {
+      crumbs.map((c, i) => (
+        <li>{i === last ? <span aria-current="page">{c.name}</span> : <a href={c.path}>{c.name}</a>}</li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .crumbs {
+    padding-top: 6px;
+    color: var(--muted);
+    font-size: var(--text-15);
+  }
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li + li::before {
+    content: '/';
+    padding-inline: 8px;
+    opacity: 0.6;
+  }
+  a {
+    color: var(--muted);
+  }
+  a:hover {
+    color: var(--foam);
+  }
+</style>

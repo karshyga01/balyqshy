@@ -1,0 +1,64 @@
+---
+// One period in force today. Without `period` it renders the empty row the status island clones
+// (src/components/bans/BanStatusIsland.ts fills the [data-ban-row] fields).
+import { t } from '../../i18n';
+import type { BanPeriodView } from '../../lib/bans/view';
+import type { Lang } from '../../lib/types';
+
+interface Props {
+  lang: Lang;
+  period?: BanPeriodView;
+}
+
+const { lang, period } = Astro.props;
+---
+
+<li class="act" data-scope={period?.scope}>
+  <span class="kind" data-ban-row="scope">{period && t(lang, `ban.scope.${period.scope}`)}</span>
+  <span class="dates" data-ban-row="dates">{period && `${period.from} – ${period.to}`}</span>
+  <span class="where" data-ban-row="where">{period?.where}</span>
+  <span class="what" data-ban-row="what">{period?.what}</span>
+  <span class="allowed" data-ban-box hidden={!period?.allowed}>
+    <b>{t(lang, 'ban.allowed')}:</b>{' '}
+    <span data-ban-row="allowed">{period?.allowed}</span>
+  </span>
+</li>
+
+<style>
+  .act {
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px;
+    border-left: 4px solid var(--ban);
+    border-radius: var(--r-m);
+    background: var(--deep);
+  }
+  .act[data-scope='partial'] {
+    border-left-color: var(--sand);
+  }
+  .kind {
+    color: var(--ban);
+    font-size: var(--text-13);
+    font-weight: 600;
+  }
+  .act[data-scope='partial'] .kind {
+    color: var(--sand);
+  }
+  .dates {
+    font-size: var(--text-17);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .where,
+  .allowed {
+    color: var(--muted);
+    font-size: var(--text-15);
+  }
+  .allowed b {
+    color: var(--teal);
+    font-weight: 600;
+  }
+  [hidden] {
+    display: none;
+  }
+</style>

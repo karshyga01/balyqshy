@@ -6,11 +6,12 @@
 //   {date}     — date already formatted for display, e.g. «12.05.2027»
 //   {time}     — date and time already formatted, e.g. «12.05 14:30»
 //   {year}, {prevYear} — calendar years
+//   {where}    — region in the locative, e.g. «в Карагандинской области»
 export const ru = {
-  'site.name': 'Балықшы',
+  'site.name': 'Balyqshy',
   'site.tagline': 'рыбалка в Казахстане',
   'site.description': 'Сроки запретов на рыбалку, прогноз клёва и правила любительской рыбалки по регионам Казахстана.',
-  'site.home': 'Балықшы — на главную',
+  'site.home': 'Balyqshy — на главную',
   'a11y.skip': 'Перейти к содержанию',
 
   'nav.bans': 'Запреты',
@@ -22,6 +23,8 @@ export const ru = {
   'nav.label': 'Разделы',
   'footer.privacy': 'Конфиденциальность',
   'footer.contacts': 'Контакты',
+  'crumbs.label': 'Навигационная цепочка',
+  'crumbs.home': 'Главная',
 
   // Language names are shown in their own language in the switcher.
   'lang.ru': 'Русский',
@@ -47,6 +50,42 @@ export const ru = {
   'ban.doc.unknown': 'приказ уполномоченного органа по вашему региону',
   'ban.scope.full': 'Полный запрет',
   'ban.scope.partial': 'Частичный запрет',
+  'ban.h1': 'Запрет на рыбалку {where} {year}',
+  'ban.description':
+    'Сроки запрета на рыбалку {where} в {year} году: что запрещено и что разрешено, штрафы, ссылки на официальные приказы.',
+  'ban.index.h1': 'Запреты на рыбалку в Казахстане {year}',
+  'ban.index.description':
+    'Сроки запретов на рыбалку по всем областям Казахстана, Астане, Алматы и Шымкенту в {year} году — со ссылками на приказы.',
+  'ban.index.lead':
+    'Выберите область или город. Статус — на {date}; на странице региона он обновляется по сегодняшней дате.',
+  'ban.status.title': 'Статус запрета',
+  'ban.active.title': 'Сейчас действует',
+  'ban.active.reference': 'В прошлом году в эти даты действовало',
+  'ban.allowed': 'Разрешено',
+  'ban.notes.title': 'Важно',
+  'ban.periods.title': 'Сроки запрета в {year} году',
+  'ban.col.dates': 'Сроки',
+  'ban.col.where': 'Где',
+  'ban.col.what': 'Что запрещено',
+  'ban.col.allowed': 'Что разрешено',
+  'ban.sources.title': 'Первоисточники',
+  'ban.fines.title': 'Штрафы',
+  'ban.faq.title': 'Частые вопросы',
+  'ban.faq.when': 'Когда запрет?',
+  'ban.faq.allowed': 'Что разрешено во время запрета?',
+  'ban.faq.fines': 'Какой штраф?',
+  'ban.faq.unknown':
+    'Проверенных сроков запрета для этого региона пока нет. Мы добавим их после сверки с официальным приказом.',
+  'ban.faq.allowed.none':
+    'Исключения для любительской рыбалки, если они есть, указаны в таблице сроков. В остальном в сроки запрета ловить на указанных водоёмах нельзя.',
+  'ban.faq.fines.none':
+    'Штрафы за нарушение правил рыболовства установлены статьёй 383 КоАП РК. Размер считается в МРП текущего года.',
+  // Short status labels for the region list.
+  'ban.chip.banned': 'Запрет',
+  'ban.chip.partial': 'Ограничения',
+  'ban.chip.allowed': 'Без запрета',
+  'ban.chip.reference': 'Ориентир {prevYear}',
+  'ban.chip.unknown': 'Уточняется',
 
   'bite.1': 'Плохой клёв',
   'bite.2': 'Слабый клёв',

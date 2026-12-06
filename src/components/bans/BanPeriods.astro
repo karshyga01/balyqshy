@@ -1,0 +1,179 @@
+---
+// Periods table of one ban record, labelled with its year. On phones each row becomes a card.
+import { t } from '../../i18n';
+import type { BanPeriodView } from '../../lib/bans/view';
+import type { Lang } from '../../lib/types';
+import OutboundLink from '../OutboundLink.astro';
+
+interface Props {
+  lang: Lang;
+  year: number;
+  periods: BanPeriodView[];
+  /** Footnote number of each source URL in the page's source list. */
+  sourceNo: Map<string, number>;
+  notes?: string;
+}
+
+const { lang, year, periods, sourceNo, notes } = Astro.props;
+const id = `h-periods-${year}`;
+const cols = {
+  dates: t(lang, 'ban.col.dates'),
+  where: t(lang, 'ban.col.where'),
+  what: t(lang, 'ban.col.what'),
+  allowed: t(lang, 'ban.col.allowed'),
+  source: t(lang, 'ban.source'),
+};
+---
+
+<section class="sec" aria-labelledby={id}>
+  <h2 id={id}>{t(lang, 'ban.periods.title', { year })}</h2>
+  {
+    notes && (
+      <p class="note" data-ban-notes>
+        {notes}
+      </p>
+    )
+  }
+  <table data-ban-periods>
+    <thead>
+      <tr>
+        <th scope="col">{cols.dates}</th>
+        <th scope="col">{cols.where}</th>
+        <th scope="col">{cols.what}</th>
+        <th scope="col">{cols.allowed}</th>
+        <th scope="col">{cols.source}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        periods.map((p) => (
+          <tr data-scope={p.scope}>
+            <td class="dates">
+              <b>
+                {p.from} – {p.to}
+              </b>
+              <span class="kind">{t(lang, `ban.scope.${p.scope}`)}</span>
+            </td>
+            <td data-label={cols.where}>{p.where}</td>
+            <td data-label={cols.what}>{p.what}</td>
+            <td data-label={cols.allowed}>{p.allowed ?? '—'}</td>
+            <td data-label={cols.source}>
+              <OutboundLink href={p.source.url} kind="external" title={p.source.title}>
+                {`${cols.source} ${sourceNo.get(p.source.url)}`}
+              </OutboundLink>
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</section>
+
+<style>
+  .sec {
+    margin-top: 36px;
+  }
+  h2 {
+    margin-bottom: 12px;
+    font-size: var(--text-26);
+  }
+  .note {
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    border-radius: var(--r-m);
+    background: rgba(232, 214, 179, 0.09);
+    box-shadow: inset 0 0 0 1px rgba(232, 214, 179, 0.35);
+  }
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+    font-size: var(--text-15);
+  }
+  thead {
+    display: none;
+  }
+  tr {
+    display: grid;
+    gap: 6px;
+    padding: 14px 16px;
+    border-left: 5px solid var(--ban);
+    border-radius: var(--r-l);
+    background: var(--water);
+  }
+  tr + tr {
+    margin-top: 10px;
+  }
+  tr[data-scope='partial'] {
+    border-left-color: var(--sand);
+  }
+  td {
+    vertical-align: top;
+  }
+  td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--muted);
+  }
+  .dates b {
+    display: block;
+    font-size: var(--text-20);
+    font-variant-numeric: tabular-nums;
+  }
+  .kind {
+    color: var(--ban);
+    font-size: var(--text-13);
+    font-weight: 600;
+  }
+  tr[data-scope='partial'] .kind {
+    color: var(--sand);
+  }
+  @media (min-width: 900px) {
+    table {
+      border-spacing: 0;
+      overflow: hidden;
+      border-radius: var(--r-l);
+      background: var(--water);
+    }
+    thead {
+      display: table-header-group;
+    }
+    tr {
+      display: table-row;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+    tr + tr {
+      margin-top: 0;
+    }
+    th,
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    th {
+      background: rgba(8, 42, 49, 0.5);
+      color: var(--muted);
+      font-size: var(--text-13);
+      font-weight: 600;
+    }
+    td[data-label]::before {
+      content: none;
+    }
+    td.dates {
+      width: 9em;
+      border-left: 5px solid var(--ban);
+    }
+    tr[data-scope='partial'] td.dates {
+      border-left-color: var(--sand);
+    }
+    .dates b {
+      font-size: var(--text-17);
+    }
+  }
+</style>

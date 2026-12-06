@@ -1,0 +1,17 @@
+---
+import BanPage from '../../../components/bans/BanPage.astro';
+import { loadBanRegions, type BanRegionData } from '../../../lib/bans/load';
+
+export async function getStaticPaths() {
+  const regions = await loadBanRegions('kk');
+  return regions.map((data) => ({ params: { slug: data.region.slug.kk }, props: { data } }));
+}
+
+interface Props {
+  data: BanRegionData;
+}
+
+const { data } = Astro.props;
+---
+
+<BanPage lang="kk" data={data} />

@@ -116,7 +116,7 @@ test('kazakh glyphs use self-hosted font', async ({ page }) => {
   expect(result.checkBold).toBe(true);
 
   // Kazakh text on the page is actually drawn with the web font, not a system fallback:
-  // «Нұсқаулықтар» (ұ from the cyrillic file, қ from cyrillic-ext) and the bold «Балықшы» heading.
+  // «Нұсқаулықтар» (ұ from the cyrillic file, қ from cyrillic-ext) and the bold heading.
   await page.evaluate(() => document.fonts.ready);
   expect(await renderedFontsOf(page, 'header nav a[href="/kk/nusqaulyqtar/"]')).toEqual([FONT_FAMILY]);
   expect(await renderedFontsOf(page, 'h1')).toEqual([FONT_FAMILY]);

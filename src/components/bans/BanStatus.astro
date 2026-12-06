@@ -1,0 +1,146 @@
+---
+// "Status today" block of a ban page, built for the build date and refreshed in the browser by
+// BanStatusIsland.ts. The island fills the [data-ban] fields; [data-ban="checked"] and
+// [data-ban="disclaimer"] live in the page's source card.
+import { dictionaries, t, type DictKey } from '../../i18n';
+import { BAN_VIEW_KEYS, formatDate, type BanView } from '../../lib/bans/view';
+import type { BanRecord, Lang } from '../../lib/types';
+import Icon from '../Icon.astro';
+import ActivePeriod from './ActivePeriod.astro';
+import type { BanIslandData } from './BanStatusIsland';
+
+interface Props {
+  lang: Lang;
+  regionId: string;
+  view: BanView;
+  /** Verified records of the region: the island recomputes the status from them. */
+  records: BanRecord[];
+}
+
+const { lang, regionId, view, records } = Astro.props;
+const ISLAND_KEYS: DictKey[] = [
+  ...BAN_VIEW_KEYS,
+  'ban.asOf',
+  'ban.checkedAt',
+  'ban.active.title',
+  'ban.active.reference',
+  'ban.scope.full',
+  'ban.scope.partial',
+];
+const data: BanIslandData = {
+  lang,
+  regionId,
+  asOf: view.asOf,
+  // Notes and fines are long and static on the page; the status needs only periods and sources.
+  records: records.map(({ notes: _n, fines: _f, ...r }) => r),
+  strings: Object.fromEntries(ISLAND_KEYS.map((k) => [k, dictionaries[lang][k]])),
+};
+// Escape "<" so data can never close the <script> element.
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+<section class="status" data-ban="status" data-tone={view.tone} aria-labelledby="h-status">
+  <h2 id="h-status">{t(lang, 'ban.status.title')}</h2>
+  <p class="asof" data-ban="asof">{t(lang, 'ban.asOf', { date: formatDate(view.asOf) })}</p>
+  <div class="banner" role="note" data-ban-box hidden={!view.banner}>
+    <Icon name="info" />
+    <p data-ban="banner">{view.banner}</p>
+  </div>
+  <p class="verdict" data-ban="headline">{view.headline}</p>
+  <p class="sub" data-ban="subline" hidden={!view.subline}>{view.subline}</p>
+  <h3 class="act-title" data-ban="active-title" hidden={!view.active.length}>
+    {t(lang, view.banner ? 'ban.active.reference' : 'ban.active.title')}
+  </h3>
+  <ul class="acts" data-ban="active">
+    {view.active.map((p) => <ActivePeriod lang={lang} period={p} />)}
+  </ul>
+  <template data-ban="row"><ActivePeriod lang={lang} /></template>
+</section>
+<script is:inline type="application/json" id="ban-data" set:html={json} />
+<script src="./BanStatusIsland.ts"></script>
+
+<style>
+  .status {
+    --tone: var(--sand);
+    padding: 18px;
+    border-radius: var(--r-l);
+    border-top: 5px solid var(--tone);
+    background: var(--water);
+    box-shadow: var(--shadow);
+  }
+  .status[data-tone='red'] {
+    --tone: var(--ban);
+  }
+  .status[data-tone='amber'] {
+    --tone: var(--sun-2);
+  }
+  .status[data-tone='green'] {
+    --tone: var(--ok);
+  }
+  .status[data-tone='neutral'] {
+    --tone: var(--water-2);
+  }
+  h2 {
+    color: var(--muted);
+    font-size: var(--text-15);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .asof {
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  .banner {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: var(--r-m);
+    background: rgba(232, 214, 179, 0.09);
+    box-shadow: inset 0 0 0 1px rgba(232, 214, 179, 0.35);
+  }
+  .banner :global(.ico) {
+    margin-top: 2px;
+    color: var(--sand);
+  }
+  .verdict {
+    margin-top: 10px;
+    color: var(--tone);
+    font-size: var(--text-26);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .status[data-tone='neutral'] .verdict {
+    color: var(--text);
+  }
+  .sub {
+    margin-top: 4px;
+    color: var(--sand);
+  }
+  .act-title {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: var(--text-15);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .acts {
+    display: grid;
+    gap: 8px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  [hidden] {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .status {
+      padding: 24px 28px;
+    }
+    .verdict {
+      font-size: var(--text-34);
+    }
+  }
+</style>

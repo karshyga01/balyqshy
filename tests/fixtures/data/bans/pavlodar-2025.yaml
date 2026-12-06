@@ -1,0 +1,35 @@
+# E2E fixture (loaded only with BALYQSHY_TEST=1). Not real ban data.
+# Only last year's verified record: in 2026 the page runs in reference mode (never green).
+regionId: pavlodar
+year: 2025
+verification: verified
+checkedAt: '2025-04-01'
+periods:
+  - from: '2025-04-10'
+    to: '2025-06-10'
+    scope: full
+    where:
+      ru: Все водоёмы Зайсан-Ертисского бассейна в пределах области
+      kk: Облыс шегіндегі Зайсан-Ертіс бассейнінің барлық су айдындары
+    what:
+      ru: Любое рыболовство, в том числе любительское
+      kk: Кез келген балық аулау, оның ішінде әуесқойлық
+    sourceId: order-190
+  - from: '2025-06-11'
+    to: '2025-06-30'
+    scope: partial
+    where:
+      ru: Река Иртыш в пределах области
+      kk: Облыс шегіндегі Ертіс өзені
+    what:
+      ru: Лов сазана
+      kk: Сазан аулау
+    sourceId: order-190
+sources:
+  - id: order-190
+    title: Приказ Комитета лесного хозяйства и животного мира МСХ РК от 24.07.2015 № 190
+    url: https://adilet.zan.kz/rus/docs/V1500011939
+    date: '2015-07-24'
+notes:
+  ru: Лов с лодки на Иртыше в период нереста запрещён.
+  kk: Уылдырық шашу кезеңінде Ертісте қайықтан балық аулауға тыйым салынған.

@@ -23,7 +23,7 @@ const { lang, langSwitch } = Astro.props;
       <li><a href={localizedPath('contacts', lang)}>{t(lang, 'footer.contacts')}</a></li>
     </ul>
     <LangSwitch lang={lang} links={langSwitch} class="switch" />
-    <p class="copy">© Balyqshy</p>
+    <p class="copy">© {t(lang, 'site.name')}</p>
   </div>
 </footer>
 

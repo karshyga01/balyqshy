@@ -1,0 +1,318 @@
+---
+// Ban page of one region (shared by /zaprety/<slug>/ and /kk/tyiym/<slug>/). Layout: mockup A, «Запрет» screen.
+import { t } from '../../i18n';
+import { localizedPath } from '../../i18n/routes';
+import { buildBanFaq } from '../../lib/bans/faq';
+import { BUILD_DAY, type BanRegionData } from '../../lib/bans/load';
+import { getBanStatus } from '../../lib/bans/status';
+import { buildBanView, formatDate, type BanPeriodView } from '../../lib/bans/view';
+import { breadcrumbList, faqPage, type Crumb } from '../../lib/jsonld';
+import type { BanSource, Lang } from '../../lib/types';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import Icon from '../Icon.astro';
+import OutboundLink from '../OutboundLink.astro';
+import BanPeriods from './BanPeriods.astro';
+import BanStatus from './BanStatus.astro';
+
+interface Props {
+  lang: Lang;
+  data: BanRegionData;
+}
+
+const { lang, data } = Astro.props;
+const { region, cities, records } = data;
+const today = BUILD_DAY;
+const year = Number(today.slice(0, 4));
+
+const view = buildBanView(getBanStatus(records, region.id, today), lang, region, today, records);
+const faq = buildBanFaq(view, lang);
+
+// Sources of every shown period, numbered once for the table footnotes.
+const sources = new Map<string, BanSource>();
+const shownPeriods: BanPeriodView[] = [...view.periods, ...(view.current?.periods ?? [])];
+for (const p of shownPeriods) if (!sources.has(p.source.url)) sources.set(p.source.url, p.source);
+const sourceNo = new Map([...sources.keys()].map((url, i) => [url, i + 1]));
+
+const paths = { ru: localizedPath('ban', 'ru', region.slug.ru), kk: localizedPath('ban', 'kk', region.slug.kk) };
+const crumbs: Crumb[] = [
+  { name: t(lang, 'crumbs.home'), path: localizedPath('home', lang) },
+  { name: t(lang, 'nav.bans'), path: localizedPath('bans', lang) },
+  { name: region.name[lang], path: paths[lang] },
+];
+const site = Astro.site ?? new URL('https://balyqshy.com');
+const where = region.nameIn[lang];
+const title = t(lang, 'ban.h1', { where, year });
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={t(lang, 'ban.description', { where, year })}
+  alternates={paths}
+  langSwitch={paths}
+  jsonLd={[breadcrumbList(crumbs, site), faqPage(faq)]}
+>
+  <Breadcrumbs lang={lang} crumbs={crumbs} />
+  <div class="wrap">
+    <h1>{title}</h1>
+    {
+      cities.length > 0 && (
+        <nav class="cities" data-ban-cities aria-label={t(lang, 'nav.forecast')}>
+          <span class="muted">{t(lang, 'nav.forecast')}:</span>
+          {cities.map((c) => (
+            <a class="chip" href={localizedPath('forecast', lang, c.slug[lang])}>
+              <Icon name="fish" />
+              {c.name[lang]}
+            </a>
+          ))}
+        </nav>
+      )
+    }
+
+    <div class="layout">
+      <div class="today">
+        <BanStatus lang={lang} regionId={region.id} view={view} records={records} />
+        {
+          view.notes && (
+            <section class="notice" data-ban-notes aria-labelledby="h-notes">
+              <Icon name="info" />
+              <div>
+                <h2 id="h-notes">{t(lang, 'ban.notes.title')}</h2>
+                <p>{view.notes}</p>
+              </div>
+            </section>
+          )
+        }
+      </div>
+
+      <aside class="source" aria-labelledby="h-src">
+        <h2 id="h-src">{t(lang, 'ban.sources.title')}</h2>
+        {
+          sources.size > 0 && (
+            <ol class="docs">
+              {[...sources.values()].map((s) => (
+                <li>
+                  <Icon name="doc" />
+                  <OutboundLink href={s.url} kind="external">
+                    {s.title}
+                  </OutboundLink>
+                </li>
+              ))}
+            </ol>
+          )
+        }
+        <p class="checked" data-ban-box hidden={!view.checkedAt}>
+          <Icon name="check" />
+          <span data-ban="checked">{view.checkedAt && t(lang, 'ban.checkedAt', { date: formatDate(view.checkedAt) })}</span>
+        </p>
+        <p class="disclaimer" data-ban="disclaimer">{view.disclaimer}</p>
+      </aside>
+
+      <div class="details">
+        {
+          view.periodsYear !== undefined && view.periods.length > 0 && (
+            <BanPeriods lang={lang} year={view.periodsYear} periods={view.periods} sourceNo={sourceNo} />
+          )
+        }
+        {
+          view.current && (
+            <BanPeriods
+              lang={lang}
+              year={view.current.year}
+              periods={view.current.periods}
+              sourceNo={sourceNo}
+              notes={view.current.notes}
+            />
+          )
+        }
+        {
+          view.fines && (
+            <section class="sec" aria-labelledby="h-fines">
+              <h2 id="h-fines">{t(lang, 'ban.fines.title')}</h2>
+              <p class="fines">{view.fines}</p>
+            </section>
+          )
+        }
+        <section class="sec faq" data-ban-faq aria-labelledby="h-faq">
+          <h2 id="h-faq">{t(lang, 'ban.faq.title')}</h2>
+          {
+            faq.map((q, i) => (
+              <details open={i === 0}>
+                <summary>{q.question}</summary>
+                <p>{q.answer}</p>
+              </details>
+            ))
+          }
+        </section>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  h1 {
+    max-width: 22ch;
+    margin-top: 14px;
+    font-size: var(--text-34);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.08;
+  }
+  .cities {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin-top: 16px;
+  }
+  .cities :global(.ico) {
+    color: var(--foam);
+  }
+  .layout {
+    display: grid;
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .notice {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 16px 18px;
+    border-radius: var(--r-l);
+    background: rgba(232, 214, 179, 0.09);
+    box-shadow: inset 0 0 0 1px rgba(232, 214, 179, 0.35);
+  }
+  .notice > :global(.ico) {
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    color: var(--sand);
+  }
+  .notice h2 {
+    font-size: var(--text-17);
+  }
+  .notice p {
+    margin-top: 4px;
+  }
+  .source {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 18px;
+    border-radius: var(--r-l);
+    background: linear-gradient(160deg, var(--water-2), var(--water));
+  }
+  .source h2 {
+    color: var(--muted);
+    font-size: var(--text-15);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .docs {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .docs li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .docs :global(.ico) {
+    margin-top: 2px;
+    color: var(--sun-2);
+  }
+  .docs :global(a) {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .checked {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    color: var(--sand);
+    font-size: var(--text-15);
+  }
+  .checked :global(.ico) {
+    color: var(--ok);
+  }
+  .disclaimer {
+    padding: 14px 16px;
+    border-radius: var(--r-l);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  .sec {
+    margin-top: 36px;
+  }
+  .sec > h2 {
+    margin-bottom: 12px;
+    font-size: var(--text-26);
+  }
+  .fines {
+    padding: 16px 18px;
+    border-radius: var(--r-l);
+    background: var(--water);
+  }
+  .faq {
+    display: grid;
+    gap: 8px;
+  }
+  .faq details {
+    padding: 0 18px;
+    border-radius: var(--r-l);
+    background: var(--water);
+  }
+  .faq summary {
+    position: relative;
+    padding: 16px 28px 16px 0;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq summary::after {
+    content: '+';
+    position: absolute;
+    top: 12px;
+    right: 0;
+    color: var(--sun-2);
+    font-size: 22px;
+    font-weight: 400;
+  }
+  .faq details[open] summary::after {
+    content: '–';
+  }
+  .faq details p {
+    padding-bottom: 16px;
+    color: #dce6e3;
+  }
+  [hidden] {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    h1 {
+      font-size: var(--text-48);
+    }
+    .layout {
+      grid-template-columns: minmax(0, 1fr) 360px;
+      column-gap: 40px;
+      align-items: start;
+    }
+    .today {
+      grid-column: 1;
+    }
+    .source {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+    .details {
+      grid-column: 1;
+    }
+  }
+</style>

@@ -1,5 +1,7 @@
 // View model for ban pages: pages render only what this returns; all texts come from the dictionaries.
-import { t } from '../../i18n';
+// `createBanView` takes the translator as a parameter so the client status island can reuse it with a
+// handful of embedded strings instead of shipping both dictionaries.
+import { t, type DictKey } from '../../i18n';
 import { shiftYear } from '../dates';
 import type { BanPeriod, BanRecord, BanSource, BanStatus, ISODate, Lang, Region } from '../types';
 
@@ -21,6 +23,13 @@ export interface BanView {
   banner?: string;
   /** Table: all periods of the shown record (for reference mode: last year's, unshifted). */
   periods: BanPeriodView[];
+  /** Year of the shown record (the `periods` table). */
+  periodsYear?: number;
+  /** Notes and fines of the shown record, in the page language. */
+  notes?: string;
+  fines?: string;
+  /** Verified record of `today`'s year when the shown record is another one (last year's ban still in force). */
+  current?: { year: number; periods: BanPeriodView[]; notes?: string };
   /** Every period in force today, strictest first; a second simultaneous restriction is never hidden. */
   active: BanPeriodView[];
   disclaimer: string;
@@ -33,10 +42,43 @@ export function formatDate(d: ISODate): string {
   return `${day}.${m}.${y}`;
 }
 
+export type Translate = (key: DictKey, params?: Record<string, string | number>) => string;
+
+/** Every dictionary key `createBanView` reads; the status island embeds exactly these. */
+export const BAN_VIEW_KEYS = [
+  'ban.status.banned',
+  'ban.status.partial',
+  'ban.status.allowed',
+  'ban.status.reference',
+  'ban.status.unknown',
+  'ban.until',
+  'ban.next',
+  'ban.reference.notPublished',
+  'ban.reference.banned',
+  'ban.reference.partial',
+  'ban.reference.free',
+  'ban.doc.unknown',
+  'disclaimer',
+] as const satisfies readonly DictKey[];
+
+const byFrom = (a: BanPeriod, b: BanPeriod) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0);
+
 export function buildBanView(
   status: BanStatus,
   lang: Lang,
   region: Region,
+  today: ISODate,
+  regionRecords: BanRecord[],
+): BanView {
+  return createBanView((key, params) => t(lang, key, params), status, lang, region, today, regionRecords);
+}
+
+/** `buildBanView` with an explicit translator `tr` (must cover BAN_VIEW_KEYS in `lang`). */
+export function createBanView(
+  tr: Translate,
+  status: BanStatus,
+  lang: Lang,
+  region: Pick<Region, 'id'>,
   today: ISODate,
   regionRecords: BanRecord[],
 ): BanView {
@@ -76,13 +118,34 @@ export function buildBanView(
   const activePeriods =
     status.kind === 'unknown' || status.kind === 'allowed' ? [] : status.active.map(unshift);
   const active = activePeriods.map(toView);
-  const periods = shown ? [...shown.periods].sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0)).map(toView) : [];
+  const table = (r: BanRecord) => [...r.periods].sort(byFrom).map(toView);
+  const periods = shown ? table(shown) : [];
+
+  const year = Number(today.slice(0, 4));
+  const currentRecord = records.find((r) => r.verification === 'verified' && r.year === year);
+  const current =
+    currentRecord && shown && currentRecord !== shown
+      ? {
+          year,
+          periods: table(currentRecord),
+          ...(currentRecord.notes ? { notes: currentRecord.notes[lang] } : {}),
+        }
+      : undefined;
 
   const docSource = active[0]?.source ?? (shown ? shown.sources[0] : undefined);
-  const doc = docSource ? docSource.title : t(lang, 'ban.doc.unknown');
-  const disclaimer = t(lang, 'disclaimer', { doc });
+  const doc = docSource ? docSource.title : tr('ban.doc.unknown');
+  const disclaimer = tr('disclaimer', { doc });
   const asOf = today;
-  const base = { asOf, periods, active, disclaimer };
+  const base = {
+    asOf,
+    periods,
+    active,
+    disclaimer,
+    ...(shown ? { periodsYear: shown.year } : {}),
+    ...(shown?.notes ? { notes: shown.notes[lang] } : {}),
+    ...(shown?.fines ? { fines: shown.fines[lang] } : {}),
+    ...(current ? { current } : {}),
+  };
 
   switch (status.kind) {
     case 'banned':
@@ -90,30 +153,27 @@ export function buildBanView(
       return {
         ...base,
         tone: status.kind === 'banned' ? 'red' : 'amber',
-        headline: t(lang, status.kind === 'banned' ? 'ban.status.banned' : 'ban.status.partial'),
-        subline: t(lang, 'ban.until', { date: active[0].to }),
+        headline: tr(status.kind === 'banned' ? 'ban.status.banned' : 'ban.status.partial'),
+        subline: tr('ban.until', { date: active[0].to }),
         checkedAt: status.record.checkedAt,
       };
     case 'allowed':
       return {
         ...base,
         tone: 'green',
-        headline: t(lang, 'ban.status.allowed'),
-        ...(status.next ? { subline: t(lang, 'ban.next', { date: formatDate(status.next.from) }) } : {}),
+        headline: tr('ban.status.allowed'),
+        ...(status.next ? { subline: tr('ban.next', { date: formatDate(status.next.from) }) } : {}),
         checkedAt: status.record.checkedAt,
       };
-    case 'reference': {
-      const year = today.slice(0, 4);
-      const banner = `${t(lang, 'ban.status.reference', { year, prevYear: status.lastYear })} ${t(lang, 'ban.reference.notPublished', { year })}`;
+    case 'reference':
       return {
         ...base,
         tone: 'neutral',
-        headline: t(lang, `ban.reference.${status.wouldBe === 'free' ? 'free' : status.wouldBe}`),
-        banner,
+        headline: tr(`ban.reference.${status.wouldBe}`),
+        banner: `${tr('ban.status.reference', { year, prevYear: status.lastYear })} ${tr('ban.reference.notPublished', { year })}`,
         checkedAt: status.record.checkedAt,
       };
-    }
     case 'unknown':
-      return { ...base, tone: 'neutral', headline: t(lang, 'ban.status.unknown') };
+      return { ...base, tone: 'neutral', headline: tr('ban.status.unknown') };
   }
 }

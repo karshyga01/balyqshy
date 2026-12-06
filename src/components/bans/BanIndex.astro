@@ -1,0 +1,144 @@
+---
+// List of all 20 regions with their ban status on the build date (shared by /zaprety/ and /kk/tyiym/).
+import { t, type DictKey } from '../../i18n';
+import { localizedPath } from '../../i18n/routes';
+import { BUILD_DAY, type BanRegionData } from '../../lib/bans/load';
+import { getBanStatus } from '../../lib/bans/status';
+import { formatDate } from '../../lib/bans/view';
+import { breadcrumbList, type Crumb } from '../../lib/jsonld';
+import type { BanStatus, Lang } from '../../lib/types';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+
+interface Props {
+  lang: Lang;
+  regions: BanRegionData[];
+}
+
+const { lang, regions } = Astro.props;
+const today = BUILD_DAY;
+const year = Number(today.slice(0, 4));
+
+// Same colours as the status block; reference and unknown are never green.
+const TONE: Record<BanStatus['kind'], string> = {
+  banned: 'red',
+  partial: 'amber',
+  allowed: 'green',
+  reference: 'neutral',
+  unknown: 'neutral',
+};
+const items = regions.map(({ region, records }) => {
+  const status = getBanStatus(records, region.id, today);
+  const key: DictKey = `ban.chip.${status.kind}`;
+  return {
+    href: localizedPath('ban', lang, region.slug[lang]),
+    name: region.name[lang],
+    kind: status.kind,
+    tone: TONE[status.kind],
+    label: t(lang, key, status.kind === 'reference' ? { prevYear: status.lastYear } : undefined),
+  };
+});
+
+const paths = { ru: localizedPath('bans', 'ru'), kk: localizedPath('bans', 'kk') };
+const crumbs: Crumb[] = [
+  { name: t(lang, 'crumbs.home'), path: localizedPath('home', lang) },
+  { name: t(lang, 'nav.bans'), path: paths[lang] },
+];
+const title = t(lang, 'ban.index.h1', { year });
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={t(lang, 'ban.index.description', { year })}
+  alternates={paths}
+  langSwitch={paths}
+  jsonLd={[breadcrumbList(crumbs, Astro.site ?? new URL('https://balyqshy.com'))]}
+>
+  <Breadcrumbs lang={lang} crumbs={crumbs} />
+  <div class="wrap">
+    <h1>{title}</h1>
+    <p class="lead">{t(lang, 'ban.index.lead', { date: formatDate(today) })}</p>
+    <ul class="regions" data-ban-index>
+      {
+        items.map((i) => (
+          <li>
+            <a href={i.href}>
+              <span class="name">{i.name}</span>
+              <span class="tag" data-kind={i.kind} data-tone={i.tone}>
+                {i.label}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  h1 {
+    max-width: 22ch;
+    margin-top: 14px;
+    font-size: var(--text-34);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.08;
+  }
+  .lead {
+    max-width: 60ch;
+    margin-top: 12px;
+    color: var(--muted);
+  }
+  .regions {
+    display: grid;
+    gap: 2px;
+    margin: 24px 0 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--r-l);
+    background: var(--water);
+    list-style: none;
+  }
+  .regions a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .regions a:hover {
+    background: var(--water-2);
+  }
+  .name {
+    margin-right: auto;
+  }
+  .tag {
+    --tone: var(--muted);
+    padding: 2px 10px;
+    border-radius: var(--r-pill);
+    box-shadow: inset 0 0 0 1px var(--tone);
+    color: var(--tone);
+    font-size: var(--text-13);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tag[data-tone='red'] {
+    --tone: var(--ban);
+  }
+  .tag[data-tone='amber'] {
+    --tone: var(--sun-2);
+  }
+  .tag[data-tone='green'] {
+    --tone: var(--ok);
+  }
+  @media (min-width: 900px) {
+    h1 {
+      font-size: var(--text-48);
+    }
+    .regions {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 2px;
+    }
+  }
+</style>

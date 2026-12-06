@@ -29,7 +29,8 @@ export function kzDateOf(iso: string): ISODate {
   return todayInKz(new Date(iso));
 }
 
-const KZ_TIME = new Intl.DateTimeFormat('en-GB', {
+// Pure: lets bundlers drop it from client code that only needs dates (ban status island).
+const KZ_TIME = /* @__PURE__ */ new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Almaty',
   hour: '2-digit',
   minute: '2-digit',

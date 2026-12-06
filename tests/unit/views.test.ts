@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { buildBanView } from '../../src/lib/bans/view';
+import { BAN_VIEW_KEYS, buildBanView, createBanView } from '../../src/lib/bans/view';
+import { buildBanFaq } from '../../src/lib/bans/faq';
 import { getBanStatus } from '../../src/lib/bans/status';
+import { dictionaries, fill, type DictKey } from '../../src/i18n';
 import { computeDays } from '../../src/lib/forecast/compute';
 import { buildForecastView } from '../../src/lib/forecast/view';
 import type { BanRecord, City, Region } from '../../src/lib/types';
@@ -115,6 +117,111 @@ describe('buildBanView', () => {
   test('unresolvable sourceId throws', () => {
     const bad = record(2026, 'verified', [period('2026-04-01', '2026-05-31', 'full', { sourceId: 'nope' })]);
     expect(() => view('2026-04-15', 'ru', [bad])).toThrow(/nope/);
+  });
+
+  test('notes, fines and the periods year come from the shown record, in the page language', () => {
+    const rec: BanRecord = {
+      ...rec2026,
+      notes: { ru: 'Ночной запрет 22–06', kk: 'Түнгі тыйым 22–06' },
+      fines: { ru: '10 МРП', kk: '10 АЕК' },
+    };
+    const ru = view('2026-04-15', 'ru', [rec]);
+    expect(ru.periodsYear).toBe(2026);
+    expect(ru.notes).toBe('Ночной запрет 22–06');
+    expect(ru.fines).toBe('10 МРП');
+    expect(view('2026-04-15', 'kk', [rec]).notes).toBe('Түнгі тыйым 22–06');
+    expect(view('2026-04-15', 'ru', recs).notes).toBeUndefined();
+  });
+
+  test("last year's ban still in force: the current year's periods are shown separately", () => {
+    const prev = record(2026, 'verified', [period('2026-12-20', '2027-01-20', 'full')]);
+    const cur = { ...record(2027, 'verified', [period('2027-04-01', '2027-05-31', 'full')]), notes: { ru: 'Н27', kk: 'Н27' } };
+    const v = view('2027-01-10', 'ru', [prev, cur]);
+    expect(v.tone).toBe('red');
+    expect(v.periodsYear).toBe(2026);
+    expect(v.current?.year).toBe(2027);
+    expect(v.current?.periods.map((p) => p.from)).toEqual(['01.04.2027']);
+    expect(v.current?.notes).toBe('Н27');
+  });
+
+  test('no separate current-year block when the shown record is the current one', () => {
+    expect(view('2026-04-15').current).toBeUndefined();
+    expect(view('2026-08-01').current).toBeUndefined();
+    expect(view('2027-03-01').current).toBeUndefined();
+  });
+
+  test('island translator with only BAN_VIEW_KEYS builds the same view', () => {
+    for (const [lang, today] of [
+      ['ru', '2026-04-15'],
+      ['kk', '2026-06-10'],
+      ['ru', '2026-08-01'],
+      ['kk', '2027-04-15'],
+      ['ru', '2028-01-01'],
+    ] as const) {
+      const strings = Object.fromEntries(BAN_VIEW_KEYS.map((k) => [k, dictionaries[lang][k]]));
+      const tr = (key: DictKey, params?: Record<string, string | number>) => fill(strings[key], params);
+      const status = getBanStatus(recs, 'karaganda', today);
+      expect(createBanView(tr, status, lang, { id: 'karaganda' }, today, recs)).toEqual(
+        buildBanView(status, lang, karaganda, today, recs),
+      );
+    }
+  });
+});
+
+describe('buildBanFaq', () => {
+  const faq = (today: string, lang: 'ru' | 'kk' = 'ru', records: BanRecord[] = recs) => buildBanFaq(view(today, lang, records), lang);
+
+  test('three questions, worded as in the brief', () => {
+    expect(faq('2026-04-15').map((q) => q.question)).toEqual([
+      'Когда запрет?',
+      'Что разрешено во время запрета?',
+      'Какой штраф?',
+    ]);
+    expect(faq('2026-04-15', 'kk').map((q) => q.question)).toHaveLength(3);
+  });
+
+  test('"when" lists every period with dates and place', () => {
+    const [when] = faq('2026-04-15');
+    expect(when.answer).toContain('01.04.2026 – 31.05.2026');
+    expect(when.answer).toContain('01.06.2026 – 20.06.2026');
+    expect(when.answer).toContain('Все водоёмы');
+  });
+
+  test('"allowed" uses the record exceptions, else a cautious default', () => {
+    const rec: BanRecord = {
+      ...rec2026,
+      periods: [period('2026-06-01', '2026-06-20', 'partial', { allowed: { ru: 'С берега одной удочкой', kk: 'Жағадан бір қармақпен' } })],
+    };
+    expect(faq('2026-06-10', 'ru', [rec])[1].answer).toContain('С берега одной удочкой');
+    expect(faq('2026-04-15')[1].answer).toMatch(/нельзя/);
+  });
+
+  test('"fine" uses the record fines, else a generic answer', () => {
+    const rec: BanRecord = { ...rec2026, fines: { ru: '10 МРП', kk: '10 АЕК' } };
+    expect(faq('2026-04-15', 'ru', [rec])[2].answer).toBe('10 МРП');
+    expect(faq('2026-04-15', 'kk', [rec])[2].answer).toBe('10 АЕК');
+    expect(faq('2026-04-15')[2].answer).toContain('383');
+  });
+
+  test('reference mode: "when" starts with the reference banner', () => {
+    const [when] = faq('2027-03-01');
+    expect(when.answer).toContain('не опубликован');
+    expect(when.answer).toContain('01.04.2026 – 31.05.2026');
+  });
+
+  test('current-year periods are included next to last year\'s', () => {
+    const prev = record(2026, 'verified', [period('2026-12-20', '2027-01-20', 'full')]);
+    const cur = record(2027, 'verified', [period('2027-04-01', '2027-05-31', 'full')]);
+    const [when] = faq('2027-01-10', 'ru', [prev, cur]);
+    expect(when.answer).toContain('20.12.2026 – 20.01.2027');
+    expect(when.answer).toContain('01.04.2027 – 31.05.2027');
+  });
+
+  test('no data: every answer is non-empty and never says "allowed"', () => {
+    const v = buildBanView({ kind: 'unknown' }, 'ru', karaganda, '2026-04-15', []);
+    const answers = buildBanFaq(v, 'ru').map((q) => q.answer);
+    for (const a of answers) expect(a.trim()).not.toBe('');
+    expect(answers[0]).not.toMatch(/можно/i);
   });
 });
 

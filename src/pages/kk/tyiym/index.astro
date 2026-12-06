@@ -1,0 +1,9 @@
+---
+import BanIndex from '../../../components/bans/BanIndex.astro';
+import { loadBanRegions } from '../../../lib/bans/load';
+
+const lang = 'kk';
+const regions = await loadBanRegions(lang);
+---
+
+<BanIndex lang={lang} regions={regions} />
