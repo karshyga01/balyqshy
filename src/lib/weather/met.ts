@@ -33,6 +33,13 @@ interface CacheFile {
 const USER_AGENT = 'balyqshy.com/1.0 (+https://balyqshy.com/kontakty)';
 const BASE_URL = 'https://api.met.no/weatherapi/locationforecast/2.0/compact';
 const MIN_CACHE_MS = 3 * 3600_000;
+/** A MET request (headers and body) that takes longer fails like an outage: the stale cache or null is served. */
+export const FETCH_TIMEOUT_MS = 10_000;
+/**
+ * Fewer usable points than this is not a forecast (MET normally sends ~80: hourly for ~2.5 days, then
+ * 6-hourly). Such a response is treated as an error, so a good cache is never replaced by an empty one.
+ */
+export const MIN_POINTS = 24;
 
 const HOUR_MS = 3600_000;
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -52,7 +59,8 @@ export function parseBody(body: unknown): HourPoint[] {
     const pressureHpa = i?.air_pressure_at_sea_level;
     const windMs = i?.wind_speed;
     const tempC = i?.air_temperature;
-    if (typeof item?.time !== 'string') continue;
+    // A time that does not parse would make kzDateOf throw while pages render (and fail the build).
+    if (typeof item?.time !== 'string' || Number.isNaN(Date.parse(item.time))) continue;
     if (![pressureHpa, windMs, tempC].every((v) => typeof v === 'number' && Number.isFinite(v))) continue;
     const p1 = d?.next_1_hours?.details?.precipitation_amount;
     const p6 = d?.next_6_hours?.details?.precipitation_amount;
@@ -70,11 +78,18 @@ export function parseBody(body: unknown): HourPoint[] {
   return points;
 }
 
+/** Points of a body, or an error when it has fewer than MIN_POINTS usable ones. */
+function usablePoints(body: unknown): HourPoint[] {
+  const points = parseBody(body);
+  if (points.length < MIN_POINTS) throw new Error(`MET: only ${points.length} usable points`);
+  return points;
+}
+
 function readCache(file: string): CacheFile | null {
   try {
     const c = JSON.parse(readFileSync(file, 'utf8')) as CacheFile;
     if (typeof c.fetchedAt !== 'string' || Number.isNaN(Date.parse(c.fetchedAt)) || !c.body) return null;
-    parseBody(c.body);
+    usablePoints(c.body);
     return c;
   } catch {
     return null;
@@ -99,12 +114,13 @@ function expiryFrom(header: string | null, fetchedAt: Date): string {
 
 /**
  * Hourly forecast from MET Norway Locationforecast 2.0 with a file cache.
- * Never throws: on any failure returns the stale cache (stale: true) or null.
+ * Never throws: on any failure (network, HTTP error, timeout, a body with fewer than MIN_POINTS usable
+ * points) returns the stale cache (stale: true) or null, and leaves the cache as it was.
  */
 export async function getForecast(
   lat: number,
   lon: number,
-  opts: { fetchImpl?: typeof fetch; cacheDir?: string; now?: Date } = {},
+  opts: { fetchImpl?: typeof fetch; cacheDir?: string; now?: Date; timeoutMs?: number } = {},
 ): Promise<MetResult | null> {
   const fetchImpl = opts.fetchImpl ?? fetch;
   const cacheDir = opts.cacheDir ?? join(process.cwd(), '.cache', 'met');
@@ -128,7 +144,9 @@ export async function getForecast(
   try {
     const headers: Record<string, string> = { 'User-Agent': USER_AGENT };
     if (cache?.lastModified) headers['If-Modified-Since'] = cache.lastModified;
-    const res = await fetchImpl(`${BASE_URL}?lat=${la}&lon=${lo}`, { headers });
+    // The signal also aborts reading the body (res.text()).
+    const signal = AbortSignal.timeout(opts.timeoutMs ?? FETCH_TIMEOUT_MS);
+    const res = await fetchImpl(`${BASE_URL}?lat=${la}&lon=${lo}`, { headers, signal });
 
     if (res.status === 304 && cache) {
       const fresh: CacheFile = {
@@ -142,7 +160,7 @@ export async function getForecast(
     if (res.status !== 200) throw new Error(`MET HTTP ${res.status}`);
 
     const body: unknown = JSON.parse(await res.text());
-    const points = parseBody(body);
+    const points = usablePoints(body);
     writeCache(cacheDir, file, {
       fetchedAt: now.toISOString(),
       expires: expiryFrom(res.headers.get('Expires'), now),
