@@ -1,0 +1,238 @@
+// Field builders for the Keystatic admin (keystatic.config.ts).
+//
+// The admin rewrites a whole file from these definitions on every save, so each builder writes the
+// value exactly the way src/lib/schemas.ts expects it on disk:
+// - dates stay quoted 'YYYY-MM-DD' strings (Keystatic's own date field writes a YAML timestamp,
+//   which the YAML loader turns into a Date and the Zod schemas reject);
+// - optional keys are left out when empty (never written as '', {} or false);
+// - fields that store an object or a list declare it in `storedShape`, which the parity test
+//   (tests/unit/keystatic-parity.test.ts) compares with the Zod schema.
+//
+// No JSX here: the project has no React JSX setup outside the admin, so inputs use createElement.
+import { fields, type BasicFormField, type FormFieldInputProps, type FormFieldStoredValue } from '@keystatic/core';
+import { VStack, HStack } from '@keystar/ui/layout';
+import { TextLink } from '@keystar/ui/link';
+import { TextArea, TextField } from '@keystar/ui/text-field';
+import { Text } from '@keystar/ui/typography';
+import { createElement as h, useState } from 'react';
+import { SLUG_RE } from '../lib/schemas';
+
+type Shape = 'leaf' | { object: Record<string, Shape> } | { array: Shape };
+type WithShape<F> = F & { storedShape: Shape };
+
+const L10N_SHAPE: Shape = { object: { ru: 'leaf', kk: 'leaf' } };
+const LIST_SHAPE: Shape = { array: 'leaf' };
+
+/** Shared hint for fields the owner should not need to touch. */
+export const TECH = 'Техническое поле — не менять без необходимости.';
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export const slugPattern = {
+  regex: SLUG_RE,
+  message: 'Только латинские строчные буквы, цифры и дефисы, например karagandinskaya-oblast',
+};
+
+function withShape<F extends object>(field: F, storedShape: Shape): WithShape<F> {
+  return Object.assign(field, { storedShape });
+}
+
+/** Required text in both languages: `{ ru, kk }`. */
+export function l10n(opts: { label: string; description?: string; multiline?: boolean; minLength?: number }) {
+  const lang = (label: string) =>
+    fields.text({
+      label,
+      multiline: opts.multiline,
+      validation: { isRequired: true, length: { min: opts.minLength ?? 1 } },
+    });
+  return fields.object(
+    { ru: lang('Русский'), kk: lang('Қазақша') },
+    { label: opts.label, description: opts.description },
+  );
+}
+
+type L10nValue = { ru: string; kk: string };
+
+function L10nPairInput(
+  props: FormFieldInputProps<L10nValue> & { label: string; description?: string; multiline: boolean },
+) {
+  const [touched, setTouched] = useState(false);
+  const half = (props.value.ru.trim() === '') !== (props.value.kk.trim() === '');
+  const error = (props.forceValidation || touched) && half ? 'Заполните оба языка или оставьте оба поля пустыми' : undefined;
+  const lang = (key: 'ru' | 'kk', label: string) => {
+    const common = {
+      label,
+      value: props.value[key],
+      onChange: (v: string) => props.onChange({ ...props.value, [key]: v }),
+      onBlur: () => setTouched(true),
+      errorMessage: key === 'kk' ? error : undefined,
+    };
+    return props.multiline ? h(TextArea, common) : h(TextField, common);
+  };
+  return h(
+    VStack,
+    { gap: 'regular' },
+    h(Text, { weight: 'semibold' }, props.label),
+    props.description ? h(Text, { size: 'small', color: 'neutralSecondary' }, props.description) : null,
+    lang('ru', 'Русский'),
+    lang('kk', 'Қазақша'),
+  );
+}
+
+/** Optional text in both languages: `{ ru, kk }` or no key at all when both are empty. */
+export function optionalL10n(opts: {
+  label: string;
+  description?: string;
+  multiline?: boolean;
+}): WithShape<BasicFormField<L10nValue, L10nValue, L10nValue | null>> {
+  const parse = (value: FormFieldStoredValue): L10nValue => {
+    if (value === undefined) return { ru: '', kk: '' };
+    if (typeof value !== 'object' || value === null || Array.isArray(value) || value instanceof Date) {
+      throw new Error(`${opts.label}: ожидается { ru, kk }`);
+    }
+    const extra = Object.keys(value).filter((k) => k !== 'ru' && k !== 'kk');
+    if (extra.length) throw new Error(`${opts.label}: лишние ключи ${extra.join(', ')}`);
+    const { ru = '', kk = '' } = value as Record<string, unknown>;
+    if (typeof ru !== 'string' || typeof kk !== 'string') throw new Error(`${opts.label}: ru и kk должны быть текстом`);
+    return { ru, kk };
+  };
+  const validate = (value: L10nValue): L10nValue => {
+    if ((value.ru.trim() === '') !== (value.kk.trim() === '')) {
+      throw new Error(`${opts.label}: заполните оба языка или оставьте оба поля пустыми`);
+    }
+    return value;
+  };
+  const isEmpty = (value: L10nValue) => value.ru.trim() === '' && value.kk.trim() === '';
+  return withShape(
+    {
+      kind: 'form',
+      label: opts.label,
+      Input: (props: FormFieldInputProps<L10nValue>) =>
+        h(L10nPairInput, { ...props, label: opts.label, description: opts.description, multiline: opts.multiline ?? false }),
+      defaultValue: () => ({ ru: '', kk: '' }),
+      parse,
+      validate,
+      serialize: (value) => ({ value: isEmpty(value) ? undefined : { ru: value.ru, kk: value.kk } }),
+      reader: {
+        parse: (value) => {
+          const v = validate(parse(value));
+          return isEmpty(v) ? null : v;
+        },
+      },
+    },
+    L10N_SHAPE,
+  );
+}
+
+/**
+ * Calendar date stored as a quoted 'YYYY-MM-DD' string. Keystatic's date picker, but serialized as a
+ * string instead of a YAML timestamp.
+ */
+export function isoDate(opts: {
+  label: string;
+  description?: string;
+  /** New entries start with today's date. */
+  defaultToday?: boolean;
+}): BasicFormField<string | null, string, string> {
+  const base = fields.date({
+    label: opts.label,
+    description: opts.description,
+    validation: { isRequired: true },
+    defaultValue: opts.defaultToday ? { kind: 'today' } : undefined,
+  });
+  const validate = (value: string | null): string => {
+    const v = base.validate(value);
+    if (!ISO_DATE_RE.test(v)) throw new Error(`${opts.label}: дата в формате ГГГГ-ММ-ДД`);
+    return v;
+  };
+  return {
+    ...base,
+    validate,
+    serialize: (value) => ({ value: value ?? undefined }),
+    reader: { parse: (value) => validate(base.parse(value)) },
+  };
+}
+
+function UrlWithOpenLink(props: FormFieldInputProps<string | null> & { BaseInput: BasicFormField<string | null>['Input'] }) {
+  const { BaseInput, ...inputProps } = props;
+  const href = props.value && /^https:\/\//.test(props.value) ? props.value : undefined;
+  return h(
+    VStack,
+    { gap: 'small' },
+    h(BaseInput, inputProps),
+    href
+      ? h(
+          HStack,
+          { gap: 'small' },
+          h(TextLink, { href, target: '_blank', rel: 'noopener noreferrer', prominence: 'high' }, 'Открыть ↗'),
+          h(Text, { size: 'small', color: 'neutralSecondary' }, 'источник откроется в новой вкладке'),
+        )
+      : null,
+  );
+}
+
+/** Required https:// link with an «Открыть» link under the input that opens it in a new tab. */
+export function httpsUrl(opts: { label: string; description?: string }): BasicFormField<string | null, string, string> {
+  const base = fields.url({ label: opts.label, description: opts.description, validation: { isRequired: true } });
+  const validate = (value: string | null): string => {
+    const v = base.validate(value);
+    if (!v.startsWith('https://')) throw new Error(`${opts.label}: ссылка должна начинаться с https://`);
+    return v;
+  };
+  return {
+    ...base,
+    Input: (props) => h(UrlWithOpenLink, { ...props, BaseInput: base.Input }),
+    validate,
+    reader: { parse: (value) => validate(base.parse(value)) },
+  };
+}
+
+/** Select whose '' option means "not set": the key is left out of the file. */
+export function optionalSelect<const V extends string>(opts: {
+  label: string;
+  description?: string;
+  emptyLabel: string;
+  options: readonly { label: string; value: V }[];
+}) {
+  const base = fields.select({
+    label: opts.label,
+    description: opts.description,
+    defaultValue: '',
+    options: [{ label: opts.emptyLabel, value: '' }, ...opts.options] as readonly { label: string; value: V | '' }[],
+  });
+  return { ...base, serialize: (value: V | '') => ({ value: value === '' ? undefined : value }) };
+}
+
+/** Checkbox that writes `true` or nothing (the Zod field is `boolean | undefined`). */
+export function optionalFlag(opts: { label: string; description?: string }) {
+  const base = fields.checkbox({ label: opts.label, description: opts.description });
+  return { ...base, serialize: (value: boolean) => ({ value: value ? true : undefined }) };
+}
+
+/** Required multiselect stored as a YAML list of ids. */
+export function idList<const V extends string>(opts: {
+  label: string;
+  description?: string;
+  options: readonly { label: string; value: V }[];
+}) {
+  const base = fields.multiselect({ label: opts.label, description: opts.description, options: opts.options });
+  const validate = (value: readonly V[]) => {
+    if (value.length === 0) throw new Error(`${opts.label}: выберите хотя бы один вариант`);
+    return base.validate(value);
+  };
+  return withShape({ ...base, validate, reader: { parse: (value: FormFieldStoredValue) => validate(base.parse(value)) } }, LIST_SHAPE);
+}
+
+/** Optional list of entries of another collection; the key is left out when nothing is picked. */
+export function optionalRelationList(opts: { label: string; description?: string; collection: string }) {
+  const base = fields.multiRelationship({ label: opts.label, description: opts.description, collection: opts.collection });
+  return withShape(
+    { ...base, serialize: (value: string[]) => ({ value: value.length ? value : undefined }) },
+    LIST_SHAPE,
+  );
+}
+
+/** Field whose value is the file name (Keystatic `slugField`); it is not written into the file. */
+export function fileName(opts: { label: string; description: string }) {
+  return fields.text({ label: opts.label, description: opts.description, validation: { isRequired: true, pattern: slugPattern } });
+}

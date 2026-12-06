@@ -1,0 +1,143 @@
+// Keystatic rewrites a whole file from its own schema when the owner saves, so a field the admin
+// does not know would be silently dropped. These tests keep every admin collection in lock-step
+// with the Zod schema that validates the same files at build time: same keys at every level
+// (objects, arrays, objects inside arrays), same enum values, and optional keys omitted when empty.
+import { readFileSync } from 'node:fs';
+import { parse as parseYaml } from 'yaml';
+import { describe, expect, it } from 'vitest';
+import keystaticConfig from '../../keystatic.config';
+import {
+  articleDataSchema,
+  banRecordSchema,
+  BASIN_IDS,
+  cityDataSchema,
+  regionDataSchema,
+  waterbodyDataSchema,
+} from '../../src/lib/schemas';
+
+type Shape = 'leaf' | { object: Record<string, Shape> } | { array: Shape };
+type AnyField = Record<string, any>;
+
+/** Stored shape of a Zod schema: objects and arrays all the way down, everything else a leaf. */
+function zodShape(schema: unknown): Shape {
+  const def = (schema as { _zod: { def: Record<string, any> } })._zod.def;
+  switch (def.type) {
+    case 'optional':
+    case 'nullable':
+    case 'default':
+      return zodShape(def.innerType);
+    case 'pipe': // z.preprocess(fn, schema) is a pipe whose output side is the stored schema
+      return zodShape(def.out);
+    case 'object':
+      return { object: Object.fromEntries(Object.entries(def.shape).map(([k, v]) => [k, zodShape(v)])) };
+    case 'array':
+      return { array: zodShape(def.element) };
+    default:
+      return 'leaf';
+  }
+}
+
+/**
+ * Stored shape of a Keystatic field. Form fields that store an object or a list (two-language text,
+ * multiselect…) declare it in `storedShape` (see src/keystatic/fields.ts); plain form fields are leaves.
+ */
+function keystaticShape(field: AnyField): Shape {
+  if (field.kind === 'object') {
+    return { object: Object.fromEntries(Object.entries(field.fields).map(([k, v]) => [k, keystaticShape(v as AnyField)])) };
+  }
+  if (field.kind === 'array') return { array: keystaticShape(field.element) };
+  if (field.kind === 'form') return (field.storedShape as Shape | undefined) ?? 'leaf';
+  throw new Error(`unexpected Keystatic field kind ${field.kind}`);
+}
+
+const collections = (keystaticConfig.collections ?? {}) as Record<string, AnyField>;
+const singletons = (keystaticConfig.singletons ?? {}) as Record<string, AnyField>;
+
+/** Keystatic schema of a collection without the fields that do not live in the YAML / frontmatter. */
+function storedFields(name: string): Record<string, AnyField> {
+  const c = collections[name];
+  expect(c, `collection ${name}`).toBeDefined();
+  const contentField = typeof c.format === 'object' ? c.format.contentField : undefined;
+  return Object.fromEntries(
+    Object.entries(c.schema as Record<string, AnyField>).filter(([k]) => k !== c.slugField && k !== contentField),
+  );
+}
+
+const pairs = [
+  { name: 'bans', schema: banRecordSchema, path: 'src/data/bans/*', label: 'Запреты' },
+  { name: 'cities', schema: cityDataSchema, path: 'src/data/cities/*', label: 'Города' },
+  { name: 'regions', schema: regionDataSchema, path: 'src/data/regions/*', label: 'Области' },
+  { name: 'articlesRu', schema: articleDataSchema, path: 'src/content/articles/ru/*', label: 'Статьи RU' },
+  { name: 'articlesKk', schema: articleDataSchema, path: 'src/content/articles/kk/*', label: 'Статьи KZ' },
+] as const;
+
+describe('keystatic ↔ zod parity', () => {
+  it.each(pairs)('$name has the owner-facing label and the data path', ({ name, path, label }) => {
+    expect(collections[name].label).toBe(label);
+    expect(collections[name].path).toBe(path);
+  });
+
+  it.each(pairs)('$name stores exactly the Zod fields, nested included', ({ name, schema }) => {
+    const fields = storedFields(name);
+    expect(Object.keys(fields).sort()).toEqual(Object.keys(schema.shape).sort());
+    expect(keystaticShape({ kind: 'object', fields })).toEqual(zodShape(schema));
+  });
+
+  it.each(pairs)('$name file-name field is not a data key', ({ name, schema }) => {
+    const { slugField } = collections[name];
+    expect(Object.keys(collections[name].schema)).toContain(slugField);
+    expect(Object.keys(schema.shape)).not.toContain(slugField);
+  });
+
+  it('articles keep their body in the .mdoc content field', () => {
+    for (const name of ['articlesRu', 'articlesKk']) {
+      const c = collections[name];
+      expect(c.format).toEqual({ contentField: 'content' });
+      expect(c.schema.content.formKind).toBe('content');
+      expect(c.schema.content.contentExtension).toBe('.mdoc');
+    }
+  });
+
+  it('every water body in waterbodies.yaml is in the «Водоёмы» singleton with the Zod fields', () => {
+    const wb = singletons.waterbodies;
+    expect(wb.label).toBe('Водоёмы');
+    expect(wb.path).toBe('src/data/waterbodies');
+    const ids = Object.keys(parseYaml(readFileSync('src/data/waterbodies.yaml', 'utf8')) as object);
+    expect(Object.keys(wb.schema)).toEqual(ids);
+    for (const id of ids) expect(keystaticShape(wb.schema[id]), id).toEqual(zodShape(waterbodyDataSchema));
+  });
+
+  it('select options equal the Zod enum values', () => {
+    const optionValues = (f: AnyField) => (f.options as { value: string }[]).map((o) => o.value).filter((v) => v !== '');
+    const enumValues = (s: unknown) => {
+      let def = (s as { _zod: { def: Record<string, any> } })._zod.def;
+      while (def.type === 'optional') def = def.innerType._zod.def;
+      return Object.values(def.entries as Record<string, string>);
+    };
+    const ban = collections.bans.schema;
+    expect(optionValues(ban.verification)).toEqual(enumValues(banRecordSchema.shape.verification));
+    const periodShape = (banRecordSchema.shape.periods as unknown as { element: { shape: Record<string, unknown> } }).element.shape;
+    expect(optionValues(ban.periods.element.fields.scope)).toEqual(enumValues(periodShape.scope));
+    expect(optionValues(collections.regions.schema.basins)).toEqual([...BASIN_IDS]);
+    for (const name of ['articlesRu', 'articlesKk']) {
+      const a = collections[name].schema;
+      expect(optionValues(a.section)).toEqual(enumValues(articleDataSchema.shape.section));
+      expect(optionValues(a.status)).toEqual(enumValues(articleDataSchema.shape.status));
+      expect(optionValues(a.level)).toEqual(enumValues(articleDataSchema.shape.level));
+    }
+  });
+
+  it('optional Zod keys are left out of the file when empty (never written as "" or {})', () => {
+    const omitted = (f: AnyField) => f.serialize(f.defaultValue()).value;
+    const ban = collections.bans.schema;
+    expect(omitted(ban.fines)).toBeUndefined();
+    expect(omitted(ban.notes)).toBeUndefined();
+    expect(omitted(ban.periods.element.fields.allowed)).toBeUndefined();
+    for (const name of ['articlesRu', 'articlesKk']) {
+      const a = collections[name].schema;
+      expect(omitted(a.level)).toBeUndefined();
+      expect(omitted(a.regions)).toBeUndefined();
+      expect(omitted(a.sources.element.fields.official)).toBeUndefined();
+    }
+  });
+});
