@@ -135,11 +135,15 @@ test('BreadcrumbList JSON-LD', async ({ page }) => {
   ]);
 });
 
-test('forecast pages ship no client JS', async ({ page }) => {
-  for (const path of [KARAGANDA, '/klev/']) {
+test('forecast pages ship no client JS, except the stale-green guard next to a green status', async ({ page }) => {
+  for (const path of ['/klev/astana/', '/klev/']) {
     await page.goto(path);
     await expect(page.locator(PAGE_SCRIPTS)).toHaveCount(0);
   }
+  // The test build day makes karaganda green (stale-green.spec.ts): only the guard loads.
+  await page.goto(KARAGANDA);
+  await expect(page.locator(PAGE_SCRIPTS)).toHaveCount(1);
+  await expect(page.locator(PAGE_SCRIPTS)).toHaveAttribute('src', /\/StaleGreenGuard\./);
 });
 
 test('fits a 390px screen without horizontal scroll', async ({ page }) => {

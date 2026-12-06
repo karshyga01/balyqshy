@@ -1,7 +1,7 @@
 // Ban pages. Built with BALYQSHY_TEST=1: the bans collection then holds only the fixtures in
 // tests/fixtures/data/bans (verified karaganda-2026, verified pavlodar-2025 → reference mode in 2026).
-// Status checks that depend on "today" pin the browser clock and go through the live status island,
-// so they do not depend on the build date.
+// The build day of test builds is pinned to 2026-03-02 (TEST_BUILD_DAY, src/lib/bans/load.ts). Status checks
+// that depend on "today" pin the browser clock to a later day and go through the live status island.
 import { readFileSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
@@ -65,6 +65,20 @@ test('island refreshes status to today and lists every active period', async ({ 
   await expect(active.nth(0)).toContainText('16.04.2026 – 30.05.2026');
   await expect(active.nth(1)).toContainText('Частичный запрет');
   await expect(active.nth(1)).toContainText('Лов судака');
+});
+
+test('island keeps the build-time status when the device date is earlier than the build day', async ({ page }) => {
+  // A phone with a wrong (past) date must not recompute the status for an older day.
+  await pinDate(page, '2026-02-01');
+  await page.goto(KARAGANDA);
+  await expect(field(page, 'asof')).toHaveText('на 02.03.2026');
+  await expect(status(page)).toHaveAttribute('data-tone', 'green');
+  await expect(field(page, 'headline')).toHaveText('Сезонного запрета сейчас нет');
+  // Same day: nothing to refresh either.
+  await pinDate(page, '2026-03-02');
+  await page.goto(KARAGANDA);
+  await expect(field(page, 'asof')).toHaveText('на 02.03.2026');
+  await expect(field(page, 'subline')).toHaveText('Ближайший запрет начнётся 16.04.2026');
 });
 
 test('reference-mode banner and no green tone', async ({ page }) => {

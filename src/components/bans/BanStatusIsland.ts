@@ -1,9 +1,12 @@
 // Live status island. The status block is built at deploy time «на DD.MM.YYYY»; the page may be
 // served for days, so this script recomputes the status for today's date in Kazakhstan with the
-// same logic (src/lib/bans) and refreshes the block when the date differs. Without JS the
-// build-time block stays, labelled with its date.
+// same logic (src/lib/bans) and refreshes the block when today is a later day than the build day.
+// A device whose clock is behind (an earlier date) keeps the build-time block: a wrong phone date must
+// never turn a correct red status into an older day's green. Without JS the build-time block stays,
+// labelled with its date.
 import { fill, type DictKey } from '../../i18n';
 import { getBanStatus } from '../../lib/bans/status';
+import { isLaterDay } from '../../lib/bans/stale';
 import { createBanView, formatDate, type BanPeriodView } from '../../lib/bans/view';
 import { todayInKz } from '../../lib/dates';
 import type { BanRecord, ISODate, Lang } from '../../lib/types';
@@ -61,5 +64,5 @@ const source = document.getElementById('ban-data');
 if (source) {
   const data = JSON.parse(source.textContent ?? '') as BanIslandData;
   const today = todayInKz(new Date());
-  if (today !== data.asOf) refresh(data, today);
+  if (isLaterDay(today, data.asOf)) refresh(data, today);
 }

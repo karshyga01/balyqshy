@@ -2,7 +2,11 @@
 // the picker is a <details> list of links to the forecast pages. With JS, choosing a city swaps the texts
 // of the summary in place (the boxes keep their sizes, so nothing shifts) and remembers the choice.
 // Storage can be missing or throw (Safari private mode, blocked cookies): then the choice lasts the visit.
+// Ban statuses are build-day snapshots: every status shown, the default one and each one swapped in, goes
+// through the stale-green guard (green turns neutral once the build day is over, ../bans/staleGreen.ts).
+import { todayInKz } from '../../lib/dates';
 import type { CitySummary, HomeData } from '../../lib/home/summary';
+import { guardGreen } from '../bans/staleGreen';
 
 const KEY = 'balyqshy:city';
 
@@ -23,6 +27,7 @@ function save(id: string) {
 }
 
 const el = (name: string) => document.querySelector<HTMLElement>(`[data-home="${name}"]`);
+const today = todayInKz(new Date());
 
 /**
  * Set the text of [data-home=name]. Empty: `keep` fields stay in place, invisible ([data-empty]), so their
@@ -49,7 +54,10 @@ function apply(c: CitySummary, picker: HTMLElement) {
   el('forecast')?.setAttribute('href', c.forecast);
   el('ban-link')?.setAttribute('href', c.ban.href);
   const ban = el('ban');
-  if (ban) ban.dataset.tone = c.ban.tone;
+  if (ban) {
+    ban.dataset.tone = c.ban.tone;
+    guardGreen(ban, today);
+  }
   const stars = c.score ? c.score.stars : 0;
   document.querySelectorAll('[data-glints] li').forEach((li, i) => li.classList.toggle('on', i < stars));
   picker.querySelectorAll<HTMLElement>('a[data-city]').forEach((a) => {
@@ -57,6 +65,10 @@ function apply(c: CitySummary, picker: HTMLElement) {
     else a.removeAttribute('aria-current');
   });
 }
+
+// The server-rendered default city first: it stays if there is no saved choice or the data is broken.
+const homeBan = el('ban');
+if (homeBan) guardGreen(homeBan, today);
 
 const source = document.getElementById('home-data');
 const picker = el('picker') as HTMLDetailsElement | null;

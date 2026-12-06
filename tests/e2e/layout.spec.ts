@@ -150,6 +150,7 @@ test('main font is preloaded', async ({ page }) => {
 test('no client-side JavaScript on layout pages', async ({ page }) => {
   // The layout itself adds no script of its own (the home page has its city picker island, see home.spec.ts;
   // the consent banner island is site-wide, see seo.spec.ts).
-  await page.goto('/zaprety/');
+  // (/zaprety/ adds the stale-green guard when a chip is green, see stale-green.spec.ts.)
+  await page.goto('/klev/');
   await expect(page.locator(PAGE_SCRIPTS)).toHaveCount(0);
 });

@@ -186,7 +186,7 @@ describe('getForecast: timeout', () => {
   /** A fetch that never answers; like the real fetch, it rejects when its signal aborts. */
   const hanging = () =>
     vi.fn(
-      (_url: string, init?: RequestInit) =>
+      (_url: RequestInfo | URL, init?: RequestInit) =>
         new Promise<Response>((_, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal!.reason))),
     );
 

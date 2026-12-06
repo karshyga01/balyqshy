@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { parse } from 'yaml';
-import { shiftYear, todayInKz } from '../../src/lib/dates';
+import { kzDateOf, kzTimeOf, shiftYear, todayInKz } from '../../src/lib/dates';
 import { getBanStatus } from '../../src/lib/bans/status';
 import { banRecordSchema, entryIdFromPath, regionDataSchema } from '../../src/lib/schemas';
 import { draft2027, partialPeriod, period, rec2026, recs, record, source } from '../fixtures/bans';
@@ -12,6 +12,21 @@ const kind = (d: string) => getBanStatus(recs, 'karaganda', d).kind;
 describe('dates', () => {
   test('todayInKz near midnight', () => expect(todayInKz(new Date('2027-05-12T20:30:00Z'))).toBe('2027-05-13'));
   test('todayInKz before kz midnight', () => expect(todayInKz(new Date('2027-05-12T18:59:00Z'))).toBe('2027-05-12'));
+  // Fixed UTC+5 (single KZ zone since 2024-03-01), not the device's tzdata: old data says Almaty is UTC+6.
+  test('todayInKz: 19:00Z is already the next day in KZ', () => expect(todayInKz(new Date('2026-12-06T19:00:00Z'))).toBe('2026-12-07'));
+  test('todayInKz: 18:59Z is still the same day in KZ', () => expect(todayInKz(new Date('2026-12-06T18:59:59Z'))).toBe('2026-12-06'));
+  test('todayInKz across New Year and with an offset in the input', () => {
+    expect(todayInKz(new Date('2026-12-31T19:00:00Z'))).toBe('2027-01-01');
+    expect(todayInKz(new Date('2027-01-01T00:30:00+06:00'))).toBe('2026-12-31');
+  });
+  test('kzTimeOf and kzDateOf use the same fixed offset', () => {
+    expect(kzTimeOf(new Date('2026-12-06T18:59:00Z'))).toBe('23:59');
+    expect(kzTimeOf(new Date('2026-12-06T19:00:00Z'))).toBe('00:00');
+    expect(kzTimeOf(new Date('2026-06-01T02:05:00Z'))).toBe('07:05');
+    expect(kzDateOf('2026-12-06T19:00:00Z')).toBe('2026-12-07');
+    expect(kzDateOf('2026-12-07T00:00:00+05:00')).toBe('2026-12-07');
+    expect(() => kzDateOf('not a date')).toThrow(RangeError);
+  });
   test('shiftYear leap', () => expect(shiftYear('2028-02-29', -1)).toBe('2027-02-28'));
   test('shiftYear leap to leap', () => expect(shiftYear('2024-02-29', 4)).toBe('2028-02-29'));
   test('shiftYear plain', () => expect(shiftYear('2026-04-01', 1)).toBe('2027-04-01'));

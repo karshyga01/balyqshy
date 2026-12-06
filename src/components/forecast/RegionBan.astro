@@ -1,13 +1,16 @@
 ---
 // Compact ban status of the city's region on the build date, with a link to the region's ban page.
-// Static: forecast pages carry no client JS (the ban page has the live status island).
-// Green «можно» comes only from a verified current-year record (getBanStatus + verified-only records).
+// Static: forecast pages carry no client JS (the ban page has the live status island), except the tiny
+// stale-green guard when the status is green: once the build day is over, green turns neutral
+// (src/components/bans/staleGreen.ts). Green «можно» comes only from a verified current-year record
+// (getBanStatus + verified-only records).
 import { t } from '../../i18n';
 import { localizedPath } from '../../i18n/routes';
 import { BUILD_DAY } from '../../lib/bans/load';
 import { getBanStatus } from '../../lib/bans/status';
-import { buildBanView, formatDate } from '../../lib/bans/view';
+import { buildBanView, formatDate, staleGreenAttrs } from '../../lib/bans/view';
 import type { BanRecord, Lang, Region } from '../../lib/types';
+import StaleGreenGuard from '../bans/StaleGreenGuard.astro';
 import Icon from '../Icon.astro';
 
 interface Props {
@@ -19,13 +22,14 @@ interface Props {
 
 const { lang, region, records } = Astro.props;
 const view = buildBanView(getBanStatus(records, region.id, BUILD_DAY), lang, region, BUILD_DAY, records);
+const green = view.tone === 'green';
 ---
 
-<section class="ban" data-forecast="ban" data-tone={view.tone} aria-labelledby="h-ban">
+<section class="ban" data-forecast="ban" data-tone={view.tone} {...(green ? staleGreenAttrs(lang, BUILD_DAY) : {})} aria-labelledby="h-ban">
   <h2 id="h-ban">{t(lang, 'forecast.ban.title', { where: region.nameIn[lang] })}</h2>
   <p class="asof">{t(lang, 'ban.asOf', { date: formatDate(view.asOf) })}</p>
-  <p class="verdict" data-ban="headline">{view.headline}</p>
-  {view.subline && <p class="sub">{view.subline}</p>}
+  <p class="verdict" data-ban="headline" data-stale-label>{view.headline}</p>
+  {view.subline && <p class="sub" data-stale-hide>{view.subline}</p>}
   {
     view.banner && (
       <p class="banner">
@@ -40,6 +44,7 @@ const view = buildBanView(getBanStatus(records, region.id, BUILD_DAY), lang, reg
     {t(lang, 'forecast.ban.link')}
   </a>
 </section>
+{green && <StaleGreenGuard />}
 
 <style>
   .ban {
@@ -82,6 +87,10 @@ const view = buildBanView(getBanStatus(records, region.id, BUILD_DAY), lang, reg
   }
   .ban[data-tone='neutral'] .verdict {
     color: var(--text);
+  }
+  /* A green status may later be replaced by the two-line stale text (staleGreen.ts): keep room for it. */
+  .ban[data-ban-day] .verdict {
+    min-height: calc(2 * 1.25em);
   }
   .sub {
     color: var(--sand);

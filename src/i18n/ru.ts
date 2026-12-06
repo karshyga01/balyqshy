@@ -45,6 +45,9 @@ export const ru = {
   'ban.status.unknown': 'Данные уточняются',
   'ban.asOf': 'на {date}',
   'ban.checkedAt': 'Проверено {date}',
+  // A green status built on {date} (DD.MM) once that day is over (src/components/bans/staleGreen.ts).
+  'ban.stale': 'Статус на {date} — откройте страницу области',
+  'ban.stale.chip': 'Статус на {date}',
   'ban.source': 'Источник',
   'ban.source.date': 'Дата документа: {date}',
   'ban.until': 'Действует до {date}',

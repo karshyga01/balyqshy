@@ -42,6 +42,21 @@ export function formatDate(d: ISODate): string {
   return `${day}.${m}.${y}`;
 }
 
+/** 'YYYY-MM-DD' → 'DD.MM'. */
+export function formatDayMonth(d: ISODate): string {
+  const [, m, day] = d.split('-');
+  return `${day}.${m}`;
+}
+
+/**
+ * Attributes of a build-time status element (HomeBan, RegionBan, BanIndex chip) for the stale-green guard
+ * (src/components/bans/staleGreen.ts): the day it was built for and the neutral text shown once that day is
+ * over, «Статус на DD.MM — откройте страницу области» (`chip`: the short «Статус на DD.MM» of the index).
+ */
+export function staleGreenAttrs(lang: Lang, day: ISODate, chip = false): { 'data-ban-day': ISODate; 'data-stale': string } {
+  return { 'data-ban-day': day, 'data-stale': t(lang, chip ? 'ban.stale.chip' : 'ban.stale', { date: formatDayMonth(day) }) };
+}
+
 export type Translate = (key: DictKey, params?: Record<string, string | number>) => string;
 
 /** Every dictionary key `createBanView` reads; the status island embeds exactly these. */

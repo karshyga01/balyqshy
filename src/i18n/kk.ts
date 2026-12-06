@@ -34,6 +34,8 @@ export const kk: Dict = {
   'ban.status.unknown': 'Деректер нақтылануда',
   'ban.asOf': '{date} жағдай бойынша',
   'ban.checkedAt': 'Тексерілген күні: {date}',
+  'ban.stale': '{date} күнгі мәртебе — облыс бетін ашыңыз',
+  'ban.stale.chip': '{date} күнгі мәртебе',
   'ban.source': 'Дереккөз',
   'ban.source.date': 'Құжат күні: {date}',
   'ban.until': '{date} дейін қолданылады',

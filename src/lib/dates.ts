@@ -1,16 +1,19 @@
 import type { ISODate } from './types';
 
-const KZ_DATE = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Asia/Almaty',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
+// Kazakhstan has had one time zone, UTC+5 all year, since 2024-03-01. The offset is fixed here instead of
+// asking Intl for 'Asia/Almaty': old phones with time-zone data older than 2024a still treat Almaty as UTC+6
+// and would show the wrong day between 18:00 and 19:00 UTC (the ban status island runs on those phones).
+// Dates before 2024-03-01 are not needed (the site starts in 2026).
+const KZ_OFFSET_MS = 5 * 3600_000;
 
-/** Current calendar date in Kazakhstan (Asia/Almaty), independent of the machine's timezone. */
+/** 'YYYY-MM-DDTHH:MM…' wall clock in Kazakhstan of an instant; throws a RangeError for an invalid date. */
+function kzWallClock(d: Date): string {
+  return new Date(d.getTime() + KZ_OFFSET_MS).toISOString();
+}
+
+/** Current calendar date in Kazakhstan (UTC+5), independent of the machine's time zone. */
 export function todayInKz(now: Date): ISODate {
-  const parts = Object.fromEntries(KZ_DATE.formatToParts(now).map((p) => [p.type, p.value]));
-  return `${parts.year}-${parts.month}-${parts.day}`;
+  return kzWallClock(now).slice(0, 10);
 }
 
 /** Shift a date by whole years; 02-29 becomes 02-28 when the target year is not a leap year. */
@@ -24,20 +27,12 @@ export function shiftYear(d: ISODate, years: number): ISODate {
   return `${String(year).padStart(4, '0')}${rest}`;
 }
 
-/** Kazakhstan calendar date of an ISO timestamp (any offset), independent of the machine's timezone. */
+/** Kazakhstan calendar date of an ISO timestamp (any offset), independent of the machine's time zone. */
 export function kzDateOf(iso: string): ISODate {
   return todayInKz(new Date(iso));
 }
 
-// Pure: lets bundlers drop it from client code that only needs dates (ban status island).
-const KZ_TIME = /* @__PURE__ */ new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Asia/Almaty',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-});
-
-/** 'HH:MM' wall-clock time in Kazakhstan (Asia/Almaty) of an instant. */
+/** 'HH:MM' wall-clock time in Kazakhstan (UTC+5) of an instant. */
 export function kzTimeOf(d: Date): string {
-  return KZ_TIME.format(d);
+  return kzWallClock(d).slice(11, 16);
 }

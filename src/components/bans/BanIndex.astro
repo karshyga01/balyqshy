@@ -1,14 +1,17 @@
 ---
 // List of all 20 regions with their ban status on the build date (shared by /zaprety/ and /kk/tyiym/).
+// A green chip turns neutral «Статус на DD.MM» once the build day is over (stale-green guard, loaded only
+// when a chip is green; src/components/bans/staleGreen.ts).
 import { t, type DictKey } from '../../i18n';
 import { localizedPath } from '../../i18n/routes';
 import { BUILD_DAY, type BanRegionData } from '../../lib/bans/load';
 import { getBanStatus } from '../../lib/bans/status';
-import { formatDate } from '../../lib/bans/view';
+import { formatDate, staleGreenAttrs } from '../../lib/bans/view';
 import { breadcrumbList, type Crumb } from '../../lib/jsonld';
 import type { BanStatus, Lang } from '../../lib/types';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
+import StaleGreenGuard from './StaleGreenGuard.astro';
 
 interface Props {
   lang: Lang;
@@ -39,6 +42,9 @@ const items = regions.map(({ region, records }) => {
   };
 });
 
+const anyGreen = items.some((i) => i.tone === 'green');
+const stale = staleGreenAttrs(lang, today, true);
+
 const paths = { ru: localizedPath('bans', 'ru'), kk: localizedPath('bans', 'kk') };
 const crumbs: Crumb[] = [
   { name: t(lang, 'crumbs.home'), path: localizedPath('home', lang) },
@@ -65,7 +71,7 @@ const title = t(lang, 'ban.index.h1', { year });
           <li>
             <a href={i.href}>
               <span class="name">{i.name}</span>
-              <span class="tag" data-kind={i.kind} data-tone={i.tone}>
+              <span class="tag" data-kind={i.kind} data-tone={i.tone} {...(i.tone === 'green' ? stale : {})}>
                 {i.label}
               </span>
             </a>
@@ -74,6 +80,7 @@ const title = t(lang, 'ban.index.h1', { year });
       }
     </ul>
   </div>
+  {anyGreen && <StaleGreenGuard />}
 </Base>
 
 <style>
