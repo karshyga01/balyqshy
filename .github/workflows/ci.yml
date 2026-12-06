@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -18,9 +21,18 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+      - name: JS budget of the real build
+        run: npx vitest run tests/unit/budget.test.ts
       # E2E runs against test fixtures (ban records, MET forecast) instead of real data.
       - run: npm run build
         env:
           BALYQSHY_TEST: '1'
           BALYQSHY_MET_FIXTURE: '1'
+      - name: Deploy guard refuses the fixture build
+        run: |
+          if node scripts/deploy-guard.mjs dist; then
+            echo "::error::deploy-guard accepted a fixture build"
+            exit 1
+          fi
+      - run: npx vitest run tests/unit/budget.test.ts tests/unit/headers.test.ts
       - run: npm run test:e2e

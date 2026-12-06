@@ -3,6 +3,7 @@
 // no forecast. Ban fixtures: verified karaganda-2026 and pavlodar-2025 only, so Astana is «Данные уточняются».
 import { gzipSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
+import { PAGE_SCRIPTS } from './scripts';
 import { fill, type Dict } from '../../src/i18n';
 import { kk } from '../../src/i18n/kk';
 import { ru } from '../../src/i18n/ru';
@@ -312,7 +313,7 @@ test('home JSON-LD: WebSite and Organization', async ({ page }) => {
 
 test('city picker ships at most 4 KB of JS; page JS under 30 KB (gzip)', async ({ page, request }) => {
   await page.goto('/');
-  const scripts = page.locator('script:not([type="application/ld+json"]):not([type="application/json"])');
+  const scripts = page.locator(PAGE_SCRIPTS);
   await expect(scripts).toHaveCount(1);
   const src = await scripts.first().getAttribute('src');
   expect(src, 'island is an external file (CSP: no inline scripts)').toBeTruthy();

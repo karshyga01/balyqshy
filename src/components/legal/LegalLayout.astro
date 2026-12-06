@@ -1,0 +1,82 @@
+---
+// Shell of the plain-text service pages (privacy policy, contacts): breadcrumbs, heading, readable column.
+// They share the home OG card of their language (they have no card of their own).
+import { t, type DictKey } from '../../i18n';
+import { localizedPath, type RouteKey } from '../../i18n/routes';
+import { breadcrumbList, type Crumb } from '../../lib/jsonld';
+import { ogImagePath } from '../../lib/og/paths';
+import type { Lang } from '../../lib/types';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+
+interface Props {
+  lang: Lang;
+  route: Extract<RouteKey, 'privacy' | 'contacts'>;
+  titleKey: DictKey;
+  descriptionKey: DictKey;
+}
+
+const { lang, route, titleKey, descriptionKey } = Astro.props;
+const paths = { ru: localizedPath(route, 'ru'), kk: localizedPath(route, 'kk') };
+const title = t(lang, titleKey);
+const crumbs: Crumb[] = [
+  { name: t(lang, 'crumbs.home'), path: localizedPath('home', lang) },
+  { name: title, path: paths[lang] },
+];
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={t(lang, descriptionKey)}
+  alternates={paths}
+  langSwitch={paths}
+  jsonLd={[breadcrumbList(crumbs, Astro.site ?? new URL('https://balyqshy.com'))]}
+  ogImage={ogImagePath(localizedPath('home', lang))}
+>
+  <Breadcrumbs lang={lang} crumbs={crumbs} />
+  <article class="wrap legal">
+    <h1>{title}</h1>
+    <div class="body">
+      <slot />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .legal {
+    max-width: calc(760px + 2 * var(--gutter));
+  }
+  h1 {
+    margin-top: 8px;
+    font-size: var(--text-34);
+  }
+  .body {
+    margin-top: 20px;
+    overflow-wrap: break-word;
+  }
+  .body > :global(* + *) {
+    margin-top: 1em;
+  }
+  .body :global(h2) {
+    margin-top: 1.9em;
+    font-size: var(--text-20);
+  }
+  .body :global(h2 + *) {
+    margin-top: 0.6em;
+  }
+  .body :global(ul) {
+    padding-left: 1.4em;
+    list-style: disc;
+  }
+  .body :global(li + li) {
+    margin-top: 0.35em;
+  }
+  .body :global(.lead) {
+    font-size: var(--text-17);
+  }
+  .body :global(.updated) {
+    color: var(--muted);
+    font-size: var(--text-15);
+  }
+</style>

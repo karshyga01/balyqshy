@@ -5,10 +5,12 @@
 // Fields the owner edits come first; technical ones are marked with TECH.
 //
 // Storage: local files in `astro dev`; in the production build the GitHub repo named by
-// PUBLIC_KEYSTATIC_REPO ("owner/balyqshy"), see docs/OPERATIONS.md.
+// PUBLIC_KEYSTATIC_REPO ("owner/balyqshy"; unset → placeholder, malformed → build error), see docs/OPERATIONS.md.
+import './src/keystatic/zod-jitless';
 import { collection, config, fields, singleton } from '@keystatic/core';
 import { parse as parseYaml } from 'yaml';
 import waterbodiesYaml from './src/data/waterbodies.yaml?raw';
+import { parseKeystaticRepo } from './src/lib/build-env';
 import { BASIN_IDS } from './src/lib/schemas';
 import {
   fileName,
@@ -27,16 +29,9 @@ import {
 // ---------------------------------------------------------------------------------------------
 // Storage
 
-/** GitHub repo for production, "owner/name". Unset → a placeholder that cannot exist on GitHub. */
-function githubRepo(value: string | undefined): { owner: string; name: string } {
-  const m = /^([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+)$/.exec(value?.trim() ?? '');
-  // GitHub user names cannot contain "_", so this placeholder never points at somebody's real repo.
-  return m ? { owner: m[1], name: m[2] } : { owner: 'PUBLIC_KEYSTATIC_REPO_not_set', name: 'balyqshy' };
-}
-
 const storage = import.meta.env.DEV
   ? ({ kind: 'local' } as const)
-  : ({ kind: 'github', repo: githubRepo(import.meta.env.PUBLIC_KEYSTATIC_REPO) } as const);
+  : ({ kind: 'github', repo: parseKeystaticRepo(import.meta.env.PUBLIC_KEYSTATIC_REPO) } as const);
 
 // ---------------------------------------------------------------------------------------------
 // Choices taken from the data itself

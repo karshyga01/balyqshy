@@ -4,6 +4,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { parse } from 'yaml';
+import { PAGE_SCRIPTS } from './scripts';
 
 const KARAGANDA = '/klev/karaganda/';
 const KARAGANDA_KK = '/kk/qabu/qaragandy/';
@@ -137,7 +138,7 @@ test('BreadcrumbList JSON-LD', async ({ page }) => {
 test('forecast pages ship no client JS', async ({ page }) => {
   for (const path of [KARAGANDA, '/klev/']) {
     await page.goto(path);
-    await expect(page.locator('script:not([type="application/ld+json"])')).toHaveCount(0);
+    await expect(page.locator(PAGE_SCRIPTS)).toHaveCount(0);
   }
 });
 

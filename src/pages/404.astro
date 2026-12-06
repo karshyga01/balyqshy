@@ -1,0 +1,74 @@
+---
+// 404 page. Cloudflare serves this one file for every unknown URL, /kk/... included, so the page is in
+// Russian (the default language) with a short Kazakh block linking the kk sections. noindex; not in the
+// sitemap.
+import { t } from '../i18n';
+import { localizedPath, type RouteKey } from '../i18n/routes';
+import { ogImagePath } from '../lib/og/paths';
+import type { Lang } from '../lib/types';
+import Base from '../layouts/Base.astro';
+
+const SECTIONS: { route: RouteKey; label: 'crumbs.home' | 'nav.bans' | 'nav.forecast' | 'nav.rules' | 'nav.guides' }[] = [
+  { route: 'home', label: 'crumbs.home' },
+  { route: 'bans', label: 'nav.bans' },
+  { route: 'forecasts', label: 'nav.forecast' },
+  { route: 'rules', label: 'nav.rules' },
+  { route: 'guides', label: 'nav.guides' },
+];
+const links = (lang: Lang) => SECTIONS.map((s) => ({ href: localizedPath(s.route, lang), label: t(lang, s.label) }));
+---
+
+<Base
+  lang="ru"
+  title={t('ru', 'notFound.title')}
+  description={t('ru', 'notFound.description')}
+  alternates={{}}
+  langSwitch={{ ru: localizedPath('home', 'ru'), kk: localizedPath('home', 'kk') }}
+  ogImage={ogImagePath('/')}
+  noindex
+>
+  <div class="wrap nf">
+    <h1>{t('ru', 'notFound.title')}</h1>
+    <p>{t('ru', 'notFound.text')}</p>
+    <ul class="links">
+      {links('ru').map((l) => <li><a class="chip" href={l.href}>{l.label}</a></li>)}
+    </ul>
+
+    <section lang="kk" class="kk" aria-labelledby="nf-kk">
+      <h2 id="nf-kk">{t('kk', 'notFound.title')}</h2>
+      <p>{t('kk', 'notFound.text')}</p>
+      <ul class="links">
+        {links('kk').map((l) => <li><a class="chip" href={l.href} hreflang="kk">{l.label}</a></li>)}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .nf {
+    max-width: calc(760px + 2 * var(--gutter));
+    padding-block: 24px 8px;
+  }
+  h1 {
+    font-size: var(--text-34);
+  }
+  h2 {
+    font-size: var(--text-20);
+  }
+  p {
+    margin-top: 12px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kk {
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+</style>

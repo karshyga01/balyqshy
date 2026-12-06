@@ -159,6 +159,22 @@ describe('banRecordSchema', () => {
     const bad = { ...valid, periods: [period('2026-04-01', '2026-05-01', 'full', { sourceId: 'nope' })] };
     expect(banRecordSchema.safeParse(bad).success).toBe(false);
   });
+  test('errors the owner can cause in the admin are explained in Russian (docs/OPERATIONS.md)', () => {
+    const messages = (data: unknown) => {
+      const r = banRecordSchema.safeParse(data);
+      return r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`);
+    };
+    expect(messages({ ...valid, periods: [period('2026-04-01', '2026-05-01', 'full', { sourceId: 'nope' })] })).toEqual([
+      'periods.0.sourceId: источник «nope» не найден в списке источников этой записи',
+    ]);
+    expect(messages({ ...valid, periods: [period('2026-05-01', '2026-04-01', 'full')] })).toEqual([
+      'periods.0.to: дата начала периода («с») позже даты окончания («по»)',
+    ]);
+    expect(messages({ ...valid, periods: [], sources: [] })).toEqual([
+      'periods: запись с отметкой «Проверено владельцем: Да» должна содержать хотя бы один период',
+      'sources: запись с отметкой «Проверено владельцем: Да» должна содержать хотя бы один источник',
+    ]);
+  });
   test('rejects non-https source url', () => {
     const bad = { ...valid, sources: [{ ...source, url: 'http://adilet.zan.kz/x' }] };
     expect(banRecordSchema.safeParse(bad).success).toBe(false);

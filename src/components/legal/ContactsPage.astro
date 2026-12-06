@@ -1,0 +1,59 @@
+---
+// Contacts. The address lives in one constant (CONTACT_EMAIL, src/lib/site.ts); until the owner gives one
+// the page says it will appear soon, never a made-up address. The MET Norway User-Agent links here.
+import { t } from '../../i18n';
+import { CONTACT_EMAIL } from '../../lib/site';
+import type { Lang } from '../../lib/types';
+import LegalLayout from './LegalLayout.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<LegalLayout lang={lang} route="contacts" titleKey="contacts.title" descriptionKey="contacts.description">
+  {
+    lang === 'ru' ? (
+      <>
+        <p class="lead">Balyqshy — независимый справочный сайт для рыбаков Казахстана.</p>
+        <p>Напишите нам, если:</p>
+        <ul>
+          <li>нашли ошибку в сроках запрета — укажите область и ссылку на официальный документ, мы проверим и исправим;</li>
+          <li>у вас вопрос о данных и конфиденциальности;</li>
+          <li>хотите предложить сотрудничество или водоём для сайта.</li>
+        </ul>
+      </>
+    ) : (
+      <>
+        <p class="lead">Balyqshy — Қазақстан балықшыларына арналған тәуелсіз анықтамалық сайт.</p>
+        <p>Бізге жазыңыз, егер:</p>
+        <ul>
+          <li>тыйым мерзімдерінен қате тапсаңыз — облысты және ресми құжатқа сілтемені көрсетіңіз, біз тексеріп, түзетеміз;</li>
+          <li>деректер мен құпиялылық туралы сұрағыңыз болса;</li>
+          <li>ынтымақтастық ұсынғыңыз немесе сайтқа су айдынын қосқыңыз келсе.</li>
+        </ul>
+      </>
+    )
+  }
+  {
+    CONTACT_EMAIL ? (
+      <p class="email" data-contact-email>
+        {t(lang, 'contacts.email')} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+      </p>
+    ) : (
+      <p class="email" data-contact-email>
+        {t(lang, 'contacts.email.soon')}
+      </p>
+    )
+  }
+  <p class="updated">{t(lang, 'contacts.note')}</p>
+</LegalLayout>
+
+<style>
+  .email {
+    font-size: var(--text-17);
+    font-weight: 600;
+  }
+</style>

@@ -61,14 +61,14 @@ export const waterbodiesFileSchema = z.record(slug, waterbodyDataSchema);
 
 const isoDate = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'date: YYYY-MM-DD')
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'дата должна быть в виде ГГГГ-ММ-ДД')
   .refine((d) => {
     const t = new Date(`${d}T00:00:00Z`);
     return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;
-  }, 'date: not a real calendar date');
+  }, 'такой даты нет в календаре');
 const httpsUrl = z
   .url()
-  .refine((u) => u.startsWith('https://'), 'url must be https');
+  .refine((u) => u.startsWith('https://'), 'ссылка должна начинаться с https://');
 
 const banSourceSchema = z.strictObject({ id: slug, title: text, url: httpsUrl, date: isoDate });
 const banPeriodSchema = z.strictObject({
@@ -93,29 +93,30 @@ export const banRecordSchema = z
     fines: l10n.optional(),
     notes: l10n.optional(),
   })
+  // Messages are in Russian: the owner reads them in a failed Deploy run after an admin save (docs/OPERATIONS.md).
   .superRefine((rec, ctx) => {
     const ids = new Set(rec.sources.map((s) => s.id));
     if (ids.size !== rec.sources.length) {
-      ctx.addIssue({ code: 'custom', path: ['sources'], message: 'duplicate source id' });
+      ctx.addIssue({ code: 'custom', path: ['sources'], message: 'у двух источников одинаковый id' });
     }
     rec.periods.forEach((p, i) => {
-      if (p.from > p.to) ctx.addIssue({ code: 'custom', path: ['periods', i, 'to'], message: 'from must be <= to' });
+      if (p.from > p.to) ctx.addIssue({ code: 'custom', path: ['periods', i, 'to'], message: 'дата начала периода («с») позже даты окончания («по»)' });
       if (!ids.has(p.sourceId)) {
-        ctx.addIssue({ code: 'custom', path: ['periods', i, 'sourceId'], message: `unknown sourceId "${p.sourceId}"` });
+        ctx.addIssue({ code: 'custom', path: ['periods', i, 'sourceId'], message: `источник «${p.sourceId}» не найден в списке источников этой записи` });
       }
       if (Number(p.from.slice(0, 4)) !== rec.year) {
-        ctx.addIssue({ code: 'custom', path: ['periods', i, 'from'], message: 'period must start in the record year' });
+        ctx.addIssue({ code: 'custom', path: ['periods', i, 'from'], message: 'период должен начинаться в году этой записи' });
       }
       if (Number(p.to.slice(0, 4)) > rec.year + 1) {
-        ctx.addIssue({ code: 'custom', path: ['periods', i, 'to'], message: 'period may end at most in the next year' });
+        ctx.addIssue({ code: 'custom', path: ['periods', i, 'to'], message: 'период должен заканчиваться не позже следующего года' });
       }
     });
     if (rec.verification === 'verified') {
       if (rec.periods.length === 0) {
-        ctx.addIssue({ code: 'custom', path: ['periods'], message: 'verified record needs at least one period' });
+        ctx.addIssue({ code: 'custom', path: ['periods'], message: 'запись с отметкой «Проверено владельцем: Да» должна содержать хотя бы один период' });
       }
       if (rec.sources.length === 0) {
-        ctx.addIssue({ code: 'custom', path: ['sources'], message: 'verified record needs at least one source' });
+        ctx.addIssue({ code: 'custom', path: ['sources'], message: 'запись с отметкой «Проверено владельцем: Да» должна содержать хотя бы один источник' });
       }
     }
   });
@@ -140,10 +141,10 @@ export const articleDataSchema = z
   .superRefine((a, ctx) => {
     // Spec §6.3: every guide has a level; every rules article links to the laws it explains.
     if (a.section === 'gaidy' && !a.level) {
-      ctx.addIssue({ code: 'custom', path: ['level'], message: 'a guide needs a level' });
+      ctx.addIssue({ code: 'custom', path: ['level'], message: 'у гайда должен быть указан уровень' });
     }
     if (a.section === 'pravila' && !a.sources?.length) {
-      ctx.addIssue({ code: 'custom', path: ['sources'], message: 'a rules article needs at least one source' });
+      ctx.addIssue({ code: 'custom', path: ['sources'], message: 'у статьи о правилах должен быть хотя бы один источник' });
     }
   });
 

@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /keystatic
+Disallow: /api/
+
+Sitemap: https://balyqshy.com/sitemap-index.xml

@@ -1,0 +1,96 @@
+# Builds the site from main and publishes it to Cloudflare (spec §7). Runs on every push to main (an admin
+# save is a push), every 3 hours for a fresh forecast, and by hand (Actions → Deploy → Run workflow).
+# Setup and what to do when it fails: docs/OPERATIONS.md.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # UTC: 00, 03, …, 21 h = 05, 08, …, 02 h in Kazakhstan (UTC+5). 19:00 UTC is local midnight.
+    - cron: '0 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time. A push or manual run cancels a run in progress (its build is older); a scheduled
+# run never cancels anything, it waits for the current deploy to finish.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Refuse test settings
+        run: |
+          if [ -n "${BALYQSHY_TEST:-}" ] || [ -n "${BALYQSHY_MET_FIXTURE:-}" ]; then
+            echo "::error::BALYQSHY_TEST / BALYQSHY_MET_FIXTURE заданы: тестовую сборку нельзя выкладывать на сайт."
+            exit 1
+          fi
+
+      - name: Check deploy settings
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=""
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Не заданы секреты GitHub:$missing. Шаги настройки — docs/OPERATIONS.md."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # MET Norway forecast cache. A new key every run, so the updated cache is saved each time; the newest
+      # earlier cache is restored. The build reuses a forecast younger than 3 hours (MET terms).
+      - uses: actions/cache@v4
+        with:
+          path: .cache/met
+          key: met-${{ github.run_id }}
+          restore-keys: met-
+
+      - run: npm run check
+
+      - run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          # Public values (they end up in the site's HTML and JS), so repository variables, not secrets.
+          PUBLIC_KEYSTATIC_REPO: ${{ vars.PUBLIC_KEYSTATIC_REPO }}
+          PUBLIC_KEYSTATIC_GITHUB_APP_SLUG: ${{ vars.PUBLIC_KEYSTATIC_GITHUB_APP_SLUG }}
+          PUBLIC_YM_ID: ${{ vars.PUBLIC_YM_ID }}
+
+      - name: JS budget of the built pages
+        run: npx vitest run tests/unit/budget.test.ts
+
+      - name: Lighthouse (mobile, ≥ 0.9 in every category)
+        run: npx --yes @lhci/cli@0.16.1 autorun
+
+      - name: Broken links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --root-dir ${{ github.workspace }}/dist/client 'dist/client/**/*.html'
+          fail: true
+
+      - name: Refuse a test build
+        run: node scripts/deploy-guard.mjs dist
+
+      - name: Publish to Cloudflare
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

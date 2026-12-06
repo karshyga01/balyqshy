@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PAGE_SCRIPTS } from './scripts';
 
 const KZ_LETTERS = 'ӘҒҚҢӨҰҮҺІәғқңөұүһі';
 const FONT_FAMILY = 'Onest';
@@ -147,7 +148,8 @@ test('main font is preloaded', async ({ page }) => {
 });
 
 test('no client-side JavaScript on layout pages', async ({ page }) => {
-  // The layout itself adds no script (the home page has its city picker island, see home.spec.ts).
+  // The layout itself adds no script of its own (the home page has its city picker island, see home.spec.ts;
+  // the consent banner island is site-wide, see seo.spec.ts).
   await page.goto('/zaprety/');
-  await expect(page.locator('script:not([type="application/ld+json"])')).toHaveCount(0);
+  await expect(page.locator(PAGE_SCRIPTS)).toHaveCount(0);
 });

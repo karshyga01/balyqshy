@@ -36,14 +36,14 @@ export function webSite(name: string, url: string, inLanguage: string): object {
   return { '@context': 'https://schema.org', '@type': 'WebSite', name, url, inLanguage };
 }
 
-/** Publisher of the site (home pages). `site`: the site root. */
+/** Publisher of the site (home pages). `site`: the site root. Logo: 512 px PNG (src/pages/logo.png.ts). */
 export function organization(name: string, site: URL): object {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name,
     url: new URL('/', site).href,
-    logo: new URL('/favicon.svg', site).href,
+    logo: new URL('/logo.png', site).href,
   };
 }
 

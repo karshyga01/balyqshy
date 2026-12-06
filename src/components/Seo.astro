@@ -1,6 +1,7 @@
 ---
 // <head> SEO tags: title, description, canonical, hreflang, Open Graph, JSON-LD.
 import { t } from '../i18n';
+import { OG_SIZE } from '../lib/og/paths';
 import type { Lang } from '../lib/types';
 
 interface Props {
@@ -12,11 +13,15 @@ interface Props {
   /** Site-relative paths of real translations only (including this page). */
   alternates: Partial<Record<Lang, string>>;
   jsonLd?: object[];
-  /** Site-relative or absolute image URL. */
-  ogImage?: string;
+  /** Site-relative or absolute URL of a 1200×630 PNG. */
+  ogImage: string;
+  /** Articles: og:type article with their last update (YYYY-MM-DD); other pages are og:type website. */
+  article?: { modifiedTime: string };
+  /** Pages that must not be indexed (404): robots noindex, no canonical or hreflang. */
+  noindex?: boolean;
 }
 
-const { lang, title, description, canonical, alternates, jsonLd = [], ogImage } = Astro.props;
+const { lang, title, description, canonical, alternates, jsonLd = [], ogImage, article, noindex = false } = Astro.props;
 
 const site = Astro.site ?? new URL('https://balyqshy.com');
 const abs = (path: string) => new URL(path, site).href;
@@ -35,7 +40,7 @@ const alternateLinks = (Object.entries(alternates) as [Lang, string][]).map(([l,
 if (alternates.ru) alternateLinks.push({ hreflang: 'x-default', href: abs(alternates.ru) });
 
 const otherLocales = (Object.keys(alternates) as Lang[]).filter((l) => l !== lang).map((l) => OG_LOCALE[l]);
-const image = ogImage ? abs(ogImage) : undefined;
+const image = abs(ogImage);
 
 // Escape "<" so data can never close the <script> element.
 const ldJson = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
@@ -43,17 +48,23 @@ const ldJson = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
 
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
-<link rel="canonical" href={canonical} />
-{alternateLinks.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+{noindex && <meta name="robots" content="noindex" />}
+{!noindex && <link rel="canonical" href={canonical} />}
+{!noindex && alternateLinks.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
 
-<meta property="og:type" content="website" />
+<meta property="og:type" content={article ? 'article' : 'website'} />
 <meta property="og:site_name" content={siteName} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:url" content={canonical} />
+{!noindex && <meta property="og:url" content={canonical} />}
 <meta property="og:locale" content={OG_LOCALE[lang]} />
 {otherLocales.map((l) => <meta property="og:locale:alternate" content={l} />)}
-{image && <meta property="og:image" content={image} />}
-<meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+<meta property="og:image" content={image} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content={String(OG_SIZE.width)} />
+<meta property="og:image:height" content={String(OG_SIZE.height)} />
+<meta property="og:image:alt" content={title} />
+{article && <meta property="article:modified_time" content={article.modifiedTime} />}
+<meta name="twitter:card" content="summary_large_image" />
 
 {jsonLd.map((data) => <script type="application/ld+json" is:inline set:html={ldJson(data)} />)}

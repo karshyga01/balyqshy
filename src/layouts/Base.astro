@@ -3,7 +3,10 @@ import '../styles/global.css';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Seo from '../components/Seo.astro';
+import ConsentBanner from '../components/consent/ConsentBanner.astro';
 import { t } from '../i18n';
+import { ogImagePath } from '../lib/og/paths';
+import { YM_ID } from '../lib/site';
 import type { Lang } from '../lib/types';
 
 interface Props {
@@ -15,15 +18,24 @@ interface Props {
   /** Where the RU | KZ switch leads (always both languages). */
   langSwitch: Record<Lang, string>;
   jsonLd?: object[];
+  /**
+   * OG card. Default: this page's own card /og/<path>.png (src/lib/og/pages.ts lists the pages that have
+   * one). Pages without their own card pass the home card of their language.
+   */
   ogImage?: string;
+  /** Article pages: og:type article. */
+  article?: { modifiedTime: string };
+  /** 404: noindex, no canonical. */
+  noindex?: boolean;
 }
 
-const { lang, title, description, alternates, langSwitch, jsonLd, ogImage } = Astro.props;
+const { lang, title, description, alternates, langSwitch, jsonLd, ogImage, article, noindex } = Astro.props;
 
 // Canonical: absolute URL of this page; directory-style URLs always end with "/".
 const path = Astro.url.pathname;
 const canonicalPath = path.endsWith('/') || /\.[a-z0-9]+$/i.test(path) ? path : `${path}/`;
 const canonical = new URL(canonicalPath, Astro.site ?? 'https://balyqshy.com').href;
+const image = ogImage ?? ogImagePath(canonicalPath);
 ---
 
 <!doctype html>
@@ -43,7 +55,9 @@ const canonical = new URL(canonicalPath, Astro.site ?? 'https://balyqshy.com').h
       canonical={canonical}
       alternates={alternates}
       jsonLd={jsonLd}
-      ogImage={ogImage}
+      ogImage={image}
+      article={article}
+      noindex={noindex}
     />
   </head>
   <body>
@@ -53,6 +67,7 @@ const canonical = new URL(canonicalPath, Astro.site ?? 'https://balyqshy.com').h
       <slot />
     </main>
     <Footer lang={lang} langSwitch={langSwitch} />
+    {YM_ID && <ConsentBanner lang={lang} ymId={YM_ID} />}
   </body>
 </html>
 

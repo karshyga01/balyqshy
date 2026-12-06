@@ -1,10 +1,41 @@
 # Эксплуатация сайта Балықшы
 
-Инструкции для владельца и разработчика. Шаги, которые делает только владелец, помечены **[владелец]**.
+Инструкция для владельца сайта и для разработчика.
+Шаги, которые может сделать только владелец (у него доступ к аккаунтам GitHub, Cloudflare и Яндекса), помечены **[владелец]**.
+Разработчик никогда не просит пароли и токены: владелец вводит их сам, в настройках GitHub или Cloudflare.
+
+## Словарик
+
+| Слово | Что значит |
+|---|---|
+| Репозиторий | Папка проекта на GitHub: все тексты, данные и код сайта вместе с историей изменений |
+| Коммит | Одно сохранённое изменение в репозитории: кто, когда и что поменял. Каждое сохранение в админке — это коммит |
+| `main` | Основная ветка репозитория. Сайт собирается только из неё |
+| Сборка | Программа превращает данные и тексты в готовые страницы сайта. Если в данных ошибка, сборка останавливается |
+| Деплой (публикация) | Выкладка собранного сайта в Cloudflare. После неё изменения видят посетители |
+| Workflow | Автоматический сценарий на GitHub (вкладка **Actions**). У нас два: **CI** — проверки, **Deploy** — проверки, сборка и публикация |
+| Cloudflare Worker | Небольшая программа в Cloudflare с именем `balyqshy`. Она отдаёт готовые страницы и обслуживает админку `/keystatic` |
+| Секрет | Значение вроде пароля (токен, ключ). Хранится только в настройках GitHub или Cloudflare, никогда в файлах проекта |
+| Переменная | Открытая настройка, не секрет: например, номер счётчика Метрики. Её всё равно видно в коде страниц |
+
+## Как сайт обновляется
+
+Это начнёт работать **после шагов запуска** (раздел «Запуск сайта» ниже). До этого сайт никуда не публикуется.
+
+1. Владелец сохраняет правку в админке → в репозитории появляется коммит в `main`.
+2. GitHub запускает workflow **Deploy**: проверка кода и данных, тесты, сборка, проверка скорости (Lighthouse), проверка ссылок, публикация в Cloudflare.
+3. Через 5–10 минут правка видна на сайте.
+
+Кроме того, Deploy запускается **каждые 3 часа**, чтобы обновлять прогноз клёва и статус «можно ли ловить сегодня».
+Расписание задано в UTC (`0 */3 * * *`): 00, 03, 06, 09, 12, 15, 18 и 21 час по UTC, то есть 05, 08, 11, 14, 17, 20, 23 и 02 часа по времени Казахстана (UTC+5).
+Полночь в Казахстане — это 19:00 UTC, ровно в это время сборки нет: ближайшие сборки в 23:00 и в 02:00 по Казахстану.
+Поэтому с полуночи до 02:00 на страницах прогноза «Сегодня» и «Завтра» относятся ещё к прошлому дню. Статус запрета на странице области пересчитывается в браузере по сегодняшней дате и от этого не зависит.
+
+Запустить Deploy вручную: GitHub → репозиторий → **Actions** → **Deploy** → **Run workflow** → ветка `main` → **Run workflow**.
 
 ## Админка Keystatic
 
-Админка — это страница `/keystatic`. В ней владелец проверяет записи о запретах и публикует статьи.
+Админка — это страница `https://balyqshy.com/keystatic`. В ней владелец проверяет записи о запретах и публикует статьи.
 
 ### Что где лежит
 
@@ -19,8 +50,6 @@
 Поля с пометкой «Техническое поле — не менять без необходимости» нужны сайту (адреса страниц, координаты для прогноза, коды).
 Если такое поле изменить по ошибке, может сломаться адрес страницы или прогноз.
 
-Каждое сохранение в админке — это изменение файла в репозитории. После него сайт пересобирается, и через несколько минут правка видна на сайте.
-
 ### Что меняется в файле при сохранении
 
 Админка записывает файл целиком заново. Данные остаются те же, но меняется оформление:
@@ -31,58 +60,264 @@
 
 На сайте всё выглядит так же. Если статья без источников, админка запишет `sources: []`, это тоже нормально.
 
-### Как работает на компьютере разработчика
+### Как войти
 
-`npm run dev`, затем открыть <http://127.0.0.1:4321/keystatic>.
-В этом режиме админка правит файлы прямо в папке проекта, без входа через GitHub. Потом изменения коммитят как обычно.
+На сайте админка показывает кнопку «Log in with GitHub». Войти и сохранять может только тот, у кого есть право записи в репозиторий.
+Страница `/keystatic` и адреса `/api/keystatic/…` работают в Cloudflare Worker; все остальные страницы сайта — готовые файлы.
 
-### Как работает на сайте (режим GitHub)
+На компьютере разработчика: `npm run dev`, затем <http://127.0.0.1:4321/keystatic>.
+В этом режиме админка правит файлы прямо в папке проекта, без входа через GitHub, и GitHub App не нужна.
 
-На `https://balyqshy.com/keystatic` админка открывает кнопку «Log in with GitHub».
-Войти и сохранять может только тот, у кого есть доступ на запись в репозиторий.
-Сохранение создаёт коммит в репозитории, после него запускается сборка и деплой.
+## Если сайт не обновился после правки
 
-Страница `/keystatic` и адреса `/api/keystatic/…` работают в Cloudflare Worker. Все остальные страницы сайта — готовые HTML-файлы.
+Админка проверяет не всё. Она может сохранить данные, которые потом не пропустит сборка. Примеры:
 
-### Настройки и секреты
+- у периода запрета «Источник» (`sourceId`) указывает на источник, которого нет в списке источников этой записи;
+- дата начала периода (`from`) позже даты окончания (`to`);
+- запись отмечена «Проверено владельцем: Да», но в ней нет ни одного периода или ни одного источника.
 
-Ни один из этих секретов **никогда не кладётся в репозиторий** (ни в код, ни в файлы `.env` или `.dev.vars` — они в `.gitignore`).
+Что тогда происходит: сборка останавливается с ошибкой, и **на сайте остаётся предыдущая версия**. Сайт не ломается, просто новая правка не появляется.
 
-| Имя | Что это | Секрет? | Куда положить |
+Как это заметить:
+
+- GitHub присылает письмо «Run failed: Deploy» на почту аккаунта. Проверьте, что письма включены: GitHub → аватар → **Settings** → **Notifications** → раздел **Actions** → «Email», «Only notify for failed workflows».
+- На вкладке **Actions** у неудачного запуска красный крестик.
+
+Что делать:
+
+1. Откройте **Actions** → неудачный запуск **Deploy** → задание `deploy` → шаг с красным крестиком.
+2. Прочитайте сообщение об ошибке. В нём есть раздел и запись, поле и объяснение по-русски, например:
+   `bans → abai-2026 data does not match collection schema.` и ниже `periods.0.sourceId: источник «order-999» не найден в списке источников этой записи`.
+   Здесь `bans → abai-2026` — запись «abai-2026» в разделе «Запреты», `periods.0` — первый период (номера считаются с нуля).
+3. Исправьте эту запись в админке и сохраните. Сохранение снова запустит Deploy.
+4. Если непонятно, что исправить, перешлите текст ошибки разработчику.
+
+Иногда Deploy останавливается не из-за данных:
+
+- шаг **Lighthouse** — страница стала медленной или неудобной (оценка ниже 0,9). Обычно это разовый сбой: запустите Deploy вручную ещё раз. Если повторяется — к разработчику;
+- шаг **Broken links** — на сайте появилась ссылка на несуществующую страницу;
+- шаг **Publish to Cloudflare** — проблема с токеном Cloudflare (например, у него истёк срок). Создайте новый токен (шаг 3 запуска) и замените секрет.
+
+## Настройки и секреты
+
+Ни одно из этих значений **не кладётся в файлы проекта**.
+
+| Имя | Что это | Тип | Где хранится |
 |---|---|---|---|
-| `PUBLIC_KEYSTATIC_REPO` | Репозиторий в виде `владелец/balyqshy`, например `ivan-ivanov/balyqshy` | Нет | GitHub → репозиторий → Settings → Secrets and variables → Actions → вкладка **Variables**. Нужен **при сборке**: процесс сборки передаёт его в `npm run build` |
-| `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | Короткое имя GitHub App из её адреса `github.com/apps/<имя>` | Нет | Там же, во вкладке **Variables**. Нужен **при сборке** |
-| `KEYSTATIC_GITHUB_CLIENT_ID` | Client ID приложения GitHub App | Да | Секрет Cloudflare Worker (см. ниже) |
-| `KEYSTATIC_GITHUB_CLIENT_SECRET` | Client secret приложения GitHub App | Да | Секрет Cloudflare Worker |
-| `KEYSTATIC_SECRET` | Случайная строка не короче 32 символов, ею шифруется вход в админку | Да | Секрет Cloudflare Worker |
+| `CLOUDFLARE_API_TOKEN` | Токен, которым GitHub публикует сайт в Cloudflare | Секрет | GitHub → Settings → Secrets and variables → Actions → **Secrets** |
+| `CLOUDFLARE_ACCOUNT_ID` | Номер аккаунта Cloudflare | Секрет | Там же, **Secrets** |
+| `PUBLIC_KEYSTATIC_REPO` | Репозиторий в виде `владелец/balyqshy`, например `ivan-ivanov/balyqshy` | Переменная | GitHub → Settings → Secrets and variables → Actions → **Variables** |
+| `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | Короткое имя GitHub App из адреса `github.com/apps/<имя>` | Переменная | Там же, **Variables** |
+| `PUBLIC_YM_ID` | Номер счётчика Яндекс Метрики, только цифры | Переменная | Там же, **Variables** |
+| `KEYSTATIC_GITHUB_CLIENT_ID` | Client ID приложения GitHub App | Секрет | Секрет Cloudflare Worker |
+| `KEYSTATIC_GITHUB_CLIENT_SECRET` | Client secret приложения GitHub App | Секрет | Секрет Cloudflare Worker |
+| `KEYSTATIC_SECRET` | Случайная строка не короче 32 символов, ею шифруется вход в админку | Секрет | Секрет Cloudflare Worker |
 
-Как положить секрет в Cloudflare Worker (любой из двух способов):
+Почему `PUBLIC_…` — переменные, а не секреты: они нужны **при сборке** и попадают в код страниц, их видит любой посетитель. Хранить их как секреты бессмысленно, а GitHub ещё и прячет секреты в журналах, что мешает искать ошибки.
+Workflow Deploy передаёт эти три переменные в сборку. Если значение задано неправильно (например, `PUBLIC_KEYSTATIC_REPO` в виде полной ссылки `https://github.com/…`), сборка остановится с понятным сообщением на русском.
+Если переменная не задана, сайт собирается: без `PUBLIC_YM_ID` нет Метрики и окна о cookies, без `PUBLIC_KEYSTATIC_REPO` админка на сайте не откроет репозиторий.
 
-- в панели Cloudflare: Workers & Pages → `balyqshy` → Settings → Variables and Secrets → Add → тип **Secret**;
-- или из командной строки разработчика: `npx wrangler secret put KEYSTATIC_SECRET` (wrangler спросит значение).
+Секреты Worker (`KEYSTATIC_…`) нужны админке во время работы, поэтому они хранятся в самом Cloudflare Worker, а не в GitHub.
 
-Если деплой из GitHub Actions будет сам записывать секреты в Worker, их значения хранятся в GitHub → Settings → Secrets and variables → Actions → вкладка **Secrets** (не Variables), а workflow передаёт их в `wrangler secret put`. Это настраивается вместе с деплоем.
+Для проверки админки на своём компьютере разработчик кладёт эти три секрета в файл `.dev.vars` в корне проекта. Это правильное место для локальных секретов: файл указан в `.gitignore` и **никогда не попадает в репозиторий**. Файлы `.env` — тоже.
 
-Если `PUBLIC_KEYSTATIC_REPO` не задан при сборке, сайт собирается, но админка на сайте не сможет открыть репозиторий.
+## Запуск сайта: шаги по порядку
 
-### Шаги владельца
+Каждый шаг заканчивается проверкой. Не переходите к следующему, пока проверка не прошла.
 
-1. **[владелец]** Создать репозиторий `balyqshy` на GitHub и включить двухфакторную защиту аккаунта (Settings → Password and authentication).
-2. **[владелец]** Создать GitHub App для админки: GitHub → Settings → Developer settings → GitHub Apps → New GitHub App.
+### 1. [владелец] Репозиторий на GitHub и двухфакторная защита
+
+1. GitHub → **+** → **New repository**. Имя: `balyqshy`. Видимость: **Private**. Ничего не добавляйте (без README, .gitignore и лицензии).
+2. Включите двухфакторную защиту аккаунта: аватар → **Settings** → **Password and authentication** → **Enable two-factor authentication**. Сохраните резервные коды в надёжном месте.
+
+Проверка: на странице **Password and authentication** написано «Two-factor authentication is enabled»; репозиторий открывается и пустой.
+
+### 2. [владелец] Первая отправка кода (push)
+
+Код лежит на компьютере, на котором велась разработка: готовая работа — в ветке `feat/first-wave`, она продолжает ветку `main`.
+Когда первая волна принята, в папке проекта выполнить (вместо `<владелец>` — имя аккаунта GitHub):
+
+```
+git checkout main
+git merge --ff-only feat/first-wave
+git remote add origin https://github.com/<владелец>/balyqshy.git
+git push -u origin main
+```
+
+Git попросит войти в GitHub в браузере — это нормально.
+
+Проверка: в репозитории видны файлы; на вкладке **Actions** запустились **CI** и **Deploy**.
+**CI** должен стать зелёным. **Deploy** на этом шаге остановится на шаге «Check deploy settings» с сообщением «Не заданы секреты GitHub» — так и должно быть до шага 4.
+
+### 3. [владелец] Токен Cloudflare для публикации
+
+1. Cloudflare → значок профиля → **My Profile** → **API Tokens** → **Create Token** → внизу **Create Custom Token** → **Get started**.
+2. Token name: `balyqshy GitHub deploy`.
+3. Permissions — две строки:
+   - **Account** · **Workers Scripts** · **Edit** — загружать Worker и файлы сайта;
+   - **Account** · **Account Settings** · **Read** — читать данные аккаунта (в задании это называлось «Account Read»).
+4. Account Resources: **Include** → ваш аккаунт.
+5. Zone Resources и Client IP Address Filtering: не трогать. TTL: можно оставить без срока или поставить срок, но тогда не забыть продлить.
+6. **Continue to summary** → **Create Token** → скопировать токен. Его покажут только один раз.
+7. Номер аккаунта: Cloudflare → **Workers & Pages** → справа **Account ID** → **Click to copy**.
+
+Почему этих прав достаточно: файлы сайта (Static Assets) загружаются вместе с Worker и требуют только **Workers Scripts: Edit**.
+Права на домены (зоны) токену не нужны, потому что домен `balyqshy.com` владелец привязывает к Worker один раз вручную (шаг 10), а публикация его не меняет.
+Если когда-нибудь захотите, чтобы домены настраивала сама публикация, добавьте третью строку **Zone** · **Workers Routes** · **Edit** для зоны `balyqshy.com`.
+Готовый шаблон «Edit Cloudflare Workers» тоже работает, но даёт больше прав, чем нужно.
+
+Проверка: на странице **API Tokens** токен в списке со статусом **Active**. Можно проверить и командой (токен подставить вместо `<токен>`):
+`curl -s https://api.cloudflare.com/client/v4/user/tokens/verify -H "Authorization: Bearer <токен>"` → в ответе `"This API Token is valid and active"`.
+
+### 4. [владелец] Секреты и переменные GitHub
+
+GitHub → репозиторий → **Settings** → **Secrets and variables** → **Actions**.
+
+1. Вкладка **Secrets** → **New repository secret**:
+   - `CLOUDFLARE_API_TOKEN` — токен из шага 3;
+   - `CLOUDFLARE_ACCOUNT_ID` — Account ID из шага 3.
+2. Вкладка **Variables** → **New repository variable**:
+   - `PUBLIC_KEYSTATIC_REPO` — `<владелец>/balyqshy`, только так, без `https://github.com/`;
+   - `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` и `PUBLIC_YM_ID` добавятся в шагах 5 и 7.
+
+Проверка: на вкладке Secrets два секрета, на вкладке Variables одна переменная. Значения секретов GitHub больше не показывает — это нормально.
+
+### 5. [владелец] GitHub App для админки
+
+Админка входит через **GitHub App** (не через OAuth App).
+
+1. GitHub → аватар → **Settings** → **Developer settings** → **GitHub Apps** → **New GitHub App**.
    - GitHub App name: например `Balyqshy Keystatic`.
    - Homepage URL: `https://balyqshy.com/keystatic`.
-   - Callback URL: `https://balyqshy.com/api/keystatic/github/oauth/callback`. Для проверки на компьютере разработчика можно добавить второй: `http://127.0.0.1:4321/api/keystatic/github/oauth/callback`.
-   - Отметить «Request user authorization (OAuth) during installation».
-   - Webhook: снять галочку «Active».
-   - Repository permissions: Contents — **Read and write**, Metadata — **Read-only**, Pull requests — **Read-only**.
+   - Callback URL: `https://balyqshy.com/api/keystatic/github/oauth/callback`.
+   - Второй Callback URL нужен только разработчику — чтобы проверять вход через GitHub на своём компьютере в режиме `astro preview` (он работает по адресу `127.0.0.1:4321` и берёт секреты из `.dev.vars`): `http://127.0.0.1:4321/api/keystatic/github/oauth/callback`. Для `npm run dev` он не нужен: там админка работает с файлами без GitHub. Если разработчик так не проверяет, второй адрес не добавляйте.
+   - Отметить **Request user authorization (OAuth) during installation**.
+   - Webhook: снять галочку **Active**.
+   - Repository permissions: **Contents** — Read and write, **Metadata** — Read-only, **Pull requests** — Read-only.
    - Where can this GitHub App be installed: **Only on this account**.
-   - После создания: скопировать Client ID, нажать «Generate a new client secret» и скопировать секрет. Имя из адреса страницы приложения (`github.com/apps/<имя>`) — это `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`.
-   - Нажать «Install App» и установить приложение только на репозиторий `balyqshy`.
-3. **[владелец]** Придумать `KEYSTATIC_SECRET`: например, выполнить `openssl rand -hex 32` или сгенерировать пароль из 40+ символов в менеджере паролей.
-4. **[владелец]** Положить три секрета в Cloudflare Worker и две переменные в GitHub (таблица выше). Значения секретов никому не пересылать в чатах и письмах.
-5. После следующего деплоя открыть `https://balyqshy.com/keystatic`, нажать «Log in with GitHub» и проверить, что видны разделы «Запреты» и «Статьи».
+2. **Create GitHub App**. На странице приложения:
+   - скопировать **Client ID**;
+   - нажать **Generate a new client secret** и скопировать секрет (его покажут один раз);
+   - короткое имя из адреса страницы приложения `github.com/apps/<имя>` — это `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`.
+3. Слева **Install App** → ваш аккаунт → **Only select repositories** → `balyqshy` → **Install**.
+4. Добавить переменную `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` (как в шаге 4, вкладка **Variables**).
+5. Придумать `KEYSTATIC_SECRET`: например, выполнить `openssl rand -hex 32` или создать пароль из 40+ символов в менеджере паролей. Пока сохранить Client ID, Client secret и `KEYSTATIC_SECRET` в менеджере паролей — они понадобятся в шаге 6.
 
-### Запасной вариант: Keystatic Cloud
+Проверка: на странице **Install App** напротив аккаунта кнопка **Configure** (приложение установлено), в его настройках выбран только `balyqshy`.
+
+### 6. [владелец] Секреты Worker
+
+Worker `balyqshy` появляется в Cloudflare после первой публикации (шаг 9). Поэтому этот шаг делается **сразу после шага 9**.
+
+Положить три секрета: `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` (значения из шага 5). Любым из двух способов:
+
+- в панели Cloudflare: **Workers & Pages** → `balyqshy` → **Settings** → **Variables and Secrets** → **Add** → Type: **Secret** → имя и значение → **Deploy**;
+- или из командной строки на своём компьютере, в папке проекта: `npx wrangler login`, затем `npx wrangler secret put KEYSTATIC_SECRET` (wrangler спросит значение), и так для каждого из трёх.
+
+Значения секретов никому не пересылайте в чатах и письмах.
+
+Проверка: в **Variables and Secrets** три строки с типом Secret. Откройте `https://balyqshy.com/keystatic` (или адрес `…workers.dev/keystatic` до шага 10) → **Log in with GitHub** → после входа видны разделы «Запреты» и «Статьи».
+
+### 7. [владелец] Счётчик Яндекс Метрики
+
+1. <https://metrika.yandex.ru> → **Добавить счётчик**.
+   - Имя: `Balyqshy`. Адрес сайта: `balyqshy.com`.
+   - Часовой пояс: UTC+05:00 (Казахстан).
+   - Включить **Вебвизор, карта скроллинга, аналитика форм**.
+   - Принять условия и создать счётчик.
+2. Код счётчика **не копировать** — сайт подключает Метрику сам и только после согласия посетителя.
+3. Скопировать номер счётчика (цифры, например `98765432`) и добавить переменную `PUBLIC_YM_ID` (шаг 4, вкладка **Variables**).
+
+Проверка (после следующей публикации): на сайте внизу появилось окно о cookies с кнопками «Принять» и «Отказаться». Нажмите «Принять», затем в Метрике откройте счётчик → **Проверить счётчик** — должно быть «Счётчик установлен». В браузере на компьютере нажмите F12 → вкладка **Console**: красных сообщений «Content Security Policy» про `yandex` или `webvisor` быть не должно. Если они есть, перешлите их разработчику: значит, Метрике нужен ещё один адрес в настройках безопасности (`src/lib/security/headers.ts`).
+
+### 8. [владелец] Указать e-mail для связи
+
+Сейчас на странице «Контакты» написано «Почта для связи скоро появится».
+Сообщите разработчику адрес — он запишет его в одно место, `CONTACT_EMAIL` в `src/lib/site.ts`, и он появится на страницах «Контакты» и «Политика конфиденциальности».
+
+Проверка: на `https://balyqshy.com/kontakty/` и `https://balyqshy.com/kk/baylanys/` виден адрес почты, ссылка открывает почтовую программу.
+
+### 9. Первая публикация
+
+**Actions** → **Deploy** → **Run workflow** → ветка `main` → **Run workflow**.
+
+Проверка: запуск зелёный. В шаге **Publish to Cloudflare** в конце есть адрес вида `https://balyqshy.<имя>.workers.dev` — сайт открывается по нему. Теперь вернитесь к шагу 6.
+
+### 10. [владелец] Домен balyqshy.com и www
+
+1. Cloudflare → **Workers & Pages** → `balyqshy` → **Settings** → **Domains & Routes** → **Add** → **Custom domain** → `balyqshy.com` → **Add domain**.
+   Если у `balyqshy.com` уже есть DNS-запись (A или CNAME), Cloudflare попросит её удалить — это нужно, чтобы домен вёл на Worker.
+2. Адрес `www.balyqshy.com` должен перенаправлять на `balyqshy.com` (а не показывать копию сайта):
+   - Cloudflare → сайт `balyqshy.com` → **DNS** → **Records** → **Add record**: Type `AAAA`, Name `www`, IPv6 `100::`, Proxy status — **Proxied** (оранжевое облако);
+   - **Rules** → **Overview** → **Templates** → **Redirect from WWW to Root** → **Deploy** (код 301, путь и параметры сохраняются).
+
+Проверка: через несколько минут `https://balyqshy.com/` открывает сайт, а `https://www.balyqshy.com/zaprety/` переходит на `https://balyqshy.com/zaprety/`.
+
+### 11. Проверка заголовков безопасности
+
+В командной строке:
+
+```
+curl -I https://balyqshy.com/
+```
+
+Ожидается `HTTP/2 200` и строки:
+
+- `content-security-policy: default-src 'self'; script-src 'self' https://mc.yandex.ru …`
+- `strict-transport-security: max-age=31536000; includeSubDomains; preload`
+- `x-content-type-options: nosniff`
+- `referrer-policy: strict-origin-when-cross-origin`
+- `permissions-policy: geolocation=(), camera=(), microphone=()`
+
+Ещё три проверки:
+
+- `curl -I https://www.balyqshy.com/zaprety/` → `301` и `location: https://balyqshy.com/zaprety/`;
+- `curl -I https://balyqshy.com/keystatic` → своя политика `content-security-policy` с `'sha256-…'` (у админки она мягче, чем у сайта);
+- `curl -I https://balyqshy.com/net-takoy-stranicy/` → `404` и те же заголовки безопасности.
+
+В браузере: откройте главную, страницу запрета и `/keystatic`, нажмите F12 → **Console** — не должно быть красных сообщений про «Content Security Policy».
+Отправьте ссылку на страницу запрета себе в Telegram или WhatsApp — должна появиться карточка с картинкой.
+
+Про `preload` в заголовке HSTS: он разрешает добавить домен в список браузеров «только HTTPS» на сайте <https://hstspreload.org>. Сама строка ничего не включает. Отправлять домен в этот список стоит, только если все поддомены `balyqshy.com` работают по HTTPS: отменить это потом долго. Это решение владельца, его можно не принимать.
+
+### 12. [владелец] Google Search Console и Яндекс Вебмастер
+
+1. <https://search.google.com/search-console> → **Добавить ресурс** → **Доменный ресурс** → `balyqshy.com`. Google покажет TXT-запись: Cloudflare → **DNS** → **Add record** → Type `TXT`, Name `@`, Content — эта запись → **Save** → в Search Console **Подтвердить**.
+   Затем **Файлы Sitemap** → `https://balyqshy.com/sitemap-index.xml` → **Отправить**.
+2. <https://webmaster.yandex.ru> → **Добавить сайт** → `https://balyqshy.com`. Подтвердить способом **DNS-запись** (TXT, так же через Cloudflare).
+   Затем **Индексирование** → **Файлы Sitemap** → `https://balyqshy.com/sitemap-index.xml`; **Региональность** → Казахстан.
+
+Проверка: через 1–3 дня в обоих сервисах у файла Sitemap статус «Успешно» / «OK» и число найденных страниц около 95.
+
+## Персональные данные
+
+На сайте есть страница «Политика конфиденциальности» (`/konfidentsialnost/`, `/kk/qupialylyq/`). Она простыми словами объясняет, что собирает Яндекс Метрика, зачем, что cookies появляются только после согласия, как отказаться и как связаться.
+
+**[владелец] Проверить:** этот текст — не юридическая консультация. Закон Республики Казахстан «О персональных данных и их защите» может требовать больше, чем написано на сайте. Владельцу стоит проверить это самому или с юристом и, если нужно, дополнить текст (его меняет разработчик: `src/components/legal/PrivacyPage.astro`).
+
+## Безопасность
+
+- Двухфакторная защита на GitHub обязательна (шаг 1). Права записи в репозиторий даёт только владелец.
+- Токены и ключи — только в секретах GitHub или Cloudflare и в `.dev.vars` на своём компьютере. Если секрет случайно попал в файл, письмо или чат — сразу создайте новый, а старый удалите.
+- Заголовки безопасности (CSP, HSTS и другие) заданы в `src/lib/security/headers.ts`. Для страниц сайта они же записаны в `public/_headers`; тест `tests/unit/headers.test.ts` не даст им разойтись. Админка и страница 404 получают заголовки от Worker (`src/middleware.ts`).
+- Dependabot раз в неделю присылает запросы на обновление зависимостей (pull requests). Если проверки **CI** в запросе зелёные — его можно принять (**Merge**). Если красные — оставить разработчику.
+- Тестовая сборка (с поддельными данными для автотестов) не может попасть на сайт: она оставляет в папке `dist/` файл-метку, и Deploy перед публикацией останавливается (`scripts/deploy-guard.mjs`).
+
+## Запасной вариант: Keystatic Cloud
 
 Если админка в Cloudflare Worker перестанет работать, Keystatic умеет хранить вход через свой сервис Keystatic Cloud (`storage: { kind: 'cloud' }` в `keystatic.config.ts`, плюс проект на keystatic.cloud).
 Сейчас он не нужен: при проверке 06.12.2026 маршруты админки запускались в среде Cloudflare Workers (локально, через `astro preview`) и доходили до входа через GitHub.
+
+## Для разработчика: проверки на своём компьютере
+
+```
+npm run check
+npm test
+npm run build && npx vitest run tests/unit/budget.test.ts
+BALYQSHY_TEST=1 BALYQSHY_MET_FIXTURE=1 npm run build && npm run test:e2e
+node scripts/deploy-guard.mjs dist        # после тестовой сборки должен отказать
+npx wrangler deploy --dry-run             # без входа в Cloudflare: проверяет, что Worker собирается
+npx --yes @lhci/cli@0.16.1 autorun        # Lighthouse по lighthouserc.json (нужен Chrome)
+```
+
+`npm run preview` запускает собранный сайт в локальной копии среды Cloudflare (workerd) на <http://localhost:4321> и применяет `public/_headers`.

@@ -1,0 +1,22 @@
+// Cloudflare Worker of the site (spec §7). `astro build` turns this file into dist/server/wrangler.json
+// (the Cloudflare adapter adds the server entry and points the assets at the build output), and
+// `wrangler deploy` in .github/workflows/deploy.yml uploads that.
+// No account id and no secrets here: the account id comes from the CLOUDFLARE_ACCOUNT_ID secret of the
+// deploy workflow, and the Keystatic secrets are Worker secrets (docs/OPERATIONS.md).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "balyqshy",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-12-01",
+  // Static pages, OG images, fonts and scripts: the client build output. Requests that match no file
+  // (the Keystatic admin, unknown URLs → 404 page) go to the Worker.
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist/client"
+  },
+  "observability": {
+    "enabled": true
+  }
+  // The custom domains (balyqshy.com, www → apex redirect) are attached once by the owner in the
+  // Cloudflare dashboard (docs/OPERATIONS.md), so the deploy token needs no zone permissions.
+}

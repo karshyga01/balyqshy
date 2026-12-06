@@ -1,0 +1,11 @@
+# Security headers of every static file (spec §6.9). Cloudflare applies this file only to static assets;
+# responses the Worker renders (/keystatic, /api/keystatic, the 404 for unknown URLs) get the same headers,
+# and the admin its own looser CSP, from src/middleware.ts. The values come from src/lib/security/headers.ts
+# (tests/unit/headers.test.ts keeps both equal). No Cache-Control here: the Cloudflare adapter adds an
+# immutable rule for /_astro/* at build time only when no rule here sets Cache-Control for it.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://mc.yandex.ru https://mc.yandex.kz https://mc.yandex.com https://yastatic.net; img-src 'self' data: https://mc.yandex.ru https://mc.yandex.kz https://mc.yandex.com; connect-src 'self' https://mc.yandex.ru https://mc.yandex.kz https://mc.yandex.com wss://mc.yandex.ru wss://mc.yandex.kz wss://mc.yandex.com https://mc.webvisor.org https://mc.webvisor.com wss://mc.webvisor.org wss://mc.webvisor.com https://api.github.com; frame-src https://mc.yandex.ru https://mc.yandex.kz https://mc.yandex.com https://mc.webvisor.org https://mc.webvisor.com; style-src 'self' 'unsafe-inline'; frame-ancestors https://metrika.yandex.ru https://metrica.yandex.ru https://metrika.yandex.kz https://metrica.yandex.kz https://metrika.yandex.com https://metrica.yandex.com; base-uri 'self'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), camera=(), microphone=()

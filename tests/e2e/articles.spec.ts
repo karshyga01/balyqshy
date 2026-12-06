@@ -5,6 +5,7 @@
 //   ru/kak-vybrat-palatku             gaidy lyubitel, published, ru only
 //   ru/chto-vzyat-na-zimnyuyu-rybalku  gaidy, draft
 import { expect, test, type Page } from '@playwright/test';
+import { PAGE_SCRIPTS } from './scripts';
 
 const SITE = 'https://balyqshy.com';
 const RULE = '/pravila/pravila-rybalki-na-ldu/';
@@ -157,7 +158,7 @@ test('empty kk index still builds with an intro and a friendly empty state', asy
 test('article pages ship no client JS', async ({ page }) => {
   for (const path of [RULE, GUIDE_KK, '/gaidy/', '/kk/erezheler/']) {
     await page.goto(path);
-    await expect(page.locator('script:not([type="application/ld+json"])'), path).toHaveCount(0);
+    await expect(page.locator(PAGE_SCRIPTS), path).toHaveCount(0);
   }
 });
 

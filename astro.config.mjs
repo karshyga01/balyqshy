@@ -4,6 +4,9 @@ import markdoc from '@astrojs/markdoc';
 import react from '@astrojs/react';
 import keystatic from '@keystatic/astro';
 import tailwindcss from '@tailwindcss/vite';
+import { hreflangSitemap } from './src/integrations/sitemap-hreflang.mjs';
+import { testBuildMarker } from './src/integrations/test-build-marker.mjs';
+import { parseKeystaticRepo, resolveYmId } from './src/lib/build-env.ts';
 
 // Only `astro build` and `astro preview` use the Cloudflare adapter. Without it, `astro dev` stays a
 // Node server: with it, the dev server would run inside workerd, where Keystatic's local mode
@@ -11,6 +14,13 @@ import tailwindcss from '@tailwindcss/vite';
 // do not need the adapter either, and its Vite plugin would start workerd under Vitest.
 const astroCommand = process.argv.slice(2).find((a) => !a.startsWith('-'));
 const useAdapter = astroCommand === 'build' || astroCommand === 'preview';
+
+// Build-time variables of the deploy workflow (docs/OPERATIONS.md): a value that is set but malformed
+// stops the build here, with a Russian message, instead of producing a site with a broken admin or analytics.
+if (astroCommand === 'build') {
+  parseKeystaticRepo(process.env.PUBLIC_KEYSTATIC_REPO);
+  resolveYmId(process.env.PUBLIC_YM_ID, process.env.BALYQSHY_TEST === '1');
+}
 
 export default defineConfig({
   site: 'https://balyqshy.com',
@@ -28,7 +38,8 @@ export default defineConfig({
   // No Astro sessions: nothing uses them, and the adapter would otherwise require a KV namespace.
   session: false,
   // Articles are Markdoc (.mdoc), the format the Keystatic admin edits. React is only for the admin UI.
-  integrations: [react(), markdoc(), keystatic()],
+  // The sitemap reads hreflang alternates from the built pages; test builds leave a do-not-deploy marker.
+  integrations: [react(), markdoc(), keystatic(), ...hreflangSitemap(), testBuildMarker()],
   vite: {
     plugins: [tailwindcss()],
     build: {

@@ -52,7 +52,15 @@ const disclaimer =
     : undefined;
 ---
 
-<Base lang={lang} title={data.title} description={data.description} alternates={alternates} langSwitch={langSwitch} jsonLd={jsonLd}>
+<Base
+  lang={lang}
+  title={data.title}
+  description={data.description}
+  alternates={alternates}
+  langSwitch={langSwitch}
+  jsonLd={jsonLd}
+  article={{ modifiedTime: data.updatedAt }}
+>
   <Breadcrumbs lang={lang} crumbs={crumbs} />
   <article class="wrap article">
     <header>
