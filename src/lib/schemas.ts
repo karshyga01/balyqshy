@@ -29,6 +29,11 @@ const text = z.string().trim().min(1);
 const slug = z.string().regex(SLUG_RE, 'slug: lowercase latin letters, digits and single hyphens');
 const l10n = z.strictObject({ ru: text, kk: text });
 const l10nSlug = z.strictObject({ ru: slug, kk: slug });
+/** «в Караганде» / «Қарағандыда»: page headings add no preposition («Прогноз клёва {where} на 5 дней»). */
+const nameIn = z.strictObject({
+  ru: text.regex(/^во? \S/, 'название «в …» по-русски должно начинаться с «в » или «во », например «в Караганде»'),
+  kk: text,
+});
 
 /** Minimum length of a city description in each language (anti thin content). */
 export const MIN_CITY_DESCRIPTION = 300;
@@ -38,7 +43,7 @@ const description = z.string().trim().min(MIN_CITY_DESCRIPTION);
 export const regionDataSchema = z.strictObject({
   slug: l10nSlug,
   name: l10n,
-  nameIn: l10n,
+  nameIn,
   basins: z.array(z.enum(BASIN_IDS)).min(1),
 });
 
@@ -46,7 +51,7 @@ export const regionDataSchema = z.strictObject({
 export const cityDataSchema = z.strictObject({
   slug: l10nSlug,
   name: l10n,
-  nameIn: l10n,
+  nameIn,
   regionId: slug,
   lat: z.number().min(40.5).max(55.5),
   lon: z.number().min(46.5).max(87.5),
@@ -145,6 +150,14 @@ export const articleDataSchema = z
     }
     if (a.section === 'pravila' && !a.sources?.length) {
       ctx.addIssue({ code: 'custom', path: ['sources'], message: 'у статьи о правилах должен быть хотя бы один источник' });
+    }
+    // The disclaimer names one document. None flagged is fine: it then names the first source (officialSource).
+    if ((a.sources ?? []).filter((s) => s.official).length > 1) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['sources'],
+        message: 'отметка «Официальный документ для дисклеймера» стоит у нескольких источников — оставьте её только у одного',
+      });
     }
   });
 

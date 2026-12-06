@@ -11,7 +11,7 @@
 // own parse/validate/serialize, the slug field becomes the file name, the content field (article
 // body) is not part of the data. The Markdoc body itself can only be parsed and serialized by the
 // browser editor (the Node build of the field has no serializer), so it is checked by hand in /keystatic.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { createReader } from '@keystatic/core/reader';
 import { dump, load } from 'js-yaml';
@@ -19,6 +19,7 @@ import { parseDocument } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import keystaticConfig from '../../keystatic.config';
 import { articleDataSchema, banRecordSchema, cityDataSchema, regionDataSchema, waterbodiesFileSchema } from '../../src/lib/schemas';
+import { DATA_ROOT, dataPath } from './data-root';
 
 type AnyField = Record<string, any>;
 
@@ -80,38 +81,50 @@ function saveWithoutChanges(schema: Record<string, AnyField>, yamlText: string, 
   return { written, fileName };
 }
 
+// Owner data (src/…) is read from DATA_ROOT; fixtures from this checkout. A collection folder the owner has
+// not used yet (e.g. src/content/articles/kk before the first KZ article) is simply empty.
 const yamlFiles = (dir: string) =>
-  readdirSync(dir)
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => join(dir, f));
+  existsSync(dir)
+    ? readdirSync(dir)
+        .filter((f) => f.endsWith('.yaml'))
+        .map((f) => join(dir, f))
+    : [];
 const mdocFiles = (dir: string) =>
-  readdirSync(dir)
-    .filter((f) => f.endsWith('.mdoc'))
-    .map((f) => join(dir, f));
+  existsSync(dir)
+    ? readdirSync(dir)
+        .filter((f) => f.endsWith('.mdoc'))
+        .map((f) => join(dir, f))
+    : [];
 
 const collections = keystaticConfig.collections as Record<string, AnyField>;
 
+/** Short case name: "<real|fixture> <collection folder>/<file>" (absolute temp paths would be cut off). */
+const label = (file: string) => `${file.startsWith(DATA_ROOT) ? 'real' : 'fixture'} ${file.split(/[\\/]/).slice(-2).join('/')}`;
+
 const yamlCases = [
-  ...yamlFiles('src/data/bans').map((file) => ({ file, collection: 'bans', schema: banRecordSchema })),
-  ...yamlFiles('tests/fixtures/data/bans').map((file) => ({ file, collection: 'bans', schema: banRecordSchema })),
-  ...yamlFiles('src/data/cities').map((file) => ({ file, collection: 'cities', schema: cityDataSchema })),
-  ...yamlFiles('src/data/regions').map((file) => ({ file, collection: 'regions', schema: regionDataSchema })),
+  ...yamlFiles(dataPath('src/data/bans')).map((file) => ({ file, name: label(file), real: true, collection: 'bans', schema: banRecordSchema })),
+  ...yamlFiles('tests/fixtures/data/bans').map((file) => ({ file, name: label(file), real: false, collection: 'bans', schema: banRecordSchema })),
+  ...yamlFiles(dataPath('src/data/cities')).map((file) => ({ file, name: label(file), real: true, collection: 'cities', schema: cityDataSchema })),
+  ...yamlFiles(dataPath('src/data/regions')).map((file) => ({ file, name: label(file), real: true, collection: 'regions', schema: regionDataSchema })),
 ];
 const articleCases = [
-  ...mdocFiles('src/content/articles/ru').map((file) => ({ file, collection: 'articlesRu' })),
-  ...mdocFiles('tests/fixtures/data/articles/ru').map((file) => ({ file, collection: 'articlesRu' })),
-  ...mdocFiles('tests/fixtures/data/articles/kk').map((file) => ({ file, collection: 'articlesKk' })),
+  ...mdocFiles(dataPath('src/content/articles/ru')).map((file) => ({ file, name: label(file), real: true, collection: 'articlesRu' })),
+  ...mdocFiles(dataPath('src/content/articles/kk')).map((file) => ({ file, name: label(file), real: true, collection: 'articlesKk' })),
+  ...mdocFiles('tests/fixtures/data/articles/ru').map((file) => ({ file, name: label(file), real: false, collection: 'articlesRu' })),
+  ...mdocFiles('tests/fixtures/data/articles/kk').map((file) => ({ file, name: label(file), real: false, collection: 'articlesKk' })),
 ];
 
 describe('keystatic save without changes keeps the data', () => {
+  // Lower bounds only: the owner adds ban records (next year's) and articles in the admin, and every
+  // deploy runs these tests (exact counts would stop deploys at the first new file).
   it('covers real data of every collection', () => {
-    expect(yamlCases.filter((c) => c.file.startsWith('src') && c.collection === 'bans')).toHaveLength(20);
-    expect(yamlCases.filter((c) => c.collection === 'cities')).toHaveLength(20);
-    expect(yamlCases.filter((c) => c.collection === 'regions')).toHaveLength(20);
-    expect(articleCases.filter((c) => c.file.startsWith('src')).length).toBeGreaterThan(0);
+    expect(yamlCases.filter((c) => c.real && c.collection === 'bans').length).toBeGreaterThanOrEqual(20);
+    expect(yamlCases.filter((c) => c.collection === 'cities').length).toBeGreaterThanOrEqual(20);
+    expect(yamlCases.filter((c) => c.collection === 'regions').length).toBeGreaterThanOrEqual(20);
+    expect(articleCases.filter((c) => c.real).length).toBeGreaterThan(0);
   });
 
-  it.each(yamlCases)('$file', ({ file, collection, schema }) => {
+  it.each(yamlCases)('$name', ({ file, collection, schema }) => {
     const text = readFileSync(file, 'utf8');
     const c = collections[collection];
     const { written, fileName } = saveWithoutChanges(c.schema, text, { key: c.slugField, value: basename(file, '.yaml') });
@@ -122,7 +135,7 @@ describe('keystatic save without changes keeps the data', () => {
     expect(schema.safeParse(after).success).toBe(true);
   });
 
-  it.each(articleCases)('$file (frontmatter)', ({ file, collection }) => {
+  it.each(articleCases)('$name (frontmatter)', ({ file, collection }) => {
     const { frontmatter } = splitFrontmatter(readFileSync(file, 'utf8'));
     const c = collections[collection];
     const { written, fileName } = saveWithoutChanges(c.schema, frontmatter, { key: c.slugField, value: basename(file, '.mdoc') });
@@ -140,7 +153,7 @@ describe('keystatic save without changes keeps the data', () => {
   });
 
   it('src/data/waterbodies.yaml (singleton)', () => {
-    const text = readFileSync('src/data/waterbodies.yaml', 'utf8');
+    const text = readFileSync(dataPath('src/data/waterbodies.yaml'), 'utf8');
     const { written } = saveWithoutChanges((keystaticConfig.singletons as Record<string, AnyField>).waterbodies.schema, text, {
       value: 'waterbodies',
     });
@@ -152,9 +165,10 @@ describe('keystatic save without changes keeps the data', () => {
 
   it('dates stay quoted strings, never YAML timestamps', () => {
     const c = collections.bans;
-    const { written } = saveWithoutChanges(c.schema, readFileSync('src/data/bans/abai-2026.yaml', 'utf8'), {
+    const file = yamlCases.find((x) => x.real && x.collection === 'bans')!.file;
+    const { written } = saveWithoutChanges(c.schema, readFileSync(file, 'utf8'), {
       key: c.slugField,
-      value: 'abai-2026',
+      value: basename(file, '.yaml'),
     });
     expect(written).toMatch(/^checkedAt: '\d{4}-\d{2}-\d{2}'$/m);
     expect(written).not.toMatch(/: \d{4}-\d{2}-\d{2}$/m);
@@ -162,21 +176,21 @@ describe('keystatic save without changes keeps the data', () => {
 });
 
 describe("keystatic's own reader accepts every existing file", () => {
-  const reader = createReader(process.cwd(), keystaticConfig);
-  it.each([
-    ['bans', 20],
-    ['cities', 20],
-    ['regions', 20],
-  ] as const)('%s', async (name, count) => {
+  const reader = createReader(DATA_ROOT, keystaticConfig);
+  it.each(['bans', 'cities', 'regions'] as const)('%s', async (name) => {
     const entries = await reader.collections[name].all();
-    expect(entries).toHaveLength(count);
+    expect(entries).toHaveLength(yamlFiles(dataPath('src/data', name)).length);
   });
 
   it('articles and water bodies', async () => {
-    const ru = await reader.collections.articlesRu.all();
-    expect(ru.length).toBe(readdirSync('src/content/articles/ru').filter((f) => f.endsWith('.mdoc')).length);
-    expect(await reader.collections.articlesKk.all()).toEqual([]);
+    for (const [name, lang] of [
+      ['articlesRu', 'ru'],
+      ['articlesKk', 'kk'],
+    ] as const) {
+      const entries = await reader.collections[name].all();
+      expect(entries.length, name).toBe(mdocFiles(dataPath('src/content/articles', lang)).length);
+    }
     const wb = await reader.singletons.waterbodies.read();
-    expect(wb).toEqual(astroYaml(readFileSync('src/data/waterbodies.yaml', 'utf8')));
+    expect(wb).toEqual(astroYaml(readFileSync(dataPath('src/data/waterbodies.yaml'), 'utf8')));
   });
 });

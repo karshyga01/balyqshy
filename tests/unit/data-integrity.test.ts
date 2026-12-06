@@ -1,21 +1,23 @@
+// Regions, cities and water bodies (src/data) are reference data the owner can edit in the admin
+// («Справочники»), and every deploy runs `npm test`. So these checks catch only data that would break the
+// site (missing references, duplicate page addresses), never a wording or a count the owner may change.
+// Field rules (lengths, coordinates, «в …») live in the Zod schemas and fail the build in Russian.
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { parse } from 'yaml';
 import { BASIN_IDS, cityDataSchema, entryIdFromPath, regionDataSchema, waterbodiesFileSchema } from '../../src/lib/schemas';
 import type { City, L10n, Region } from '../../src/lib/types';
-
-const DATA = join(import.meta.dirname, '../../src/data');
+import { dataPath } from './data-root';
 
 function readDir(dir: string): { id: string; raw: unknown }[] {
-  return readdirSync(join(DATA, dir))
+  return readdirSync(dataPath('src/data', dir))
     .filter((f) => f.endsWith('.yaml'))
-    .map((f) => ({ id: entryIdFromPath(f), raw: parse(readFileSync(join(DATA, dir, f), 'utf8')) as unknown }));
+    .map((f) => ({ id: entryIdFromPath(f), raw: parse(readFileSync(dataPath('src/data', dir, f), 'utf8')) as unknown }));
 }
 
 const regions: Region[] = readDir('regions').map(({ id, raw }) => ({ id, ...regionDataSchema.parse(raw) }));
 const cities: City[] = readDir('cities').map(({ id, raw }) => ({ id, ...cityDataSchema.parse(raw) }));
-const waterbodies = waterbodiesFileSchema.parse(parse(readFileSync(join(DATA, 'waterbodies.yaml'), 'utf8')));
+const waterbodies = waterbodiesFileSchema.parse(parse(readFileSync(dataPath('src/data/waterbodies.yaml'), 'utf8')));
 
 const REGION_IDS = [
   'abai', 'akmola', 'aktobe', 'almaty-obl', 'atyrau', 'vko', 'zhambyl', 'zhetisu', 'zko', 'karaganda',
@@ -33,11 +35,11 @@ const CITY_REGION: Record<string, string> = {
 const SLUG = /^[a-z0-9-]+$/;
 
 describe('reference data', () => {
-  test('20 regions, 20 cities', () => {
-    expect(regions).toHaveLength(20);
-    expect(cities).toHaveLength(20);
-    expect(regions.map((r) => r.id).sort()).toEqual([...REGION_IDS].sort());
-    expect(cities.map((c) => c.id).sort()).toEqual(Object.keys(CITY_REGION).sort());
+  test('every region and regional centre from the plan is present (more may be added)', () => {
+    const regionIds = regions.map((r) => r.id);
+    const cityIds = cities.map((c) => c.id);
+    for (const id of REGION_IDS) expect(regionIds, id).toContain(id);
+    for (const id of Object.keys(CITY_REGION)) expect(cityIds, id).toContain(id);
   });
 
   test('every city.regionId exists', () => {
@@ -45,17 +47,8 @@ describe('reference data', () => {
     for (const c of cities) expect(ids.has(c.regionId), c.id).toBe(true);
   });
 
-  test('each city is the centre of the region from the plan', () => {
-    for (const c of cities) expect(c.regionId, c.id).toBe(CITY_REGION[c.id]);
-  });
-
-  test('fixed slugs from the plan', () => {
-    const byId = new Map(regions.map((r) => [r.id, r]));
-    expect(byId.get('abai')?.slug.ru).toBe('abaiskaya-oblast');
-    expect(byId.get('karaganda')?.slug).toEqual({ ru: 'karagandinskaya-oblast', kk: 'qaragandy-oblysy' });
-    expect(byId.get('karaganda')?.nameIn).toEqual({ ru: 'в Карагандинской области', kk: 'Қарағанды облысында' });
-    expect(byId.get('astana')?.nameIn).toEqual({ ru: 'в Астане', kk: 'Астанада' });
-    expect(cities.find((c) => c.id === 'karaganda')?.slug.kk).toBe('qaragandy');
+  test('each regional centre belongs to its region', () => {
+    for (const c of cities) if (CITY_REGION[c.id]) expect(c.regionId, c.id).toBe(CITY_REGION[c.id]);
   });
 
   test('coords inside KZ bbox lat 40.5..55.5, lon 46.5..87.5', () => {
@@ -67,12 +60,7 @@ describe('reference data', () => {
     }
   });
 
-  test('city coordinates are distinct', () => {
-    const keys = cities.map((c) => `${c.lat.toFixed(2)},${c.lon.toFixed(2)}`);
-    expect(new Set(keys).size).toBe(keys.length);
-  });
-
-  test('slugs unique per language and match /^[a-z0-9-]+$/', () => {
+  test('slugs unique per language and match /^[a-z0-9-]+$/ (two pages cannot share an address)', () => {
     for (const [name, items] of [['regions', regions], ['cities', cities]] as const) {
       for (const lang of ['ru', 'kk'] as const) {
         const slugs = items.map((i) => i.slug[lang]);
@@ -93,20 +81,6 @@ describe('reference data', () => {
     }
   });
 
-  test('city.description.ru length >= 300 chars (anti-thin-content)', () => {
-    for (const c of cities) {
-      expect(c.description.ru.length, c.id).toBeGreaterThanOrEqual(300);
-      expect(c.description.kk.length, c.id).toBeGreaterThanOrEqual(300);
-    }
-  });
-
-  test('city descriptions are unique', () => {
-    for (const lang of ['ru', 'kk'] as const) {
-      const texts = cities.map((c) => c.description[lang]);
-      expect(new Set(texts).size).toBe(texts.length);
-    }
-  });
-
   test('regions have known basins; cities have nearby waters', () => {
     for (const r of regions) {
       expect(r.basins.length, r.id).toBeGreaterThan(0);
@@ -118,32 +92,10 @@ describe('reference data', () => {
     }
   });
 
-  test('every city has nameIn: ru locative phrase «в …», kk locative', () => {
-    for (const c of cities) {
-      // The heading template supplies no preposition: «Прогноз клёва {where} на 5 дней».
-      expect(c.nameIn.ru, c.id).toMatch(/^во? [А-ЯЁ][А-ЯЁа-яё-]+$/);
-      expect(c.nameIn.kk, c.id).toMatch(/^\p{Lu}\p{Ll}+(?:да|де|та|те)$/u);
-    }
-    expect(cities.find((c) => c.id === 'karaganda')?.nameIn).toEqual({ ru: 'в Караганде', kk: 'Қарағандыда' });
-    // A city that is its own region reads the same in both places.
-    for (const id of ['astana', 'almaty', 'shymkent']) {
-      expect(cities.find((c) => c.id === id)?.nameIn, id).toEqual(regions.find((r) => r.id === id)?.nameIn);
-    }
-  });
-
   test('every nearby water has a ru and kk name', () => {
+    // A water body no city lists any more is fine (the owner edits the lists); a listed one must exist.
     for (const c of cities) {
       for (const w of c.nearbyWaters) expect(waterbodies[w], `${c.id}: ${w}`).toBeDefined();
-    }
-    const used = new Set(cities.flatMap((c) => c.nearbyWaters));
-    for (const id of Object.keys(waterbodies)) expect(used.has(id), `unused waterbody ${id}`).toBe(true);
-  });
-
-  test('kk names use Kazakh-specific letters where the ru name differs', () => {
-    // sanity check that kk fields are not accidental copies of ru for regions
-    for (const r of regions.filter((r) => !['astana', 'almaty', 'shymkent'].includes(r.id))) {
-      expect(r.name.kk, r.id).not.toBe(r.name.ru);
-      expect(r.nameIn.kk, r.id).not.toBe(r.nameIn.ru);
     }
   });
 });
@@ -167,6 +119,16 @@ describe('schemas', () => {
     expect(regionDataSchema.safeParse({ ...ok, extra: 1 }).success).toBe(false);
     expect(regionDataSchema.safeParse({ ...ok, slug: { ru: 'Bad Slug', kk: 'a' } }).success).toBe(false);
     expect(regionDataSchema.safeParse({ ...ok, name: { ru: '', kk: 'А' } }).success).toBe(false);
+  });
+
+  test('nameIn.ru is a «в …» phrase (headings add no preposition); kk is free text', () => {
+    const ok = { slug: { ru: 'a', kk: 'a' }, name: { ru: 'А', kk: 'А' }, nameIn: { ru: 'в А', kk: 'А-да' }, basins: ['esil'] };
+    for (const ru of ['в Караганде', 'во Владимире', 'в области Улытау']) {
+      expect(regionDataSchema.safeParse({ ...ok, nameIn: { ru, kk: 'Қарағандыда' } }).success, ru).toBe(true);
+    }
+    const bad = regionDataSchema.safeParse({ ...ok, nameIn: { ru: 'Караганде', kk: 'Қарағандыда' } });
+    expect(bad.success).toBe(false);
+    expect(bad.error?.issues[0].message).toMatch(/начинаться с «в »/);
   });
 
   test('city schema rejects coordinates outside Kazakhstan and short descriptions', () => {

@@ -14,15 +14,16 @@ import {
 } from '../../src/lib/articles/links';
 import { officialSource } from '../../src/lib/articles/sources';
 import { articleDataSchema } from '../../src/lib/schemas';
+import { DATA_ROOT } from './data-root';
 
 const ROOT = join(import.meta.dirname, '../..');
 
-/** Frontmatter of every .mdoc file under `dir/<lang>/`. */
+/** Frontmatter of every .mdoc file under `dir/<lang>/` (`dir` absolute). */
 function frontmatters(dir: string): { file: string; data: unknown }[] {
   const out: { file: string; data: unknown }[] = [];
-  for (const lang of readdirSync(join(ROOT, dir))) {
-    for (const f of readdirSync(join(ROOT, dir, lang)).filter((n) => n.endsWith('.mdoc'))) {
-      const text = readFileSync(join(ROOT, dir, lang, f), 'utf8');
+  for (const lang of readdirSync(dir)) {
+    for (const f of readdirSync(join(dir, lang)).filter((n) => n.endsWith('.mdoc'))) {
+      const text = readFileSync(join(dir, lang, f), 'utf8');
       // Working copies on Windows may have CRLF (the repo stores LF).
       const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(text);
       if (!m) throw new Error(`${lang}/${f}: no frontmatter`);
@@ -43,8 +44,11 @@ const valid = {
 };
 
 describe('articleDataSchema', () => {
+  // Real articles are owner data: the owner publishes them and edits their sources in the admin, so no
+  // test here pins their status or content (every deploy runs `npm test`). Rules about them live in the
+  // Zod schema, which fails the build with a Russian message (docs/OPERATIONS.md).
   test('validates every real article and every fixture as written', () => {
-    const all = [...frontmatters('src/content/articles'), ...frontmatters('tests/fixtures/data/articles')];
+    const all = [...frontmatters(join(DATA_ROOT, 'src/content/articles')), ...frontmatters(join(ROOT, 'tests/fixtures/data/articles'))];
     expect(all.length).toBeGreaterThanOrEqual(5);
     for (const { file, data } of all) {
       const res = articleDataSchema.safeParse(data);
@@ -52,18 +56,23 @@ describe('articleDataSchema', () => {
     }
   });
 
-  test('real articles stay drafts until the owner publishes them', () => {
-    for (const { file, data } of frontmatters('src/content/articles')) {
-      expect((data as { status: string }).status, file).toBe('draft');
-    }
+  test('real articles load as the build loads them: ids parse, one article per language and translation key', () => {
+    const refs: ArticleRef[] = frontmatters(join(DATA_ROOT, 'src/content/articles')).map(({ file, data }) => {
+      const a = articleDataSchema.parse(data);
+      return { ...parseArticleId(file.replace(/\.mdoc$/, '')), section: a.section, translationKey: a.translationKey, status: a.status };
+    });
+    expect(() => assertUniqueArticles(refs)).not.toThrow();
+    for (const r of refs.filter((x) => x.status === 'published')) expect(() => articleLinks(r, refs), r.slug).not.toThrow();
   });
 
-  test('every real rules article flags the official document its disclaimer names', () => {
-    for (const { file, data } of frontmatters('src/content/articles')) {
-      const a = articleDataSchema.parse(data);
-      if (a.section !== 'pravila') continue;
-      expect(a.sources?.filter((s) => s.official).length, file).toBe(1);
-    }
+  test('at most one source is flagged official (none → the disclaimer names the first source)', () => {
+    const src = (official?: boolean) => ({ title: 'Закон', url: 'https://adilet.zan.kz/', ...(official === undefined ? {} : { official }) });
+    const rules = { ...valid, section: 'pravila', level: undefined };
+    expect(articleDataSchema.safeParse({ ...rules, sources: [src(), src()] }).success).toBe(true);
+    expect(articleDataSchema.safeParse({ ...rules, sources: [src(true), src(false)] }).success).toBe(true);
+    const two = articleDataSchema.safeParse({ ...rules, sources: [src(true), src(), src(true)] });
+    expect(two.success).toBe(false);
+    expect(two.error?.issues.map((i) => i.message).join(' ')).toMatch(/нескольких источников/);
   });
 
   test('source `official` is an optional boolean', () => {

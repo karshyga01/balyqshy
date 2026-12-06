@@ -1,59 +1,42 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+// Real ban records (src/data/bans) are owner data: the owner verifies them and adds next year's files in the
+// admin, and every deploy runs `npm test`. So nothing here pins a count, a year or a file name: a check
+// fails only on data that is really broken. Field rules live in banRecordSchema (Russian build errors).
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { parse } from 'yaml';
 import { banRecordSchema, entryIdFromPath } from '../../src/lib/schemas';
+import { dataPath } from './data-root';
 
-const DATA = join(import.meta.dirname, '../../src/data');
-const YEAR = 2026;
-
-const regionIds = readdirSync(join(DATA, 'regions'))
+const regionIds = readdirSync(dataPath('src/data/regions'))
   .filter((f) => f.endsWith('.yaml'))
   .map(entryIdFromPath)
   .sort();
 
-const banFile = (regionId: string) => join(DATA, 'bans', `${regionId}-${YEAR}.yaml`);
+const banFiles = readdirSync(dataPath('src/data/bans')).filter((f) => f.endsWith('.yaml'));
+const records = banFiles.map((f) => ({ file: f, rec: banRecordSchema.parse(parse(readFileSync(dataPath('src/data/bans', f), 'utf8'))) }));
 
-function load(regionId: string) {
-  return banRecordSchema.parse(parse(readFileSync(banFile(regionId), 'utf8')));
-}
-
-describe(`ban data ${YEAR}`, () => {
-  test('there are 20 regions to cover', () => {
-    expect(regionIds).toHaveLength(20);
+describe('ban data', () => {
+  test('there are regions to cover', () => {
+    expect(regionIds.length).toBeGreaterThanOrEqual(20);
   });
 
-  test.each(regionIds)(`%s has a ${YEAR} ban file`, (id) => {
-    expect(existsSync(banFile(id)), `${id}-${YEAR}.yaml`).toBe(true);
+  test.each(regionIds)('%s has at least one ban record', (id) => {
+    expect(records.some(({ rec }) => rec.regionId === id), id).toBe(true);
   });
 
-  test.each(regionIds)('%s: record is valid, regionId and year match the file name', (id) => {
-    const rec = load(id);
-    expect(rec.regionId).toBe(id);
-    expect(rec.year).toBe(YEAR);
+  test.each(banFiles)('%s: regionId is a known region', (file) => {
+    const { rec } = records.find((r) => r.file === file)!;
+    expect(regionIds, file).toContain(rec.regionId);
   });
 
-  test.each(regionIds)('%s: every period has a sourceId pointing to an https source', (id) => {
-    const rec = load(id);
+  test.each(banFiles)('%s: every period has a sourceId pointing to an https source', (file) => {
+    const { rec } = records.find((r) => r.file === file)!;
     const byId = new Map(rec.sources.map((s) => [s.id, s]));
     for (const [i, p] of rec.periods.entries()) {
-      expect(p.sourceId, `${id} period ${i}`).toBeTruthy();
       const src = byId.get(p.sourceId);
-      expect(src, `${id} period ${i} source "${p.sourceId}"`).toBeDefined();
-      expect(src?.url, `${id} period ${i}`).toMatch(/^https:\/\//);
+      expect(src, `${file} period ${i} source "${p.sourceId}"`).toBeDefined();
+      expect(src?.url, `${file} period ${i}`).toMatch(/^https:\/\//);
     }
-    for (const s of rec.sources) expect(s.url, `${id} source ${s.id}`).toMatch(/^https:\/\//);
-  });
-
-  test.each(regionIds)('%s: a record without periods explains why in notes (ru + kk)', (id) => {
-    const rec = load(id);
-    if (rec.periods.length > 0) return;
-    expect(rec.notes?.ru.trim(), id).toBeTruthy();
-    expect(rec.notes?.kk.trim(), id).toBeTruthy();
-  });
-
-  test('no stray ban files for unknown regions', () => {
-    const files = readdirSync(join(DATA, 'bans')).filter((f) => f.endsWith(`-${YEAR}.yaml`));
-    for (const f of files) expect(regionIds, f).toContain(f.replace(`-${YEAR}.yaml`, ''));
+    for (const s of rec.sources) expect(s.url, `${file} source ${s.id}`).toMatch(/^https:\/\//);
   });
 });
