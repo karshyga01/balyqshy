@@ -24,12 +24,22 @@ export interface City {
   id: string;
   slug: L10n;
   name: L10n;
+  /** Locative phrase, like Region.nameIn: «в Караганде» / «Қарағандыда». */
+  nameIn: L10n;
   regionId: string;
   lat: number;
   lon: number;
   description: L10n;
   /** Water body ids, e.g. 'irtysh', 'kapshagai'. */
   nearbyWaters: string[];
+}
+
+/** Water body near a city. Data: src/data/waterbodies.yaml (id → entry). */
+export interface Waterbody {
+  /** Id used in City.nearbyWaters, e.g. 'kapshagai'. */
+  id: string;
+  /** Display name: «Капшагайское водохранилище» / «Қапшағай су қоймасы». */
+  name: L10n;
 }
 
 /** Official document a ban period is based on. */

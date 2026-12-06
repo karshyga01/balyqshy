@@ -4,6 +4,9 @@ slug:
 name:
   ru: Атырау
   kk: Атырау
+nameIn:
+  ru: в Атырау
+  kk: Атырауда
 regionId: atyrau
 lat: 47.0945
 lon: 51.9238

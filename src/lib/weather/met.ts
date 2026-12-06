@@ -29,7 +29,8 @@ const USER_AGENT = 'balyqshy.com/1.0 (+https://balyqshy.com/kontakty)';
 const BASE_URL = 'https://api.met.no/weatherapi/locationforecast/2.0/compact';
 const MIN_CACHE_MS = 3 * 3600_000;
 
-function parseBody(body: unknown): HourPoint[] {
+/** MET Locationforecast JSON → hourly points; throws when there is no timeseries. */
+export function parseBody(body: unknown): HourPoint[] {
   const series = (body as { properties?: { timeseries?: unknown } })?.properties?.timeseries;
   if (!Array.isArray(series)) throw new Error('MET: no timeseries');
   const points: HourPoint[] = [];

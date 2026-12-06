@@ -1,0 +1,19 @@
+---
+import ForecastPage from '../../../components/forecast/ForecastPage.astro';
+import { loadBanRegions, type BanRegionData } from '../../../lib/bans/load';
+import type { City } from '../../../lib/types';
+
+export async function getStaticPaths() {
+  const regions = await loadBanRegions('kk');
+  return regions.flatMap((ban) => ban.cities.map((city) => ({ params: { slug: city.slug.kk }, props: { city, ban } })));
+}
+
+interface Props {
+  city: City;
+  ban: BanRegionData;
+}
+
+const { city, ban } = Astro.props;
+---
+
+<ForecastPage lang="kk" city={city} ban={ban} />

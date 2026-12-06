@@ -4,6 +4,9 @@ slug:
 name:
   ru: Семей
   kk: Семей
+nameIn:
+  ru: в Семее
+  kk: Семейде
 regionId: abai
 lat: 50.4114
 lon: 80.2272

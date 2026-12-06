@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
-import { banRecordSchema, cityDataSchema, entryIdFromPath, regionDataSchema } from './lib/schemas';
+import { file, glob } from 'astro/loaders';
+import { banRecordSchema, cityDataSchema, entryIdFromPath, regionDataSchema, waterbodyDataSchema } from './lib/schemas';
 
 // Entry id = file name. (The default glob id would use `data.slug`, which here is an
 // object per language and would collapse every entry to "[object Object]".)
@@ -17,6 +17,12 @@ const cities = defineCollection({
   schema: cityDataSchema,
 });
 
+// Water body names, keyed by the ids in City.nearbyWaters.
+const waterbodies = defineCollection({
+  loader: file('./src/data/waterbodies.yaml'),
+  schema: waterbodyDataSchema,
+});
+
 // Ban records. E2E runs (BALYQSHY_TEST=1) read fixtures instead of real data.
 const bansDir = process.env.BALYQSHY_TEST === '1' ? './tests/fixtures/data/bans' : './src/data/bans';
 const hasBanFiles = existsSync(bansDir) && readdirSync(bansDir).some((f) => f.endsWith('.yaml'));
@@ -28,4 +34,4 @@ const bans = defineCollection({
   schema: banRecordSchema,
 });
 
-export const collections = { regions, cities, bans };
+export const collections = { regions, cities, waterbodies, bans };

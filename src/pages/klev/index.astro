@@ -1,0 +1,8 @@
+---
+import { getCollection } from 'astro:content';
+import ForecastIndex from '../../components/forecast/ForecastIndex.astro';
+
+const cities = (await getCollection('cities')).map(({ id, data }) => ({ id, ...data }));
+---
+
+<ForecastIndex lang="ru" cities={cities} />

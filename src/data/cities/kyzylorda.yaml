@@ -4,6 +4,9 @@ slug:
 name:
   ru: Кызылорда
   kk: Қызылорда
+nameIn:
+  ru: в Кызылорде
+  kk: Қызылордада
 regionId: kyzylorda
 lat: 44.8488
 lon: 65.4823

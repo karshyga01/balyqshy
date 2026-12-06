@@ -4,6 +4,9 @@ slug:
 name:
   ru: Туркестан
   kk: Түркістан
+nameIn:
+  ru: в Туркестане
+  kk: Түркістанда
 regionId: turkistan
 lat: 43.2973
 lon: 68.2518

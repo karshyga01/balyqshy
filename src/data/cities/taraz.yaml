@@ -4,6 +4,9 @@ slug:
 name:
   ru: Тараз
   kk: Тараз
+nameIn:
+  ru: в Таразе
+  kk: Таразда
 regionId: zhambyl
 lat: 42.9000
 lon: 71.3667

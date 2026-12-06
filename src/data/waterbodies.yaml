@@ -1,0 +1,80 @@
+# Water bodies near the forecast cities: id (used in cities/*.yaml `nearbyWaters`) → display name.
+# Names follow the city descriptions. Full water body pages (type, fish, coordinates) come later.
+aktobe-reservoir:
+  name: { ru: Актюбинское водохранилище, kk: Ақтөбе су қоймасы }
+arys:
+  name: { ru: Река Арыс, kk: Арыс өзені }
+astana-reservoir:
+  name: { ru: Вячеславское (Астанинское) водохранилище, kk: Вячеслав (Астана) су қоймасы }
+badam:
+  name: { ru: Река Бадам, kk: Бадам өзені }
+badam-reservoir:
+  name: { ru: Бадамское водохранилище, kk: Бадам су қоймасы }
+bartogai:
+  name: { ru: Бартогайское водохранилище, kk: Бартоғай су қоймасы }
+bukhtarma:
+  name: { ru: Бухтарминское водохранилище, kk: Бұқтырма су қоймасы }
+burabay:
+  name: { ru: Озёра Бурабая, kk: Бурабай көлдері }
+caspian:
+  name: { ru: Каспийское море, kk: Каспий теңізі }
+chagan:
+  name: { ru: Река Чаган, kk: Шаған өзені }
+derkul:
+  name: { ru: Река Деркул, kk: Деркөл өзені }
+fedorovka-reservoir:
+  name: { ru: Федоровское водохранилище, kk: Федоров су қоймасы }
+ili:
+  name: { ru: Река Или, kk: Іле өзені }
+ilek:
+  name: { ru: Река Илек, kk: Елек өзені }
+irtysh:
+  name: { ru: Река Иртыш, kk: Ертіс өзені }
+ishim:
+  name: { ru: Река Ишим (Есиль), kk: Есіл өзені }
+kapshagai:
+  name: { ru: Капшагайское водохранилище, kk: Қапшағай су қоймасы }
+kara-kengir:
+  name: { ru: Река Кара-Кенгир, kk: Қаракеңгір өзені }
+karatal:
+  name: { ru: Река Каратал, kk: Қаратал өзені }
+karatomar-reservoir:
+  name: { ru: Каратомарское водохранилище, kk: Қаратомар су қоймасы }
+kargaly-reservoir:
+  name: { ru: Каргалинское водохранилище, kk: Қарғалы су қоймасы }
+kengir-reservoir:
+  name: { ru: Кенгирское водохранилище, kk: Кеңгір су қоймасы }
+kopa:
+  name: { ru: Озеро Копа, kk: Қопа көлі }
+koshkar-ata:
+  name: { ru: Река Кошкар-ата, kk: Қошқар ата өзені }
+nura:
+  name: { ru: Река Нура, kk: Нұра өзені }
+pestroe:
+  name: { ru: Озеро Пестрое, kk: Пестрое көлі }
+samarkand-reservoir:
+  name: { ru: Самаркандское водохранилище, kk: Самарқанд су қоймасы }
+satpayev-canal:
+  name: { ru: Канал имени Каныша Сатпаева, kk: Қаныш Сәтбаев атындағы канал }
+sergeevskoe:
+  name: { ru: Сергеевское водохранилище, kk: Сергеев су қоймасы }
+shardara:
+  name: { ru: Шардаринское водохранилище, kk: Шардара су қоймасы }
+sherubainura-reservoir:
+  name: { ru: Шерубайнуринское водохранилище, kk: Шерубайнұра су қоймасы }
+shulba:
+  name: { ru: Шульбинское водохранилище, kk: Шүлбі су қоймасы }
+syrdarya:
+  name: { ru: Река Сырдарья, kk: Сырдария өзені }
+talas:
+  name: { ru: Река Талас, kk: Талас өзені }
+tobol:
+  name: { ru: Река Тобол, kk: Тобыл өзені }
+ulba:
+  name: { ru: Река Ульба, kk: Үлбі өзені }
+ural:
+  name: { ru: Река Жайык (Урал), kk: Жайық өзені }
+ust-kamenogorsk-reservoir:
+  name: { ru: Усть-Каменогорское водохранилище, kk: Өскемен су қоймасы }
+zerendy:
+  name: { ru: Зерендинское озеро, kk: Зеренді көлі }

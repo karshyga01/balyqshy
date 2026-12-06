@@ -4,6 +4,9 @@ slug:
 name:
   ru: Алматы
   kk: Алматы
+nameIn:
+  ru: в Алматы
+  kk: Алматыда
 regionId: almaty
 lat: 43.2380
 lon: 76.9450

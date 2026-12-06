@@ -1,0 +1,101 @@
+---
+// Compact ban status of the city's region on the build date, with a link to the region's ban page.
+// Static: forecast pages carry no client JS (the ban page has the live status island).
+// Green «можно» comes only from a verified current-year record (getBanStatus + verified-only records).
+import { t } from '../../i18n';
+import { localizedPath } from '../../i18n/routes';
+import { BUILD_DAY } from '../../lib/bans/load';
+import { getBanStatus } from '../../lib/bans/status';
+import { buildBanView, formatDate } from '../../lib/bans/view';
+import type { BanRecord, Lang, Region } from '../../lib/types';
+import Icon from '../Icon.astro';
+
+interface Props {
+  lang: Lang;
+  region: Region;
+  /** Verified records of the region. */
+  records: BanRecord[];
+}
+
+const { lang, region, records } = Astro.props;
+const view = buildBanView(getBanStatus(records, region.id, BUILD_DAY), lang, region, BUILD_DAY, records);
+---
+
+<section class="ban" data-forecast="ban" data-tone={view.tone} aria-labelledby="h-ban">
+  <h2 id="h-ban">{t(lang, 'forecast.ban.title', { where: region.nameIn[lang] })}</h2>
+  <p class="asof">{t(lang, 'ban.asOf', { date: formatDate(view.asOf) })}</p>
+  <p class="verdict" data-ban="headline">{view.headline}</p>
+  {view.subline && <p class="sub">{view.subline}</p>}
+  {
+    view.banner && (
+      <p class="banner">
+        <Icon name="info" />
+        <span>{view.banner}</span>
+      </p>
+    )
+  }
+  <p class="disclaimer">{view.disclaimer}</p>
+  <a class="btn btn-ghost" href={localizedPath('ban', lang, region.slug[lang])}>
+    <Icon name="ban" />
+    {t(lang, 'forecast.ban.link')}
+  </a>
+</section>
+
+<style>
+  .ban {
+    --tone: var(--water-2);
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 8px;
+    padding: 18px;
+    border-top: 5px solid var(--tone);
+    border-radius: var(--r-l);
+    background: var(--water);
+    box-shadow: var(--shadow);
+  }
+  .ban[data-tone='red'] {
+    --tone: var(--ban);
+  }
+  .ban[data-tone='amber'] {
+    --tone: var(--sun-2);
+  }
+  .ban[data-tone='green'] {
+    --tone: var(--ok);
+  }
+  h2 {
+    color: var(--muted);
+    font-size: var(--text-15);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .asof,
+  .disclaimer {
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  .verdict {
+    color: var(--tone);
+    font-size: var(--text-20);
+    font-weight: 650;
+    line-height: 1.25;
+  }
+  .ban[data-tone='neutral'] .verdict {
+    color: var(--text);
+  }
+  .sub {
+    color: var(--sand);
+  }
+  .banner {
+    display: flex;
+    gap: 8px;
+    font-size: var(--text-15);
+  }
+  .banner :global(.ico) {
+    margin-top: 3px;
+    color: var(--sand);
+  }
+  .btn {
+    margin-top: 6px;
+  }
+</style>

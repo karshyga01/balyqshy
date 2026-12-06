@@ -4,6 +4,9 @@ slug:
 name:
   ru: Актобе
   kk: Ақтөбе
+nameIn:
+  ru: в Актобе
+  kk: Ақтөбеде
 regionId: aktobe
 lat: 50.2839
 lon: 57.1670

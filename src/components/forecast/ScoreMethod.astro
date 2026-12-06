@@ -1,0 +1,62 @@
+---
+// «Как считается оценка»: the bite heuristic explained with the live settings from weights.ts.
+import { t } from '../../i18n';
+import * as W from '../../lib/bite/weights';
+import type { Lang } from '../../lib/types';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const pct = (w: number) => Math.round(w * 100);
+const items = [
+  t(lang, 'forecast.how.pressure', { weight: pct(W.WEIGHTS.pressure), max: W.PRESSURE_TIERS[0].max }),
+  t(lang, 'forecast.how.wind', { weight: pct(W.WEIGHTS.wind), min: W.WIND_CALM, max: W.WIND_TIERS[0].max }),
+  t(lang, 'forecast.how.temp', { weight: pct(W.WEIGHTS.temp), max: W.TEMP_TIERS[0].max }),
+  t(lang, 'forecast.how.precip', { weight: pct(W.WEIGHTS.precip), max: W.PRECIP_TIERS[0].max }),
+  t(lang, 'forecast.how.moon', { weight: pct(W.WEIGHTS.moon) }),
+];
+const windows = t(lang, 'forecast.how.windows', {
+  riseBefore: -W.SUNRISE_WINDOW_H[0],
+  riseAfter: W.SUNRISE_WINDOW_H[1],
+  setBefore: -W.SUNSET_WINDOW_H[0],
+  setAfter: W.SUNSET_WINDOW_H[1],
+});
+---
+
+<section class="method" data-forecast="method" aria-labelledby="h-method">
+  <h2 id="h-method">{t(lang, 'forecast.how.title')}</h2>
+  <p>{t(lang, 'forecast.how.lead')}</p>
+  <ul>
+    {items.map((text) => <li>{text}</li>)}
+  </ul>
+  <p>{windows}</p>
+</section>
+
+<style>
+  .method {
+    display: grid;
+    gap: 10px;
+    padding: 18px;
+    border-radius: var(--r-l);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  h2 {
+    font-size: var(--text-20);
+  }
+  ul {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding-left: 1.2em;
+  }
+  li::marker {
+    color: var(--sun-2);
+  }
+  @media (min-width: 900px) {
+    .method {
+      padding: 24px 28px;
+    }
+  }
+</style>

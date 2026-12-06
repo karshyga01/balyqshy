@@ -4,6 +4,9 @@ slug:
 name:
   ru: Павлодар
   kk: Павлодар
+nameIn:
+  ru: в Павлодаре
+  kk: Павлодарда
 regionId: pavlodar
 lat: 52.2873
 lon: 76.9674

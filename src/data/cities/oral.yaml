@@ -4,6 +4,9 @@ slug:
 name:
   ru: Уральск
   kk: Орал
+nameIn:
+  ru: в Уральске
+  kk: Оралда
 regionId: zko
 lat: 51.2333
 lon: 51.3667

@@ -4,6 +4,9 @@ slug:
 name:
   ru: Караганда
   kk: Қарағанды
+nameIn:
+  ru: в Караганде
+  kk: Қарағандыда
 regionId: karaganda
 lat: 49.8047
 lon: 73.1094

@@ -4,6 +4,9 @@ slug:
 name:
   ru: Шымкент
   kk: Шымкент
+nameIn:
+  ru: в Шымкенте
+  kk: Шымкентте
 regionId: shymkent
 lat: 42.3155
 lon: 69.5869

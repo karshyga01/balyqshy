@@ -2,7 +2,7 @@
 // Imported by src/content.config.ts (build-time validation) and by unit tests
 // (Vitest cannot import `astro:content`, so nothing here may depend on it).
 import { z } from 'astro/zod';
-import type { BanRecord, City, Region } from './types';
+import type { BanRecord, City, Region, Waterbody } from './types';
 
 /** Official fisheries basins of Kazakhstan, stored as stable latin ids. */
 export const BASIN_IDS = [
@@ -46,12 +46,18 @@ export const regionDataSchema = z.strictObject({
 export const cityDataSchema = z.strictObject({
   slug: l10nSlug,
   name: l10n,
+  nameIn: l10n,
   regionId: slug,
   lat: z.number().min(40.5).max(55.5),
   lon: z.number().min(46.5).max(87.5),
   description: z.strictObject({ ru: description, kk: description }),
   nearbyWaters: z.array(slug).min(1),
 });
+
+/** One water body (entry of src/data/waterbodies.yaml, keyed by the id used in `nearbyWaters`). */
+export const waterbodyDataSchema = z.strictObject({ name: l10n });
+/** The whole waterbodies.yaml file: id → water body (used by unit tests). */
+export const waterbodiesFileSchema = z.record(slug, waterbodyDataSchema);
 
 const isoDate = z
   .string()
@@ -117,6 +123,7 @@ export const banRecordSchema = z
 export type RegionData = z.infer<typeof regionDataSchema>;
 export type CityData = z.infer<typeof cityDataSchema>;
 export type BanRecordData = z.infer<typeof banRecordSchema>;
+export type WaterbodyData = z.infer<typeof waterbodyDataSchema>;
 
 // Compile-time guarantee that the schemas and the shared interfaces stay in sync.
 // (Region.basins is the wider string[]; the schema narrows it to BasinId[].)
@@ -127,4 +134,5 @@ const regionFits: Assignable<WithId<RegionData>, Region> = true;
 const regionKeys: Exact<keyof WithId<RegionData>, keyof Region> = true;
 const cityMatches: Exact<WithId<CityData>, City> = true;
 const banMatches: Exact<BanRecordData, BanRecord> = true;
-void [regionFits, regionKeys, cityMatches, banMatches];
+const waterbodyMatches: Exact<WithId<WaterbodyData>, Waterbody> = true;
+void [regionFits, regionKeys, cityMatches, banMatches, waterbodyMatches];

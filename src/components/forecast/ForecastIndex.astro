@@ -1,0 +1,127 @@
+---
+// List of the forecast cities with today's bite score (shared by /klev/ and /kk/qabu/). Static, no client JS.
+import { t, type DictKey } from '../../i18n';
+import { localizedPath } from '../../i18n/routes';
+import { todayInKz } from '../../lib/dates';
+import { forecastNow, loadCityForecast } from '../../lib/forecast/load';
+import { breadcrumbList, type Crumb } from '../../lib/jsonld';
+import type { City, Lang } from '../../lib/types';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import Stars from '../Stars.astro';
+
+interface Props {
+  lang: Lang;
+  cities: City[];
+}
+
+const { lang, cities } = Astro.props;
+const now = forecastNow();
+const todayDate = todayInKz(now);
+const items = await Promise.all(
+  [...cities]
+    .sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang))
+    .map(async (city) => {
+      const { days } = await loadCityForecast(city, now);
+      const stars = days.find((d) => d.date === todayDate)?.bite.stars;
+      return {
+        href: localizedPath('forecast', lang, city.slug[lang]),
+        name: city.name[lang],
+        stars,
+        label: stars ? t(lang, `bite.${stars}` as DictKey) : t(lang, 'forecast.index.noData'),
+      };
+    }),
+);
+
+const paths = { ru: localizedPath('forecasts', 'ru'), kk: localizedPath('forecasts', 'kk') };
+const crumbs: Crumb[] = [
+  { name: t(lang, 'crumbs.home'), path: localizedPath('home', lang) },
+  { name: t(lang, 'nav.forecast'), path: paths[lang] },
+];
+const title = t(lang, 'forecast.index.h1');
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={t(lang, 'forecast.index.description')}
+  alternates={paths}
+  langSwitch={paths}
+  jsonLd={[breadcrumbList(crumbs, Astro.site ?? new URL('https://balyqshy.com'))]}
+>
+  <Breadcrumbs lang={lang} crumbs={crumbs} />
+  <div class="wrap">
+    <h1>{title}</h1>
+    <p class="lead">{t(lang, 'forecast.index.lead')}</p>
+    <ul class="cities" data-forecast-index>
+      {
+        items.map((i) => (
+          <li>
+            <a href={i.href}>
+              <span class="name">{i.name}</span>
+              {i.stars ? <Stars stars={i.stars} label={i.label} /> : <span class="none">{i.label}</span>}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="note">{t(lang, 'forecast.note')}</p>
+  </div>
+</Base>
+
+<style>
+  h1 {
+    max-width: 22ch;
+    margin-top: 14px;
+    font-size: var(--text-34);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.08;
+  }
+  .lead {
+    max-width: 60ch;
+    margin-top: 12px;
+    color: var(--muted);
+  }
+  .cities {
+    display: grid;
+    gap: 2px;
+    margin: 24px 0 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--r-l);
+    background: var(--water);
+    list-style: none;
+  }
+  .cities a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .cities a:hover {
+    background: var(--water-2);
+  }
+  .name {
+    margin-right: auto;
+  }
+  .none {
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  .note {
+    margin-top: 16px;
+    color: var(--sand);
+    font-size: var(--text-15);
+  }
+  @media (min-width: 900px) {
+    h1 {
+      font-size: var(--text-48);
+    }
+    .cities {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 2px;
+    }
+  }
+</style>

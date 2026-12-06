@@ -4,6 +4,9 @@ slug:
 name:
   ru: Жезказган
   kk: Жезқазған
+nameIn:
+  ru: в Жезказгане
+  kk: Жезқазғанда
 regionId: ulytau
 lat: 47.7833
 lon: 67.7667

@@ -4,6 +4,9 @@ slug:
 name:
   ru: Кокшетау
   kk: Көкшетау
+nameIn:
+  ru: в Кокшетау
+  kk: Көкшетауда
 regionId: akmola
 lat: 53.2833
 lon: 69.3833

@@ -4,6 +4,9 @@ slug:
 name:
   ru: Костанай
   kk: Қостанай
+nameIn:
+  ru: в Костанае
+  kk: Қостанайда
 regionId: kostanay
 lat: 53.2144
 lon: 63.6246

@@ -1,0 +1,276 @@
+---
+// Bite forecast of one city (shared by /klev/<slug>/ and /kk/qabu/<slug>/). Static, no client JS:
+// the site is rebuilt every few hours. Without MET data the page keeps its description, waters and ban status.
+import { getEntry } from 'astro:content';
+import { t } from '../../i18n';
+import { localizedPath } from '../../i18n/routes';
+import type { BanRegionData } from '../../lib/bans/load';
+import { todayInKz } from '../../lib/dates';
+import { forecastNow, loadCityForecast } from '../../lib/forecast/load';
+import { buildForecastView } from '../../lib/forecast/view';
+import { breadcrumbList, type Crumb } from '../../lib/jsonld';
+import type { City, Lang } from '../../lib/types';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import Icon from '../Icon.astro';
+import OutboundLink from '../OutboundLink.astro';
+import SkyHero from '../SkyHero.astro';
+import ForecastDay from './ForecastDay.astro';
+import RegionBan from './RegionBan.astro';
+import ScoreMethod from './ScoreMethod.astro';
+
+interface Props {
+  lang: Lang;
+  city: City;
+  /** The city's region with its verified ban records. */
+  ban: BanRegionData;
+}
+
+const { lang, city, ban } = Astro.props;
+const now = forecastNow();
+const { met } = await loadCityForecast(city, now);
+const view = buildForecastView(met, city, lang, now);
+const todayDate = todayInKz(now);
+const today = view.days.find((d) => d.date === todayDate);
+
+const waters = await Promise.all(
+  city.nearbyWaters.map(async (id) => {
+    const entry = await getEntry('waterbodies', id);
+    if (!entry) throw new Error(`city ${city.id}: unknown water body "${id}"`);
+    return entry.data.name[lang];
+  }),
+);
+
+const paths = { ru: localizedPath('forecast', 'ru', city.slug.ru), kk: localizedPath('forecast', 'kk', city.slug.kk) };
+const crumbs: Crumb[] = [
+  { name: t(lang, 'crumbs.home'), path: localizedPath('home', lang) },
+  { name: t(lang, 'nav.forecast'), path: localizedPath('forecasts', lang) },
+  { name: city.name[lang], path: paths[lang] },
+];
+// ru headings need the locative («в Караганде»), kk ones the nominative («Қарағанды: …»).
+const headingCity = lang === 'ru' ? city.nameIn.ru : city.name.kk;
+const title = t(lang, 'forecast.h1', { city: headingCity });
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={t(lang, 'forecast.description', { city: headingCity })}
+  alternates={paths}
+  langSwitch={paths}
+  jsonLd={[breadcrumbList(crumbs, Astro.site ?? new URL('https://balyqshy.com'))]}
+>
+  <Breadcrumbs lang={lang} crumbs={crumbs} />
+  <SkyHero glints={today?.stars} labelledby="h-forecast">
+    <h1 id="h-forecast">{title}</h1>
+    {
+      today && (
+        <>
+          <p class="verdict">{today.label}</p>
+          <p class="reason">{today.reason}</p>
+          <p class="best">
+            {t(lang, 'forecast.best')}: <b>{today.bestWindows[0]}</b>, <b>{today.bestWindows[1]}</b>
+          </p>
+        </>
+      )
+    }
+    {
+      today && (
+        <p slot="score" data-forecast="today">
+          {t(lang, 'forecast.today', { stars: today.stars })}
+        </p>
+      )
+    }
+  </SkyHero>
+
+  <div class="wrap">
+    <section class="days-sec" aria-labelledby="h-days">
+      <h2 id="h-days">{t(lang, 'forecast.days.title')}</h2>
+      {
+        view.available ? (
+          <ol class="days">
+            {view.days.map((day) => (
+              <ForecastDay lang={lang} day={day} today={day.date === todayDate} />
+            ))}
+          </ol>
+        ) : (
+          <div class="notice" data-forecast="unavailable" role="status">
+            <Icon name="info" />
+            <div>
+              <p class="notice-title">{t(lang, 'forecast.unavailable')}</p>
+              <p>{t(lang, 'forecast.unavailable.more')}</p>
+            </div>
+          </div>
+        )
+      }
+      {
+        view.stale && view.updatedAt && (
+          <p class="notice" data-forecast="stale" role="status">
+            <Icon name="info" />
+            <span>{t(lang, 'forecast.stale', { time: view.updatedAt })}</span>
+          </p>
+        )
+      }
+      <p class="meta">
+        {view.updatedAt && <span data-forecast="updated">{t(lang, 'forecast.updatedAt', { time: view.updatedAt })}</span>}
+        <OutboundLink href="https://api.met.no/" kind="external" data-forecast="attribution">
+          {view.attribution}
+        </OutboundLink>
+      </p>
+      <p class="note">{t(lang, 'forecast.note')}</p>
+    </section>
+
+    <div class="cols">
+      <div class="local">
+        <section aria-labelledby="h-about" data-forecast="about">
+          <h2 id="h-about">{t(lang, 'forecast.about.title', { where: city.nameIn[lang] })}</h2>
+          <p>{city.description[lang]}</p>
+        </section>
+        <section aria-labelledby="h-waters">
+          <h2 id="h-waters">{t(lang, 'forecast.waters.title')}</h2>
+          <ul class="waters" data-forecast="waters">
+            {
+              waters.map((name) => (
+                <li>
+                  <Icon name="fish" />
+                  {name}
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
+      <aside class="side">
+        <RegionBan lang={lang} region={ban.region} records={ban.records} />
+      </aside>
+    </div>
+
+    <ScoreMethod lang={lang} />
+  </div>
+</Base>
+
+<style>
+  h1 {
+    max-width: 16ch;
+    margin-top: 6px;
+    font-size: var(--text-34);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: var(--tracking-display);
+  }
+  .verdict {
+    margin-top: 14px;
+    font-size: var(--text-20);
+    font-weight: 650;
+  }
+  .reason {
+    margin-top: 4px;
+    color: #e9f1ee;
+  }
+  .best {
+    margin-top: 10px;
+    color: var(--sand);
+    font-size: var(--text-15);
+  }
+  .best b {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .days-sec,
+  .cols {
+    margin-top: 36px;
+  }
+  h2 {
+    font-size: var(--text-26);
+  }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 10px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .notice {
+    display: flex;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 16px 18px;
+    border-radius: var(--r-l);
+    background: rgba(232, 214, 179, 0.09);
+    box-shadow: inset 0 0 0 1px rgba(232, 214, 179, 0.35);
+  }
+  .notice > :global(.ico) {
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    color: var(--sand);
+  }
+  .notice-title {
+    font-weight: 650;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  .meta :global(a) {
+    color: var(--muted);
+  }
+  .note {
+    margin-top: 4px;
+    color: var(--sand);
+    font-size: var(--text-15);
+  }
+  .cols {
+    display: grid;
+    gap: 24px;
+  }
+  .local {
+    display: grid;
+    gap: 28px;
+  }
+  .local p {
+    max-width: 68ch;
+    margin-top: 10px;
+  }
+  .waters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .waters li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: var(--r-pill);
+    background: var(--water);
+    font-size: var(--text-15);
+  }
+  .waters :global(.ico) {
+    color: var(--foam);
+  }
+  .wrap > :global(.method) {
+    margin-top: 36px;
+  }
+  @media (min-width: 900px) {
+    h1 {
+      font-size: var(--text-48);
+    }
+    .verdict {
+      font-size: var(--text-26);
+    }
+    .cols {
+      grid-template-columns: minmax(0, 1fr) 360px;
+      column-gap: 40px;
+      align-items: start;
+    }
+  }
+</style>

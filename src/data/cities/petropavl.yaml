@@ -4,6 +4,9 @@ slug:
 name:
   ru: Петропавловск
   kk: Петропавл
+nameIn:
+  ru: в Петропавловске
+  kk: Петропавлда
 regionId: sko
 lat: 54.8667
 lon: 69.1500

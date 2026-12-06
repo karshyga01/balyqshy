@@ -20,6 +20,7 @@ const city: City = {
   id: 'karaganda',
   slug: { ru: 'karaganda', kk: 'qaragandy' },
   name: { ru: 'Караганда', kk: 'Қарағанды' },
+  nameIn: { ru: 'в Караганде', kk: 'Қарағандыда' },
   regionId: 'karaganda',
   lat: 49.8,
   lon: 73.1,

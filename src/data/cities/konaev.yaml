@@ -4,6 +4,9 @@ slug:
 name:
   ru: Конаев
   kk: Қонаев
+nameIn:
+  ru: в Конаеве
+  kk: Қонаевта
 regionId: almaty-obl
 lat: 43.8667
 lon: 77.0667

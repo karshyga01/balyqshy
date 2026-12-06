@@ -4,6 +4,9 @@ slug:
 name:
   ru: Усть-Каменогорск
   kk: Өскемен
+nameIn:
+  ru: в Усть-Каменогорске
+  kk: Өскеменде
 regionId: vko
 lat: 49.9481
 lon: 82.6279

@@ -4,6 +4,9 @@ slug:
 name:
   ru: Актау
   kk: Ақтау
+nameIn:
+  ru: в Актау
+  kk: Ақтауда
 regionId: mangystau
 lat: 43.6500
 lon: 51.1833

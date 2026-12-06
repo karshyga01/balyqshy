@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { parse } from 'yaml';
-import { BASIN_IDS, cityDataSchema, entryIdFromPath, regionDataSchema } from '../../src/lib/schemas';
+import { BASIN_IDS, cityDataSchema, entryIdFromPath, regionDataSchema, waterbodiesFileSchema } from '../../src/lib/schemas';
 import type { City, L10n, Region } from '../../src/lib/types';
 
 const DATA = join(import.meta.dirname, '../../src/data');
@@ -15,6 +15,7 @@ function readDir(dir: string): { id: string; raw: unknown }[] {
 
 const regions: Region[] = readDir('regions').map(({ id, raw }) => ({ id, ...regionDataSchema.parse(raw) }));
 const cities: City[] = readDir('cities').map(({ id, raw }) => ({ id, ...cityDataSchema.parse(raw) }));
+const waterbodies = waterbodiesFileSchema.parse(parse(readFileSync(join(DATA, 'waterbodies.yaml'), 'utf8')));
 
 const REGION_IDS = [
   'abai', 'akmola', 'aktobe', 'almaty-obl', 'atyrau', 'vko', 'zhambyl', 'zhetisu', 'zko', 'karaganda',
@@ -84,7 +85,7 @@ describe('reference data', () => {
   test('every L10n field has non-empty ru and kk', () => {
     const fields: [string, L10n][] = [
       ...regions.flatMap((r) => [[`${r.id}.slug`, r.slug], [`${r.id}.name`, r.name], [`${r.id}.nameIn`, r.nameIn]] as [string, L10n][]),
-      ...cities.flatMap((c) => [[`${c.id}.slug`, c.slug], [`${c.id}.name`, c.name], [`${c.id}.description`, c.description]] as [string, L10n][]),
+      ...cities.flatMap((c) => [[`${c.id}.slug`, c.slug], [`${c.id}.name`, c.name], [`${c.id}.nameIn`, c.nameIn], [`${c.id}.description`, c.description]] as [string, L10n][]),
     ];
     for (const [where, v] of fields) {
       expect(v.ru.trim(), where).not.toBe('');
@@ -115,6 +116,27 @@ describe('reference data', () => {
       expect(c.nearbyWaters.length, c.id).toBeGreaterThan(0);
       for (const w of c.nearbyWaters) expect(w, c.id).toMatch(SLUG);
     }
+  });
+
+  test('every city has nameIn: ru locative phrase «в …», kk locative', () => {
+    for (const c of cities) {
+      // The heading template supplies no preposition: «Прогноз клёва {where} на 5 дней».
+      expect(c.nameIn.ru, c.id).toMatch(/^во? [А-ЯЁ][А-ЯЁа-яё-]+$/);
+      expect(c.nameIn.kk, c.id).toMatch(/^\p{Lu}\p{Ll}+(?:да|де|та|те)$/u);
+    }
+    expect(cities.find((c) => c.id === 'karaganda')?.nameIn).toEqual({ ru: 'в Караганде', kk: 'Қарағандыда' });
+    // A city that is its own region reads the same in both places.
+    for (const id of ['astana', 'almaty', 'shymkent']) {
+      expect(cities.find((c) => c.id === id)?.nameIn, id).toEqual(regions.find((r) => r.id === id)?.nameIn);
+    }
+  });
+
+  test('every nearby water has a ru and kk name', () => {
+    for (const c of cities) {
+      for (const w of c.nearbyWaters) expect(waterbodies[w], `${c.id}: ${w}`).toBeDefined();
+    }
+    const used = new Set(cities.flatMap((c) => c.nearbyWaters));
+    for (const id of Object.keys(waterbodies)) expect(used.has(id), `unused waterbody ${id}`).toBe(true);
   });
 
   test('kk names use Kazakh-specific letters where the ru name differs', () => {
@@ -152,6 +174,7 @@ describe('schemas', () => {
     const ok = {
       slug: { ru: 'a', kk: 'a' },
       name: { ru: 'А', kk: 'А' },
+      nameIn: { ru: 'в А', kk: 'А-да' },
       regionId: 'karaganda',
       lat: 49.8047,
       lon: 73.1094,
@@ -163,5 +186,8 @@ describe('schemas', () => {
     expect(cityDataSchema.safeParse({ ...ok, lon: 30 }).success).toBe(false);
     expect(cityDataSchema.safeParse({ ...ok, description: { ru: 'коротко', kk: text } }).success).toBe(false);
     expect(cityDataSchema.safeParse({ ...ok, nearbyWaters: [] }).success).toBe(false);
+    const { nameIn: _nameIn, ...noNameIn } = ok;
+    expect(cityDataSchema.safeParse(noNameIn).success).toBe(false);
+    expect(cityDataSchema.safeParse({ ...ok, nameIn: { ru: 'в А' } }).success).toBe(false);
   });
 });

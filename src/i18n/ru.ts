@@ -6,7 +6,11 @@
 //   {date}     — date already formatted for display, e.g. «12.05.2027»
 //   {time}     — date and time already formatted, e.g. «12.05 14:30»
 //   {year}, {prevYear} — calendar years
-//   {where}    — region in the locative, e.g. «в Карагандинской области»
+//   {where}    — region or city in the locative (Region/City.nameIn), e.g. «в Карагандинской области», «в Караганде»
+//   {city}     — city as a forecast heading needs it: ru — locative «в Караганде», kk — nominative «Қарағанды»
+//   {stars}    — bite score 1–5
+//   {value}    — number already formatted for display, e.g. «−4,5»
+//   {weight}, {min}, {max}, {riseBefore}, {riseAfter}, {setBefore}, {setAfter} — bite heuristic settings (weights.ts)
 export const ru = {
   'site.name': 'Balyqshy',
   'site.tagline': 'рыбалка в Казахстане',
@@ -117,7 +121,49 @@ export const ru = {
   'moon.7': 'Убывающий серп',
 
   'forecast.unavailable': 'Прогноз временно недоступен',
+  'forecast.unavailable.more':
+    'Сервис погоды не ответил, когда сайт обновлялся. Загляните позже, а пока ниже — описание, водоёмы и статус запрета.',
   'forecast.updatedAt': 'Обновлено {time}',
+  'forecast.stale': 'Свежий прогноз получить не удалось — показаны данные от {time}.',
+  'forecast.h1': 'Прогноз клёва {city} на 5 дней',
+  'forecast.description':
+    'Прогноз клёва {city} на 5 дней: оценка от 1 до 5, лучшее время, давление, ветер, температура и луна. Ближайшие водоёмы и сроки запрета.',
+  'forecast.index.h1': 'Прогноз клёва по городам Казахстана',
+  'forecast.index.description':
+    'Прогноз клёва на 5 дней для 20 городов Казахстана: оценка от 1 до 5, давление, ветер и луна по данным MET Norway.',
+  'forecast.index.lead': 'Выберите город. Рядом — оценка клёва на сегодня.',
+  'forecast.index.noData': 'нет прогноза',
+  'forecast.today': 'Сегодня: {stars} из 5',
+  'forecast.days.title': 'Клёв на 5 дней',
+  'forecast.best': 'Лучшее время',
+  'forecast.temp': 'Воздух',
+  'forecast.wind': 'Ветер',
+  'forecast.pressure': 'Давление',
+  'forecast.precip': 'Осадки',
+  'forecast.moon': 'Луна',
+  'forecast.sun': 'Восход и закат',
+  'forecast.value.temp': '{value} °C',
+  'forecast.value.wind': 'до {value} м/с',
+  'forecast.value.pressure': '{value} гПа',
+  'forecast.value.precip': '{value} мм',
+  'forecast.trend.up': 'растёт',
+  'forecast.trend.down': 'падает',
+  'forecast.trend.flat': 'стабильно',
+  'forecast.note': 'Оценка клёва — ориентир, а не гарантия.',
+  'forecast.how.title': 'Как считается оценка',
+  'forecast.how.lead': 'Оценка от 1 до 5 складывается из пяти факторов погоды. У каждого фактора свой вес:',
+  'forecast.how.pressure':
+    'Давление — {weight}%. Лучше всего, когда за сутки оно меняется не больше чем на {max} гПа; резкое падение снижает оценку.',
+  'forecast.how.wind': 'Ветер — {weight}%. Лучше всего от {min} до {max} м/с.',
+  'forecast.how.temp': 'Температура — {weight}%. Лучше всего, когда за сутки она меняется не больше чем на {max} °C.',
+  'forecast.how.precip': 'Осадки — {weight}%. Лучше всего до {max} мм за день.',
+  'forecast.how.moon': 'Луна — {weight}%. Выше всего в новолуние и полнолуние.',
+  'forecast.how.windows':
+    'Лучшее время — утром (за {riseBefore} ч до восхода и {riseAfter} ч после) и вечером (за {setBefore} ч до заката и {setAfter} ч после).',
+  'forecast.about.title': 'Рыбалка {where}',
+  'forecast.waters.title': 'Ближайшие водоёмы',
+  'forecast.ban.title': 'Запрет {where}',
+  'forecast.ban.link': 'Сроки запрета и первоисточники',
   'met.attribution': 'Данные погоды: MET Norway, CC BY 4.0',
 
   'cookie.text':
