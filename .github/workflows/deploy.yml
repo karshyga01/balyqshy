@@ -55,7 +55,7 @@ jobs:
 
       # MET Norway forecast cache. A new key every run, so the updated cache is saved each time; the newest
       # earlier cache is restored. The build reuses a forecast younger than 3 hours (MET terms).
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .cache/met
           key: met-${{ github.run_id }}
