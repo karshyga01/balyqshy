@@ -2,7 +2,7 @@
 // Imported by src/content.config.ts (build-time validation) and by unit tests
 // (Vitest cannot import `astro:content`, so nothing here may depend on it).
 import { z } from 'astro/zod';
-import type { BanRecord, City, Region, Waterbody } from './types';
+import type { ArticleMeta, BanRecord, City, Region, Waterbody } from './types';
 
 /** Official fisheries basins of Kazakhstan, stored as stable latin ids. */
 export const BASIN_IDS = [
@@ -120,10 +120,37 @@ export const banRecordSchema = z
     }
   });
 
+/**
+ * Article frontmatter (src/content/articles/<lang>/<slug>.mdoc). Language and slug come from the path.
+ * A YAML date written without quotes (e.g. by the admin) parses as a Date; it is turned back into YYYY-MM-DD.
+ */
+export const articleDataSchema = z
+  .strictObject({
+    title: text,
+    description: text,
+    section: z.enum(['pravila', 'gaidy']),
+    level: z.enum(['novichok', 'lyubitel', 'fishki']).optional(),
+    status: z.enum(['draft', 'published']),
+    updatedAt: z.preprocess((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v), isoDate),
+    translationKey: slug,
+    regions: z.array(slug).optional(),
+    sources: z.array(z.strictObject({ title: text, url: httpsUrl })).optional(),
+  })
+  .superRefine((a, ctx) => {
+    // Spec §6.3: every guide has a level; every rules article links to the laws it explains.
+    if (a.section === 'gaidy' && !a.level) {
+      ctx.addIssue({ code: 'custom', path: ['level'], message: 'a guide needs a level' });
+    }
+    if (a.section === 'pravila' && !a.sources?.length) {
+      ctx.addIssue({ code: 'custom', path: ['sources'], message: 'a rules article needs at least one source' });
+    }
+  });
+
 export type RegionData = z.infer<typeof regionDataSchema>;
 export type CityData = z.infer<typeof cityDataSchema>;
 export type BanRecordData = z.infer<typeof banRecordSchema>;
 export type WaterbodyData = z.infer<typeof waterbodyDataSchema>;
+export type ArticleData = z.infer<typeof articleDataSchema>;
 
 // Compile-time guarantee that the schemas and the shared interfaces stay in sync.
 // (Region.basins is the wider string[]; the schema narrows it to BasinId[].)
@@ -135,4 +162,5 @@ const regionKeys: Exact<keyof WithId<RegionData>, keyof Region> = true;
 const cityMatches: Exact<WithId<CityData>, City> = true;
 const banMatches: Exact<BanRecordData, BanRecord> = true;
 const waterbodyMatches: Exact<WithId<WaterbodyData>, Waterbody> = true;
-void [regionFits, regionKeys, cityMatches, banMatches, waterbodyMatches];
+const articleMatches: Exact<ArticleData, ArticleMeta> = true;
+void [regionFits, regionKeys, cityMatches, banMatches, waterbodyMatches, articleMatches];

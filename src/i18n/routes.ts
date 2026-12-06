@@ -1,9 +1,9 @@
-import type { Lang } from '../lib/types';
+import type { ArticleSection, Lang } from '../lib/types';
 
 export type RouteKey = 'home' | 'bans' | 'ban' | 'forecasts' | 'forecast' | 'rules' | 'guides' | 'article' | 'privacy' | 'contacts';
 
 /** Article sections, named by their ru segment. */
-export type ArticleSection = 'pravila' | 'gaidy';
+export type { ArticleSection };
 
 /** URL prefix per language: ru has none, kk lives under /kk/. */
 const PREFIX: Record<Lang, string> = { ru: '', kk: '/kk' };
@@ -33,6 +33,11 @@ const SEGMENT: Record<Lang, Record<Exclude<RouteKey, 'home' | 'article'>, string
 };
 
 const SECTION_ROUTE: Record<ArticleSection, 'rules' | 'guides'> = { pravila: 'rules', gaidy: 'guides' };
+
+/** Route key of a section's index page: pravila → rules, gaidy → guides. */
+export function sectionRoute(section: ArticleSection): 'rules' | 'guides' {
+  return SECTION_ROUTE[section];
+}
 
 const NEEDS_SLUG: ReadonlySet<RouteKey> = new Set<RouteKey>(['ban', 'forecast', 'article']);
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

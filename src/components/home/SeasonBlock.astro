@@ -1,12 +1,14 @@
 ---
 // «Сезон сейчас» block of the home page, picked at build time by seasonFor(build day).
 // Destinations (wave 1 has no «места» section): winter → winter guides + ice rules, spring → bans,
-// summer → forecast, autumn → forecast + guides. Articles exist in ru only for now, so kk links go to the
-// kk section indexes and never to a kk article slug that is not built.
+// summer → forecast, autumn → forecast + guides. An article link goes to the article only when it is published
+// in this language (articleHref); otherwise to the section index, labelled with the section name.
 import { t, type DictKey } from '../../i18n';
-import { localizedPath, type ArticleSection } from '../../i18n/routes';
+import { localizedPath } from '../../i18n/routes';
+import { articleHref, sectionIndexPath } from '../../lib/articles/links';
+import { loadPublishedArticles } from '../../lib/articles/load';
 import type { Season } from '../../lib/season';
-import type { Lang } from '../../lib/types';
+import type { ArticleSection, Lang } from '../../lib/types';
 import Icon from '../Icon.astro';
 
 interface Props {
@@ -15,18 +17,18 @@ interface Props {
 }
 
 const { lang, season } = Astro.props;
+const articles = await loadPublishedArticles();
 
 interface SeasonLink {
   href: string;
   label: DictKey;
 }
 
-/** An article in ru; in kk (no translations yet) the kk index of its section. */
-function article(section: ArticleSection, slug: string, label: DictKey): SeasonLink {
-  if (lang === 'ru') return { href: localizedPath('article', 'ru', slug, section), label };
-  return section === 'gaidy'
-    ? { href: localizedPath('guides', lang), label: 'nav.guides' }
-    : { href: localizedPath('rules', lang), label: 'nav.rules' };
+/** The article `translationKey` in this language, or the section index when it is not published here. */
+function article(section: ArticleSection, translationKey: string, label: DictKey): SeasonLink {
+  const href = articleHref(articles, lang, section, translationKey);
+  if (href !== sectionIndexPath(section, lang)) return { href, label };
+  return { href, label: section === 'gaidy' ? 'nav.guides' : 'nav.rules' };
 }
 
 const WINTER: SeasonLink[] = [

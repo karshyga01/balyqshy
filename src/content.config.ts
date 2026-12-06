@@ -1,7 +1,14 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
-import { banRecordSchema, cityDataSchema, entryIdFromPath, regionDataSchema, waterbodyDataSchema } from './lib/schemas';
+import {
+  articleDataSchema,
+  banRecordSchema,
+  cityDataSchema,
+  entryIdFromPath,
+  regionDataSchema,
+  waterbodyDataSchema,
+} from './lib/schemas';
 
 // Entry id = file name. (The default glob id would use `data.slug`, which here is an
 // object per language and would collapse every entry to "[object Object]".)
@@ -34,4 +41,16 @@ const bans = defineCollection({
   schema: banRecordSchema,
 });
 
-export const collections = { regions, cities, waterbodies, bans };
+// Articles (Markdoc): <lang>/<slug>.mdoc, entry id "<lang>/<slug>" (checked by parseArticleId in
+// src/lib/articles/load.ts). E2E runs read fixtures, like bans.
+const articlesDir = process.env.BALYQSHY_TEST === '1' ? './tests/fixtures/data/articles' : './src/content/articles';
+const articles = defineCollection({
+  loader: glob({
+    pattern: '*/*.mdoc',
+    base: articlesDir,
+    generateId: ({ entry }) => entry.replace(/\\/g, '/').replace(/\.mdoc$/, ''),
+  }),
+  schema: articleDataSchema,
+});
+
+export const collections = { regions, cities, waterbodies, bans, articles };

@@ -1,0 +1,22 @@
+---
+// kk article pages: one per published kk article (drafts never get a page: loadPublishedArticles drops them).
+import ArticleLayout from '../../../components/ArticleLayout.astro';
+import { articleParams } from '../../../lib/articles/links';
+import { loadPublishedArticles, type Article } from '../../../lib/articles/load';
+
+export async function getStaticPaths() {
+  const articles = await loadPublishedArticles();
+  return articles
+    .filter((a) => a.lang === 'kk')
+    .map((article) => ({ params: articleParams(article), props: { article, articles } }));
+}
+
+interface Props {
+  article: Article;
+  articles: Article[];
+}
+
+const { article, articles } = Astro.props;
+---
+
+<ArticleLayout article={article} articles={articles} />

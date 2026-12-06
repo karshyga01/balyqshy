@@ -195,6 +195,26 @@ export const ru = {
   'home.season.link.bans': 'Запреты по областям',
   'home.season.link.forecast': 'Прогноз клёва по городам',
 
+  'article.rules.h1': 'Правила рыбалки в Казахстане',
+  'article.rules.description':
+    'Правила любительской рыбалки в Казахстане простым языком: где и чем можно ловить, лёд, разрешения, путёвки и штрафы — со ссылками на законы.',
+  'article.rules.lead':
+    'Законы и приказы о любительской рыбалке простым языком. У каждой статьи есть ссылки на официальные документы и дата обновления.',
+  'article.guides.h1': 'Гайды по рыбалке',
+  'article.guides.description':
+    'Гайды по рыбалке в Казахстане для новичков и опытных рыбаков: зимняя рыбалка, снаряжение, безопасность на льду.',
+  'article.guides.lead':
+    'Практические советы для рыбалки в Казахстане. У каждого гайда указан уровень: новичок, любитель или фишки.',
+  'article.empty': 'Статьи скоро появятся. А пока посмотрите сроки запретов и прогноз клёва.',
+  // Shown on an empty section index when the section has articles in the other language; a link to them follows.
+  'article.empty.other': 'Статьи этого раздела уже есть на казахском языке:',
+  'article.updated': 'Обновлено {date}',
+  'article.sources.title': 'Источники',
+  'article.level': 'Уровень',
+  'article.level.novichok': 'Новичок',
+  'article.level.lyubitel': 'Любитель',
+  'article.level.fishki': 'Фишки',
+
   'cookie.text':
     'Мы используем cookies Яндекс Метрики, чтобы понимать, какие страницы полезны. Метрика включается только после вашего согласия.',
   'cookie.accept': 'Принять',

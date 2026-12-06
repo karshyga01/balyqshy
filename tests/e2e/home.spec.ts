@@ -237,10 +237,12 @@ test('swapping the city never shifts the layout (no forecast, longest texts)', a
 test('season block matches the build month and links to sections', async ({ page }) => {
   const SEASON_BY_MONTH = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
   const LINKS: Record<string, { ru: string[]; kk: string[] }> = {
+    // Article links go to the article only when it is published in that language, otherwise to the section
+    // index (src/lib/articles/links.ts). Fixture articles (tests/fixtures/data/articles): the beginner guide is
+    // published in ru and kk, the gear guide is a draft, the ice rules are published in ru only.
     winter: {
-      ru: ['/gaidy/zimnyaya-rybalka-dlya-novichka/', '/gaidy/chto-vzyat-na-zimnyuyu-rybalku/', '/pravila/pravila-rybalki-na-ldu/'],
-      // No kk translations of the articles yet: kk links go to the kk section indexes.
-      kk: ['/kk/nusqaulyqtar/', '/kk/erezheler/'],
+      ru: ['/gaidy/zimnyaya-rybalka-dlya-novichka/', '/gaidy/', '/pravila/pravila-rybalki-na-ldu/'],
+      kk: ['/kk/nusqaulyqtar/qysqy-balyq-aulau/', '/kk/nusqaulyqtar/', '/kk/erezheler/'],
     },
     spring: { ru: ['/zaprety/'], kk: ['/kk/tyiym/'] },
     summer: { ru: ['/klev/'], kk: ['/kk/qabu/'] },

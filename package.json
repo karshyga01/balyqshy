@@ -12,6 +12,7 @@
     "check": "astro check && tsc --noEmit"
   },
   "dependencies": {
+    "@astrojs/markdoc": "^2.1.6",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",
     "suncalc": "^2.1.4",

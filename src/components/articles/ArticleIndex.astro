@@ -1,0 +1,176 @@
+---
+// Section index (/pravila/, /gaidy/ and their kk twins): intro and the published articles of the section in
+// this language, newest first. Both languages always build, even with no articles (friendly empty state):
+// the RU | KZ switch of an untranslated article leads here.
+import { t } from '../../i18n';
+import { localizedPath, sectionRoute } from '../../i18n/routes';
+import { articlePath, sectionIndexPath } from '../../lib/articles/links';
+import { loadPublishedArticles } from '../../lib/articles/load';
+import { formatDate } from '../../lib/bans/view';
+import { breadcrumbList, type Crumb } from '../../lib/jsonld';
+import { LANGS, type ArticleSection, type Lang } from '../../lib/types';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import LevelBadge from './LevelBadge.astro';
+
+interface Props {
+  lang: Lang;
+  section: ArticleSection;
+}
+
+const { lang, section } = Astro.props;
+const all = (await loadPublishedArticles()).filter((a) => a.section === section);
+const items = all.filter((a) => a.lang === lang);
+const other = LANGS.find((l) => l !== lang)!;
+const otherHasArticles = all.some((a) => a.lang === other);
+
+const key = sectionRoute(section);
+const TEXT = {
+  rules: { nav: 'nav.rules', h1: 'article.rules.h1', description: 'article.rules.description', lead: 'article.rules.lead' },
+  guides: { nav: 'nav.guides', h1: 'article.guides.h1', description: 'article.guides.description', lead: 'article.guides.lead' },
+} as const;
+const text = TEXT[key];
+
+const paths = { ru: sectionIndexPath(section, 'ru'), kk: sectionIndexPath(section, 'kk') };
+const crumbs: Crumb[] = [
+  { name: t(lang, 'crumbs.home'), path: localizedPath('home', lang) },
+  { name: t(lang, text.nav), path: paths[lang] },
+];
+const site = Astro.site ?? new URL('https://balyqshy.com');
+const title = t(lang, text.h1);
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={t(lang, text.description)}
+  alternates={paths}
+  langSwitch={paths}
+  jsonLd={[breadcrumbList(crumbs, site)]}
+>
+  <Breadcrumbs lang={lang} crumbs={crumbs} />
+  <div class="wrap">
+    <h1>{title}</h1>
+    <p class="lead">{t(lang, text.lead)}</p>
+    {
+      items.length > 0 ? (
+        <ul class="list" data-article-list>
+          {items.map((a) => (
+            <li>
+              <a href={articlePath(a)}>{a.entry.data.title}</a>
+              <p class="desc">{a.entry.data.description}</p>
+              <div class="meta">
+                {section === 'gaidy' && a.entry.data.level && <LevelBadge lang={lang} level={a.entry.data.level} />}
+                <time datetime={a.entry.data.updatedAt}>
+                  {t(lang, 'article.updated', { date: formatDate(a.entry.data.updatedAt) })}
+                </time>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div class="empty" data-article="empty">
+          <p>{t(lang, 'article.empty')}</p>
+          {otherHasArticles && (
+            <p>
+              {t(lang, 'article.empty.other')}{' '}
+              <a href={paths[other]} hreflang={other} lang={other}>
+                {t(other, text.nav)}
+              </a>
+            </p>
+          )}
+          <div class="links">
+            <a class="btn" href={localizedPath('bans', lang)}>
+              {t(lang, 'nav.bans')}
+            </a>
+            <a class="btn btn-ghost" href={localizedPath('forecasts', lang)}>
+              {t(lang, 'nav.forecast')}
+            </a>
+          </div>
+        </div>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  h1 {
+    max-width: 22ch;
+    margin-top: 14px;
+    font-size: var(--text-34);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.08;
+  }
+  .lead {
+    max-width: 60ch;
+    margin-top: 12px;
+    color: var(--muted);
+  }
+  .list {
+    display: grid;
+    gap: 12px;
+    max-width: 70ch;
+    margin: 24px 0 48px;
+    padding: 0;
+    list-style: none;
+  }
+  .list li {
+    position: relative;
+    padding: 18px;
+    border-radius: var(--r-l);
+    background: var(--water);
+  }
+  .list li:hover {
+    background: var(--water-2);
+  }
+  .list a {
+    color: var(--text);
+    font-size: var(--text-20);
+    font-weight: var(--font-weight-heading);
+    letter-spacing: var(--tracking-heading);
+    line-height: 1.25;
+    text-decoration: none;
+  }
+  /* The whole card is the link's hit area. */
+  .list a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .desc {
+    margin-top: 6px;
+    color: #dce6e3;
+    font-size: var(--text-15);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  .empty {
+    max-width: 60ch;
+    margin: 24px 0 48px;
+    padding: 20px;
+    border-radius: var(--r-l);
+    background: var(--water);
+  }
+  .empty p + p {
+    margin-top: 8px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  @media (min-width: 900px) {
+    h1 {
+      font-size: var(--text-48);
+    }
+  }
+</style>

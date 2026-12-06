@@ -1,0 +1,191 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, test } from 'vitest';
+import { parse } from 'yaml';
+import { article } from '../../src/lib/jsonld';
+import {
+  articleHref,
+  articleLinks,
+  articleParams,
+  articlePath,
+  assertUniqueArticles,
+  parseArticleId,
+  type ArticleRef,
+} from '../../src/lib/articles/links';
+import { articleDataSchema } from '../../src/lib/schemas';
+
+const ROOT = join(import.meta.dirname, '../..');
+
+/** Frontmatter of every .mdoc file under `dir/<lang>/`. */
+function frontmatters(dir: string): { file: string; data: unknown }[] {
+  const out: { file: string; data: unknown }[] = [];
+  for (const lang of readdirSync(join(ROOT, dir))) {
+    for (const f of readdirSync(join(ROOT, dir, lang)).filter((n) => n.endsWith('.mdoc'))) {
+      const text = readFileSync(join(ROOT, dir, lang, f), 'utf8');
+      // Working copies on Windows may have CRLF (the repo stores LF).
+      const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(text);
+      if (!m) throw new Error(`${lang}/${f}: no frontmatter`);
+      out.push({ file: `${lang}/${f}`, data: parse(m[1]) as unknown });
+    }
+  }
+  return out;
+}
+
+const valid = {
+  title: 'Заголовок',
+  description: 'Описание',
+  section: 'gaidy',
+  level: 'novichok',
+  status: 'draft',
+  updatedAt: '2026-12-06',
+  translationKey: 'zimnyaya-rybalka',
+};
+
+describe('articleDataSchema', () => {
+  test('validates every real article and every fixture as written', () => {
+    const all = [...frontmatters('src/content/articles'), ...frontmatters('tests/fixtures/data/articles')];
+    expect(all.length).toBeGreaterThanOrEqual(5);
+    for (const { file, data } of all) {
+      const res = articleDataSchema.safeParse(data);
+      expect(res.success, `${file}: ${res.error?.message}`).toBe(true);
+    }
+  });
+
+  test('real articles stay drafts until the owner publishes them', () => {
+    for (const { file, data } of frontmatters('src/content/articles')) {
+      expect((data as { status: string }).status, file).toBe('draft');
+    }
+  });
+
+  test('accepts a minimal guide; YAML dates become ISO strings', () => {
+    expect(articleDataSchema.parse(valid).updatedAt).toBe('2026-12-06');
+    expect(articleDataSchema.parse({ ...valid, updatedAt: new Date('2026-12-06T00:00:00Z') }).updatedAt).toBe('2026-12-06');
+  });
+
+  test('rejects malformed articles', () => {
+    const bad: Record<string, unknown>[] = [
+      { ...valid, section: 'mesta' },
+      { ...valid, level: 'pro' },
+      { ...valid, status: 'review' },
+      { ...valid, updatedAt: '06.12.2026' },
+      { ...valid, translationKey: 'Not A Slug' },
+      { ...valid, unknownField: 1 },
+      { ...valid, title: ' ' },
+      { ...valid, sources: [{ title: 'Закон', url: 'http://adilet.zan.kz/' }] },
+      { ...valid, regions: ['Karaganda'] },
+      // Every guide has a level (spec §6.3)…
+      { ...valid, level: undefined },
+      // …and every rules article cites its sources (spec §6.3).
+      { ...valid, section: 'pravila', level: undefined },
+    ];
+    for (const b of bad) expect(articleDataSchema.safeParse(b).success, JSON.stringify(b)).toBe(false);
+  });
+});
+
+const ref = (r: Partial<ArticleRef> & Pick<ArticleRef, 'lang' | 'slug'>): ArticleRef => ({
+  section: 'gaidy',
+  translationKey: 'zimnyaya-rybalka',
+  status: 'published',
+  ...r,
+});
+
+describe('parseArticleId', () => {
+  test('splits <lang>/<slug>', () => {
+    expect(parseArticleId('ru/pravila-rybalki-na-ldu')).toEqual({ lang: 'ru', slug: 'pravila-rybalki-na-ldu' });
+    expect(parseArticleId('kk/qysqy-balyq-aulau')).toEqual({ lang: 'kk', slug: 'qysqy-balyq-aulau' });
+  });
+
+  test('throws on a file outside ru/ and kk/ or a bad slug', () => {
+    expect(() => parseArticleId('en/winter')).toThrow();
+    expect(() => parseArticleId('winter')).toThrow();
+    expect(() => parseArticleId('ru/Зима')).toThrow();
+    expect(() => parseArticleId('ru/a/b')).toThrow();
+  });
+});
+
+describe('articlePath', () => {
+  test('section segment is translated in kk', () => {
+    expect(articlePath(ref({ lang: 'ru', slug: 'x', section: 'pravila' }))).toBe('/pravila/x/');
+    expect(articlePath(ref({ lang: 'kk', slug: 'x', section: 'pravila' }))).toBe('/kk/erezheler/x/');
+    expect(articlePath(ref({ lang: 'kk', slug: 'x', section: 'gaidy' }))).toBe('/kk/nusqaulyqtar/x/');
+  });
+
+  test('route params match the path', () => {
+    expect(articleParams(ref({ lang: 'ru', slug: 'x', section: 'gaidy' }))).toEqual({ section: 'gaidy', slug: 'x' });
+    expect(articleParams(ref({ lang: 'kk', slug: 'y', section: 'pravila' }))).toEqual({ section: 'erezheler', slug: 'y' });
+  });
+});
+
+describe('articleHref', () => {
+  const articles = [
+    ref({ lang: 'ru', slug: 'zimnyaya-rybalka-dlya-novichka' }),
+    ref({ lang: 'kk', slug: 'qysqy-balyq-aulau' }),
+    ref({ lang: 'ru', slug: 'chto-vzyat', translationKey: 'chto-vzyat', status: 'draft' }),
+    ref({ lang: 'ru', slug: 'led', translationKey: 'led', section: 'pravila' }),
+  ];
+
+  test('published article in that language → its URL', () => {
+    expect(articleHref(articles, 'ru', 'gaidy', 'zimnyaya-rybalka')).toBe('/gaidy/zimnyaya-rybalka-dlya-novichka/');
+    expect(articleHref(articles, 'kk', 'gaidy', 'zimnyaya-rybalka')).toBe('/kk/nusqaulyqtar/qysqy-balyq-aulau/');
+    expect(articleHref(articles, 'ru', 'pravila', 'led')).toBe('/pravila/led/');
+  });
+
+  test('draft, other language only or missing → section index', () => {
+    expect(articleHref(articles, 'ru', 'gaidy', 'chto-vzyat')).toBe('/gaidy/');
+    expect(articleHref(articles, 'kk', 'pravila', 'led')).toBe('/kk/erezheler/');
+    expect(articleHref(articles, 'ru', 'pravila', 'nothing')).toBe('/pravila/');
+    expect(articleHref([], 'kk', 'gaidy', 'zimnyaya-rybalka')).toBe('/kk/nusqaulyqtar/');
+  });
+});
+
+describe('articleLinks', () => {
+  const ru = ref({ lang: 'ru', slug: 'led', section: 'pravila', translationKey: 'led' });
+  const kkDraft = ref({ lang: 'kk', slug: 'muz', section: 'pravila', translationKey: 'led', status: 'draft' });
+  const kk = { ...kkDraft, status: 'published' as const };
+
+  test('untranslated: alternates hold only this page; the switch leads to the other section index', () => {
+    expect(articleLinks(ru, [ru, kkDraft])).toEqual({
+      alternates: { ru: '/pravila/led/' },
+      langSwitch: { ru: '/pravila/led/', kk: '/kk/erezheler/' },
+    });
+    expect(articleLinks(kk, [kk])).toEqual({
+      alternates: { kk: '/kk/erezheler/muz/' },
+      langSwitch: { ru: '/pravila/', kk: '/kk/erezheler/muz/' },
+    });
+  });
+
+  test('published pair: alternates and switch both ways', () => {
+    const links = { ru: '/pravila/led/', kk: '/kk/erezheler/muz/' };
+    expect(articleLinks(ru, [ru, kk])).toEqual({ alternates: links, langSwitch: links });
+    expect(articleLinks(kk, [ru, kk])).toEqual({ alternates: links, langSwitch: links });
+  });
+});
+
+describe('assertUniqueArticles', () => {
+  test('one article per language and translationKey', () => {
+    expect(() => assertUniqueArticles([ref({ lang: 'ru', slug: 'a' }), ref({ lang: 'kk', slug: 'b' })])).not.toThrow();
+    expect(() => assertUniqueArticles([ref({ lang: 'ru', slug: 'a' }), ref({ lang: 'ru', slug: 'b', status: 'draft' })])).toThrow(
+      /zimnyaya-rybalka/,
+    );
+  });
+});
+
+describe('article JSON-LD', () => {
+  test('Article with headline, dateModified, inLanguage', () => {
+    const ld = article(
+      { headline: 'Заголовок', description: 'Описание', dateModified: '2026-12-06', inLanguage: 'ru', path: '/gaidy/x/' },
+      'Balyqshy',
+      new URL('https://balyqshy.com'),
+    );
+    expect(ld).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: 'Заголовок',
+      description: 'Описание',
+      dateModified: '2026-12-06',
+      inLanguage: 'ru',
+      mainEntityOfPage: 'https://balyqshy.com/gaidy/x/',
+      publisher: { '@type': 'Organization', name: 'Balyqshy', url: 'https://balyqshy.com/' },
+    });
+  });
+});

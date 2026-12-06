@@ -85,3 +85,29 @@ export type BanStatus =
   /** No verified record for the current year: last year's periods shifted +1 year, never "allowed". */
   | { kind: 'reference'; lastYear: number; wouldBe: 'banned' | 'partial' | 'free'; period?: BanPeriod; /** shifted periods covering today; empty when 'free' */ active: BanPeriod[]; record: BanRecord }
   | { kind: 'unknown' };
+
+/** Article section, named by its ru URL segment: rules (/pravila/) or guides (/gaidy/). */
+export type ArticleSection = 'pravila' | 'gaidy';
+/** Guide level: beginner, hobbyist, tricks («новичок», «любитель», «фишки»). */
+export type ArticleLevel = 'novichok' | 'lyubitel' | 'fishki';
+/** Only 'published' articles are ever built or linked. */
+export type ArticleStatus = 'draft' | 'published';
+
+/**
+ * Frontmatter of an article. Data: src/content/articles/<lang>/<slug>.mdoc (language and slug come from the
+ * path). Articles in both languages with the same `translationKey` are translations of each other.
+ */
+export interface ArticleMeta {
+  title: string;
+  description: string;
+  section: ArticleSection;
+  /** Required for guides. */
+  level?: ArticleLevel;
+  status: ArticleStatus;
+  updatedAt: ISODate;
+  translationKey: string;
+  /** Region ids the article is about. */
+  regions?: string[];
+  /** Laws and other sources; required for rules. */
+  sources?: { title: string; url: string }[];
+}

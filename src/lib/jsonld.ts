@@ -46,3 +46,28 @@ export function organization(name: string, site: URL): object {
     logo: new URL('/favicon.svg', site).href,
   };
 }
+
+export interface ArticleLd {
+  headline: string;
+  description: string;
+  /** YYYY-MM-DD. */
+  dateModified: string;
+  /** Page language: 'ru' | 'kk'. */
+  inLanguage: string;
+  /** Site-relative path of the article. */
+  path: string;
+}
+
+/** An article or guide page. `publisher`: the site name; `site`: the site root. */
+export function article(a: ArticleLd, publisher: string, site: URL): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: a.headline,
+    description: a.description,
+    dateModified: a.dateModified,
+    inLanguage: a.inLanguage,
+    mainEntityOfPage: new URL(a.path, site).href,
+    publisher: { '@type': 'Organization', name: publisher, url: new URL('/', site).href },
+  };
+}
