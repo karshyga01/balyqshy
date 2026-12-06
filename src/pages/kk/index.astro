@@ -1,0 +1,28 @@
+---
+// Stub home: the real home page comes in Task 11.
+import HomeStub from '../../components/HomeStub.astro';
+import { t } from '../../i18n';
+import { localizedPath } from '../../i18n/routes';
+import Base from '../../layouts/Base.astro';
+
+const lang = 'kk';
+const paths = { ru: localizedPath('home', 'ru'), kk: localizedPath('home', 'kk') };
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: t(lang, 'site.name'),
+  url: new URL(paths[lang], Astro.site).href,
+  inLanguage: 'kk-KZ',
+};
+---
+
+<Base
+  lang={lang}
+  title={`${t(lang, 'site.name')} — ${t(lang, 'site.tagline')}`}
+  description={t(lang, 'site.description')}
+  alternates={paths}
+  langSwitch={paths}
+  jsonLd={[website]}
+>
+  <HomeStub lang={lang} />
+</Base>

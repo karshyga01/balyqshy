@@ -1,6 +1,6 @@
 import type { Lang } from '../lib/types';
 
-export type RouteKey = 'home' | 'bans' | 'ban' | 'forecasts' | 'forecast' | 'rules' | 'guides' | 'article' | 'privacy';
+export type RouteKey = 'home' | 'bans' | 'ban' | 'forecasts' | 'forecast' | 'rules' | 'guides' | 'article' | 'privacy' | 'contacts';
 
 /** Article sections, named by their ru segment. */
 export type ArticleSection = 'pravila' | 'gaidy';
@@ -18,6 +18,7 @@ const SEGMENT: Record<Lang, Record<Exclude<RouteKey, 'home' | 'article'>, string
     rules: 'pravila',
     guides: 'gaidy',
     privacy: 'konfidentsialnost',
+    contacts: 'kontakty',
   },
   kk: {
     bans: 'tyiym',
@@ -27,6 +28,7 @@ const SEGMENT: Record<Lang, Record<Exclude<RouteKey, 'home' | 'article'>, string
     rules: 'erezheler',
     guides: 'nusqaulyqtar',
     privacy: 'qupialylyq',
+    contacts: 'baylanys',
   },
 };
 

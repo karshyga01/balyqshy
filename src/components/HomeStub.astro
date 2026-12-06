@@ -1,0 +1,56 @@
+---
+// Temporary home content until the real home page (Task 11).
+import { t } from '../i18n';
+import { localizedPath } from '../i18n/routes';
+import type { Lang } from '../lib/types';
+import SkyHero from './SkyHero.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<SkyHero labelledby="h-home">
+  <h1 id="h-home">{t(lang, 'site.name')}</h1>
+  <p class="lead">{t(lang, 'site.description')}</p>
+  <p class="actions">
+    <a class="btn" href={localizedPath('bans', lang)}>{t(lang, 'nav.bans')}</a>
+    <a class="btn btn-ghost" href={localizedPath('forecasts', lang)}>{t(lang, 'nav.forecast')}</a>
+  </p>
+</SkyHero>
+
+<style>
+  h1 {
+    margin-top: 12px;
+    font-size: var(--text-48);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: var(--tracking-display);
+  }
+  .lead {
+    max-width: 34ch;
+    margin-top: 14px;
+    color: #e9f1ee;
+    font-size: var(--text-17);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .btn-ghost {
+    background: rgba(8, 42, 49, 0.35);
+    backdrop-filter: blur(6px);
+  }
+  @media (min-width: 900px) {
+    h1 {
+      font-size: var(--text-64);
+    }
+    .lead {
+      font-size: var(--text-20);
+    }
+  }
+</style>

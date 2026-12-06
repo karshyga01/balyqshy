@@ -5,15 +5,24 @@ import type { Dict } from './ru';
 
 export const kk: Dict = {
   'site.name': 'Балықшы',
+  'site.tagline': 'Қазақстанда балық аулау',
+  'site.description': 'Қазақстан өңірлері бойынша балық аулауға тыйым мерзімдері, қабу болжамы және әуесқой балық аулау ережелері.',
+  'site.home': 'Балықшы — басты бет',
+  'a11y.skip': 'Негізгі мазмұнға өту',
 
   'nav.bans': 'Тыйымдар',
   'nav.forecast': 'Қабу болжамы',
   'nav.rules': 'Ережелер',
   'nav.guides': 'Нұсқаулықтар',
+  'nav.bite': 'Қабу',
+  'nav.label': 'Бөлімдер',
+  'footer.privacy': 'Құпиялылық',
+  'footer.contacts': 'Байланыс',
 
   'lang.ru': 'Русский',
   'lang.kk': 'Қазақша',
   'lang.switch': 'Тіл',
+  'lang.switch.label': 'Сайт тілі',
 
   'ban.status.banned': 'Балық аулауға тыйым салынған',
   'ban.status.partial': 'Ішінара шектеулер қолданылады',

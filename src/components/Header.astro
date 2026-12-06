@@ -1,0 +1,123 @@
+---
+import { t, type DictKey } from '../i18n';
+import { localizedPath, type RouteKey } from '../i18n/routes';
+import type { Lang } from '../lib/types';
+import Icon from './Icon.astro';
+import LangSwitch from './LangSwitch.astro';
+
+interface Props {
+  lang: Lang;
+  langSwitch: Record<Lang, string>;
+}
+
+const { lang, langSwitch } = Astro.props;
+
+const SECTIONS: { route: RouteKey; label: DictKey }[] = [
+  { route: 'bans', label: 'nav.bans' },
+  { route: 'forecasts', label: 'nav.bite' },
+  { route: 'rules', label: 'nav.rules' },
+  { route: 'guides', label: 'nav.guides' },
+];
+
+// Mark the section the page belongs to: the section index is the page itself, a detail page is inside it.
+const here = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const items = SECTIONS.map(({ route, label }) => {
+  const href = localizedPath(route, lang);
+  const current: 'page' | 'true' | undefined = here === href ? 'page' : here.startsWith(href) ? 'true' : undefined;
+  return { href, label: t(lang, label), current };
+});
+const home = localizedPath('home', lang);
+---
+
+<header class="top wrap">
+  <a class="brand" href={home} aria-label={t(lang, 'site.home')}>
+    <Icon name="mark" />
+    <span>
+      <b>{t(lang, 'site.name')}</b>
+      <small>{t(lang, 'site.tagline')}</small>
+    </span>
+  </a>
+  <nav class="menu" aria-label={t(lang, 'nav.label')}>
+    {items.map((i) => <a href={i.href} aria-current={i.current}>{i.label}</a>)}
+  </nav>
+  <LangSwitch lang={lang} links={langSwitch} />
+</header>
+
+<style>
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    padding-block: 14px 6px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: auto;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .brand :global(.ico) {
+    width: 34px;
+    height: 34px;
+    color: var(--sun-2);
+    stroke-width: 1.6;
+  }
+  .brand b {
+    display: block;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+  .brand small {
+    display: block;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+  .menu {
+    order: 3;
+    display: flex;
+    gap: 2px;
+    width: calc(100% + 16px);
+    margin-inline: -8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .menu a {
+    padding: 8px 9px;
+    border-radius: var(--r-pill);
+    color: var(--text);
+    font-size: var(--text-15);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .menu a:hover {
+    background: var(--water);
+  }
+  .menu a[aria-current] {
+    background: var(--water-2);
+  }
+  @media (min-width: 900px) {
+    .top {
+      flex-wrap: nowrap;
+      gap: 28px;
+      padding-block: 20px;
+    }
+    .brand {
+      margin-right: 0;
+    }
+    .menu a {
+      padding-inline: 14px;
+    }
+    .menu {
+      gap: 4px;
+      order: 0;
+      width: auto;
+      margin: 0 auto 0 0;
+    }
+  }
+</style>

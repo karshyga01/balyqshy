@@ -8,16 +8,26 @@
 //   {year}, {prevYear} — calendar years
 export const ru = {
   'site.name': 'Балықшы',
+  'site.tagline': 'рыбалка в Казахстане',
+  'site.description': 'Сроки запретов на рыбалку, прогноз клёва и правила любительской рыбалки по регионам Казахстана.',
+  'site.home': 'Балықшы — на главную',
+  'a11y.skip': 'Перейти к содержанию',
 
   'nav.bans': 'Запреты',
   'nav.forecast': 'Прогноз клёва',
   'nav.rules': 'Правила',
   'nav.guides': 'Гайды',
+  // Short header label for the forecast section.
+  'nav.bite': 'Клёв',
+  'nav.label': 'Разделы',
+  'footer.privacy': 'Конфиденциальность',
+  'footer.contacts': 'Контакты',
 
   // Language names are shown in their own language in the switcher.
   'lang.ru': 'Русский',
   'lang.kk': 'Қазақша',
   'lang.switch': 'Язык',
+  'lang.switch.label': 'Язык сайта',
 
   'ban.status.banned': 'Рыбалка запрещена',
   'ban.status.partial': 'Действуют частичные ограничения',

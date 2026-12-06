@@ -1,0 +1,16 @@
+---
+// Link to another site. Opens in a new tab.
+// - sponsored: affiliate/product links → rel="sponsored nofollow noopener" (Google policy for paid links)
+// - external: ordinary third-party links (sources, MET Norway) → rel="noopener"
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'href' | 'rel' | 'target'> {
+  href: string;
+  kind: 'sponsored' | 'external';
+}
+
+const { href, kind, ...rest } = Astro.props;
+const rel = kind === 'sponsored' ? 'sponsored nofollow noopener' : 'noopener';
+---
+
+<a href={href} rel={rel} target="_blank" {...rest}><slot /></a>

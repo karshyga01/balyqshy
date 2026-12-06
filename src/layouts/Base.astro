@@ -1,0 +1,79 @@
+---
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Seo from '../components/Seo.astro';
+import { t } from '../i18n';
+import type { Lang } from '../lib/types';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Only real translations of this page (site-relative paths) → <link rel="alternate" hreflang>. */
+  alternates: Partial<Record<Lang, string>>;
+  /** Where the RU | KZ switch leads (always both languages). */
+  langSwitch: Record<Lang, string>;
+  jsonLd?: object[];
+  ogImage?: string;
+}
+
+const { lang, title, description, alternates, langSwitch, jsonLd, ogImage } = Astro.props;
+
+// Canonical: absolute URL of this page; directory-style URLs always end with "/".
+const path = Astro.url.pathname;
+const canonicalPath = path.endsWith('/') || /\.[a-z0-9]+$/i.test(path) ? path : `${path}/`;
+const canonical = new URL(canonicalPath, Astro.site ?? 'https://balyqshy.com').href;
+---
+
+<!doctype html>
+<html lang={lang} dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#082A31" />
+    <link rel="preload" href="/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    {lang === 'kk' && <link rel="preload" href="/fonts/onest-cyrillic-ext.woff2" as="font" type="font/woff2" crossorigin />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Seo
+      lang={lang}
+      title={title}
+      description={description}
+      canonical={canonical}
+      alternates={alternates}
+      jsonLd={jsonLd}
+      ogImage={ogImage}
+    />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t(lang, 'a11y.skip')}</a>
+    <Header lang={lang} langSwitch={langSwitch} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} langSwitch={langSwitch} />
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: var(--r-pill);
+    background: var(--sun);
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-160%);
+  }
+  .skip:focus {
+    transform: none;
+  }
+  main:focus {
+    outline: none;
+  }
+</style>

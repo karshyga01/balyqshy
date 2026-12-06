@@ -1,0 +1,44 @@
+---
+// Bite score 1–5 as five glints (the "sun reflection" from mockup A).
+// The label is required: the score is shown as a picture with an accessible name.
+interface Props {
+  /** 0–5; values are rounded and clamped. */
+  stars: number;
+  /** Accessible text, e.g. t(lang, `bite.${stars}`). */
+  label: string;
+  size?: 'sm' | 'md';
+  class?: string;
+}
+
+const { stars, label, size = 'md', class: className } = Astro.props;
+const lit = Math.max(0, Math.min(5, Math.round(stars)));
+---
+
+<span class:list={['stars', size, className]} role="img" aria-label={label} data-stars={lit}>
+  {[1, 2, 3, 4, 5].map((n) => <i class:list={{ on: n <= lit }} />)}
+</span>
+
+<style>
+  .stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    vertical-align: middle;
+  }
+  i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(232, 214, 179, 0.22);
+  }
+  i.on {
+    background: var(--sun-2);
+  }
+  .sm {
+    gap: 2px;
+  }
+  .sm i {
+    width: 4px;
+    height: 4px;
+  }
+</style>

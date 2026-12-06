@@ -1,0 +1,204 @@
+---
+// The signature piece of direction A: dawn over the water.
+// The sun rises once on load; `glints` (0–5) light up its reflection as the bite score.
+// Glints are decorative: the page must state the score in text too (slot "score").
+interface Props {
+  /** Bite score 0–5 shown as lit glints; omit for a plain dawn without the score reflection. */
+  glints?: number;
+  /** Horizontal sun position on wide screens, percent. */
+  sunX?: number;
+  class?: string;
+  labelledby?: string;
+}
+
+const { glints, sunX = 73, class: className, labelledby } = Astro.props;
+const lit = glints === undefined ? undefined : Math.max(0, Math.min(5, Math.round(glints)));
+---
+
+<section class:list={['sky', className]} aria-labelledby={labelledby} style={`--sun-x:${sunX}%`}>
+  <svg class="hills" viewBox="0 0 1280 64" preserveAspectRatio="none" aria-hidden="true">
+    <path
+      fill="#2E5C66"
+      opacity=".55"
+      d="M0 40 C120 22 210 30 300 18 C390 8 470 26 560 22 C690 16 760 34 880 26 C990 18 1080 4 1180 14 C1230 18 1260 24 1280 26 V64 H0Z"
+    ></path>
+    <path
+      fill="#123F48"
+      d="M0 52 C90 44 160 48 250 38 C330 30 400 46 500 44 C620 42 700 30 820 40 C930 50 1040 36 1130 42 C1200 46 1250 48 1280 46 V64 H0Z"
+    ></path>
+  </svg>
+  <div class="sun" aria-hidden="true"></div>
+  <div class="water" aria-hidden="true"></div>
+  {
+    lit !== undefined && (
+      <ol class="glints" aria-hidden="true">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <li class:list={{ on: n <= lit }} />
+        ))}
+      </ol>
+    )
+  }
+  {Astro.slots.has('score') && <div class="score"><slot name="score" /></div>}
+  <div class="sky-text">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .sky {
+    --water-h: 172px;
+    --sun-left: 50%;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    width: calc(100% - 20px);
+    max-width: 1232px;
+    min-height: 520px;
+    margin-inline: auto;
+    border-radius: var(--r-xl);
+    background: var(--sky);
+  }
+  .hills {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(var(--water-h) - 1px);
+    width: 100%;
+    height: 64px;
+  }
+  .water {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 2;
+    height: var(--water-h);
+    background: linear-gradient(180deg, #1e5a63 0%, #0f3f48 45%, #082a31 100%);
+  }
+  /* Sun path on the water: a soft warm column under the sun, under the glints. */
+  .water::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 110px 75% at var(--sun-left) 0%,
+      rgba(255, 203, 107, 0.3),
+      rgba(255, 157, 92, 0.08) 55%,
+      transparent 100%
+    );
+  }
+  .water::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.5;
+    background: repeating-linear-gradient(180deg, transparent 0 13px, rgba(191, 232, 226, 0.07) 13px 14px);
+  }
+  .sun {
+    position: absolute;
+    z-index: 1;
+    left: var(--sun-left);
+    bottom: calc(var(--water-h) - 46px);
+    width: 92px;
+    height: 92px;
+    margin-left: -46px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #fff1c9 0%, var(--sun-2) 45%, var(--sun) 100%);
+    box-shadow: 0 0 60px 18px rgba(255, 190, 110, 0.45);
+    animation: rise 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .glints {
+    position: absolute;
+    z-index: 3;
+    left: var(--sun-left);
+    top: calc(100% - var(--water-h) + 16px);
+    display: grid;
+    justify-items: center;
+    gap: 13px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    transform: translateX(-50%);
+  }
+  .glints li {
+    height: 7px;
+    border-radius: var(--r-pill);
+    background: rgba(232, 214, 179, 0.16);
+  }
+  .glints li:nth-child(1) { width: 168px; }
+  .glints li:nth-child(2) { width: 132px; }
+  .glints li:nth-child(3) { width: 100px; }
+  .glints li:nth-child(4) { width: 70px; }
+  .glints li:nth-child(5) { width: 44px; }
+  .glints li.on {
+    background: linear-gradient(90deg, rgba(255, 157, 92, 0), var(--sun-2) 30%, #fff1c9 50%, var(--sun-2) 70%, rgba(255, 157, 92, 0));
+    box-shadow: var(--glow);
+    animation: glint 0.5s ease-out both;
+  }
+  .glints li.on:nth-child(1) { animation-delay: 0.9s; }
+  .glints li.on:nth-child(2) { animation-delay: 1.05s; }
+  .glints li.on:nth-child(3) { animation-delay: 1.2s; }
+  .glints li.on:nth-child(4) { animation-delay: 1.35s; }
+  .glints li.on:nth-child(5) { animation-delay: 1.5s; }
+  .score {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    color: var(--sand);
+    font-size: 14px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .sky-text {
+    position: relative;
+    z-index: 4;
+    padding: 22px 20px calc(var(--water-h) + 24px);
+  }
+  @keyframes rise {
+    from { transform: translateY(70px); opacity: 0.4; }
+    to { transform: none; opacity: 1; }
+  }
+  @keyframes glint {
+    from { opacity: 0; transform: scaleX(0.3); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sun,
+    .glints li.on {
+      animation: none;
+    }
+  }
+  @media (min-width: 900px) {
+    .sky {
+      --water-h: 200px;
+      --sun-left: var(--sun-x);
+      width: calc(100% - 48px);
+      min-height: 600px;
+    }
+    .sun {
+      width: 118px;
+      height: 118px;
+      margin-left: -59px;
+      bottom: calc(var(--water-h) - 59px);
+    }
+    .glints li:nth-child(1) { width: 230px; }
+    .glints li:nth-child(2) { width: 180px; }
+    .glints li:nth-child(3) { width: 136px; }
+    .glints li:nth-child(4) { width: 96px; }
+    .glints li:nth-child(5) { width: 60px; }
+    .score {
+      left: calc(var(--sun-left) + 140px);
+      top: calc(100% - var(--water-h) + 6px);
+      bottom: auto;
+      width: 150px;
+      transform: none;
+      line-height: 1.4;
+      text-align: left;
+      white-space: normal;
+    }
+    .sky-text {
+      max-width: 720px;
+      padding: 44px 56px calc(var(--water-h) + 32px);
+    }
+  }
+</style>

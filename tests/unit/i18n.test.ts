@@ -25,6 +25,8 @@ describe('localizedPath', () => {
     expect(localizedPath('guides', 'kk')).toBe('/kk/nusqaulyqtar/');
     expect(localizedPath('privacy', 'ru')).toBe('/konfidentsialnost/');
     expect(localizedPath('privacy', 'kk')).toBe('/kk/qupialylyq/');
+    expect(localizedPath('contacts', 'ru')).toBe('/kontakty/');
+    expect(localizedPath('contacts', 'kk')).toBe('/kk/baylanys/');
   });
 
   test('forecast detail pages', () => {

@@ -1,0 +1,58 @@
+---
+// RU | KZ segmented switch. `links` say where each language leads (always both languages).
+import { t } from '../i18n';
+import { LANGS, type Lang } from '../lib/types';
+
+interface Props {
+  lang: Lang;
+  links: Record<Lang, string>;
+  class?: string;
+}
+
+const { lang, links, class: className } = Astro.props;
+const SHORT: Record<Lang, string> = { ru: 'RU', kk: 'KZ' };
+---
+
+<div class:list={['lang-switch', className]} role="group" aria-label={t(lang, 'lang.switch.label')}>
+  {
+    LANGS.map((l) => (
+      <a
+        href={links[l]}
+        hreflang={l}
+        lang={l}
+        title={t(l, `lang.${l}`)}
+        aria-current={l === lang ? 'true' : undefined}
+      >
+        {SHORT[l]}
+      </a>
+    ))
+  }
+</div>
+
+<style>
+  .lang-switch {
+    display: inline-flex;
+    flex: none;
+    padding: 3px;
+    border-radius: var(--r-pill);
+    background: var(--water);
+    font-size: var(--text-13);
+    font-weight: 650;
+    letter-spacing: 0.02em;
+  }
+  a {
+    min-width: 40px;
+    padding: 5px 11px;
+    border-radius: var(--r-pill);
+    color: var(--muted);
+    text-align: center;
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--text);
+  }
+  a[aria-current] {
+    background: var(--sand);
+    color: var(--deep);
+  }
+</style>

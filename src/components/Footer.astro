@@ -1,0 +1,89 @@
+---
+import { t } from '../i18n';
+import { localizedPath } from '../i18n/routes';
+import type { Lang } from '../lib/types';
+import LangSwitch from './LangSwitch.astro';
+import OutboundLink from './OutboundLink.astro';
+
+interface Props {
+  lang: Lang;
+  langSwitch: Record<Lang, string>;
+}
+
+const { lang, langSwitch } = Astro.props;
+---
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p class="met">
+      <OutboundLink href="https://api.met.no/" kind="external">{t(lang, 'met.attribution')}</OutboundLink>
+    </p>
+    <ul class="links">
+      <li><a href={localizedPath('privacy', lang)}>{t(lang, 'footer.privacy')}</a></li>
+      <li><a href={localizedPath('contacts', lang)}>{t(lang, 'footer.contacts')}</a></li>
+    </ul>
+    <LangSwitch lang={lang} links={langSwitch} class="switch" />
+    <p class="copy">© Balyqshy</p>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    margin-top: 64px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .foot-in {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 14px 24px;
+    padding-block: 28px 36px;
+  }
+  .met,
+  .links {
+    grid-column: 1 / -1;
+  }
+  .met :global(a),
+  .links a {
+    color: var(--muted);
+  }
+  .met :global(a:hover),
+  .links a:hover {
+    color: var(--foam);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .copy {
+    grid-row: 3;
+    grid-column: 1;
+  }
+  .foot-in :global(.switch) {
+    grid-row: 3;
+    grid-column: 2;
+  }
+  @media (min-width: 900px) {
+    .foot-in {
+      grid-template-columns: auto 1fr auto auto;
+      gap: 24px 32px;
+      padding-block: 32px 44px;
+    }
+    .met,
+    .links,
+    .copy,
+    .foot-in :global(.switch) {
+      grid-row: 1;
+      grid-column: auto;
+    }
+    .links {
+      justify-content: flex-end;
+    }
+  }
+</style>
