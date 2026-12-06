@@ -35,6 +35,7 @@ export const kk: Dict = {
   'ban.asOf': '{date} жағдай бойынша',
   'ban.checkedAt': 'Тексерілген күні: {date}',
   'ban.source': 'Дереккөз',
+  'ban.source.date': 'Құжат күні: {date}',
   'ban.until': '{date} дейін қолданылады',
   'ban.next': 'Келесі тыйым басталатын күн: {date}',
   'ban.reference.notPublished': '{year} жылға арналған бұйрық әлі жарияланбаған.',

@@ -142,6 +142,9 @@ describe('buildBanView', () => {
     expect(v.current?.year).toBe(2027);
     expect(v.current?.periods.map((p) => p.from)).toEqual(['01.04.2027']);
     expect(v.current?.notes).toBe('Н27');
+    // The extra table has its own check date, not last year's.
+    expect(v.checkedAt).toBe('2026-01-20');
+    expect(v.current?.checkedAt).toBe('2027-01-20');
   });
 
   test('no separate current-year block when the shown record is the current one', () => {

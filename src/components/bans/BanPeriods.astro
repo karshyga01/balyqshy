@@ -1,8 +1,9 @@
 ---
 // Periods table of one ban record, labelled with its year. On phones each row becomes a card.
 import { t } from '../../i18n';
-import type { BanPeriodView } from '../../lib/bans/view';
-import type { Lang } from '../../lib/types';
+import { formatDate, type BanPeriodView } from '../../lib/bans/view';
+import type { ISODate, Lang } from '../../lib/types';
+import Icon from '../Icon.astro';
 import OutboundLink from '../OutboundLink.astro';
 
 interface Props {
@@ -12,9 +13,11 @@ interface Props {
   /** Footnote number of each source URL in the page's source list. */
   sourceNo: Map<string, number>;
   notes?: string;
+  /** Check date of this record, when it differs from the one in the page's source card. */
+  checkedAt?: ISODate;
 }
 
-const { lang, year, periods, sourceNo, notes } = Astro.props;
+const { lang, year, periods, sourceNo, notes, checkedAt } = Astro.props;
 const id = `h-periods-${year}`;
 const cols = {
   dates: t(lang, 'ban.col.dates'),
@@ -67,6 +70,14 @@ const cols = {
       }
     </tbody>
   </table>
+  {
+    checkedAt && (
+      <p class="checked">
+        <Icon name="check" />
+        {t(lang, 'ban.checkedAt', { date: formatDate(checkedAt) })}
+      </p>
+    )
+  }
 </section>
 
 <style>
@@ -83,6 +94,17 @@ const cols = {
     border-radius: var(--r-m);
     background: rgba(232, 214, 179, 0.09);
     box-shadow: inset 0 0 0 1px rgba(232, 214, 179, 0.35);
+  }
+  .checked {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+    color: var(--sand);
+    font-size: var(--text-15);
+  }
+  .checked :global(.ico) {
+    color: var(--ok);
   }
   table {
     width: 100%;

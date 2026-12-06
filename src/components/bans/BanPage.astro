@@ -90,13 +90,18 @@ const title = t(lang, 'ban.h1', { where, year });
         <h2 id="h-src">{t(lang, 'ban.sources.title')}</h2>
         {
           sources.size > 0 && (
-            <ol class="docs">
+            <ol class="docs" data-ban-sources>
               {[...sources.values()].map((s) => (
                 <li>
                   <Icon name="doc" />
-                  <OutboundLink href={s.url} kind="external">
-                    {s.title}
-                  </OutboundLink>
+                  <div>
+                    <OutboundLink href={s.url} kind="external">
+                      {s.title}
+                    </OutboundLink>
+                    <time class="doc-date" datetime={s.date}>
+                      {t(lang, 'ban.source.date', { date: formatDate(s.date) })}
+                    </time>
+                  </div>
                 </li>
               ))}
             </ol>
@@ -123,6 +128,7 @@ const title = t(lang, 'ban.h1', { where, year });
               periods={view.current.periods}
               sourceNo={sourceNo}
               notes={view.current.notes}
+              checkedAt={view.current.checkedAt}
             />
           )
         }
@@ -227,6 +233,12 @@ const title = t(lang, 'ban.h1', { where, year });
   .docs :global(a) {
     color: var(--text);
     font-weight: 600;
+  }
+  .doc-date {
+    display: block;
+    margin-top: 2px;
+    color: var(--sand);
+    font-size: var(--text-13);
   }
   .checked {
     display: flex;

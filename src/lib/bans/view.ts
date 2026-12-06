@@ -29,7 +29,7 @@ export interface BanView {
   notes?: string;
   fines?: string;
   /** Verified record of `today`'s year when the shown record is another one (last year's ban still in force). */
-  current?: { year: number; periods: BanPeriodView[]; notes?: string };
+  current?: { year: number; periods: BanPeriodView[]; notes?: string; checkedAt: ISODate };
   /** Every period in force today, strictest first; a second simultaneous restriction is never hidden. */
   active: BanPeriodView[];
   disclaimer: string;
@@ -128,6 +128,7 @@ export function createBanView(
       ? {
           year,
           periods: table(currentRecord),
+          checkedAt: currentRecord.checkedAt,
           ...(currentRecord.notes ? { notes: currentRecord.notes[lang] } : {}),
         }
       : undefined;

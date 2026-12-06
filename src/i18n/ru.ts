@@ -41,6 +41,7 @@ export const ru = {
   'ban.asOf': 'на {date}',
   'ban.checkedAt': 'Проверено {date}',
   'ban.source': 'Источник',
+  'ban.source.date': 'Дата документа: {date}',
   'ban.until': 'Действует до {date}',
   'ban.next': 'Ближайший запрет начнётся {date}',
   'ban.reference.notPublished': 'Приказ на {year} год ещё не опубликован.',

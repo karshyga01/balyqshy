@@ -39,6 +39,9 @@ test('region page shows status, periods, source link, disclaimer', async ({ page
   const src = page.locator('a[href="https://adilet.zan.kz/rus/docs/V2600038112"]').first();
   await expect(src).toHaveAttribute('rel', 'noopener');
   await expect(src).toHaveAttribute('target', '_blank');
+  // Every source shows its document date.
+  await expect(page.locator('[data-ban-sources] li').first()).toContainText('Дата документа: 03.03.2026');
+  await expect(page.locator('[data-ban-sources] li').nth(1)).toContainText('Дата документа: 08.04.2026');
 
   await expect(field(page, 'disclaimer')).toContainText('Информация справочная. Официальный источник —');
   await expect(field(page, 'disclaimer')).toContainText('Проверяйте перед выездом.');
