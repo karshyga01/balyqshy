@@ -1,6 +1,6 @@
 // Client island of the consent banner (ConsentBanner.astro) and of the settings block on the privacy page
 // (ConsentSettings.astro). Shows the banner only while there is no stored choice; loads Metrika after 'yes'.
-import { clearMetrikaCookies, loadMetrika, readConsent, writeConsent, type Consent } from './consent';
+import { clearMetrikaCookies, clearMetrikaStorage, loadMetrika, readConsent, writeConsent, type Consent } from './consent';
 
 const storage = () => window.localStorage;
 const banner = document.querySelector<HTMLElement>('[data-consent-banner]');
@@ -29,11 +29,15 @@ if (banner && counterId) {
   const choose = (choice: Consent) => {
     current = choice;
     writeConsent(storage, choice);
-    if (choice === 'no' && metrikaLoaded) {
-      // Metrika cannot be switched off in a running page: delete its cookies and reload without it.
+    if (choice === 'no') {
+      // Remove whatever Metrika left (cookies, localStorage). It cannot be switched off in a running page,
+      // so if it was loaded here, reload without it.
       clearMetrikaCookies(document);
-      window.location.reload();
-      return;
+      clearMetrikaStorage(storage);
+      if (metrikaLoaded) {
+        window.location.reload();
+        return;
+      }
     }
     show();
   };

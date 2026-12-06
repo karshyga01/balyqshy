@@ -1,15 +1,16 @@
 // SEO, legal pages, consent banner and 404 (Task 14). Runs against the fixture build, where
 // PUBLIC_YM_ID falls back to a fake counter id; no request ever reaches Yandex (all routed below).
 import { expect, test, type Page } from '@playwright/test';
+import { SECURITY_HEADERS } from '../../src/lib/security/headers';
 
 const KARAGANDA = { ru: '/zaprety/karagandinskaya-oblast/', kk: '/kk/tyiym/qaragandy-oblysy/' };
 const SITE = 'https://balyqshy.com';
 
-/** Answer every request that leaves localhost with an empty response and record it. */
+/** Answer every request that leaves the local preview server with an empty response and record it. */
 async function blockExternal(page: Page): Promise<string[]> {
   const external: string[] = [];
   await page.route(
-    (url) => url.hostname !== 'localhost' && url.hostname !== '127.0.0.1',
+    (url) => url.hostname !== '127.0.0.1',
     (route) => {
       external.push(route.request().url());
       return route.fulfill({ status: 200, contentType: 'application/javascript', body: '' });
@@ -176,7 +177,16 @@ test.describe('consent banner and Yandex Metrika', () => {
     await settings.getByRole('button', { name: 'Разрешить Метрику' }).click();
     await expect(settings).toContainText('Вы разрешили');
     await expect.poll(() => metrika(external).length).toBeGreaterThan(0);
+    // What Metrika would have left in localStorage (the stubbed tag.js writes nothing itself).
+    await page.evaluate(() => {
+      localStorage.setItem('_ym_uid', '1');
+      localStorage.setItem('_ym10000001_lastHit', '2');
+    });
     await settings.getByRole('button', { name: 'Запретить Метрику' }).click();
+    // Metrika was running, so the page reloads without it; its storage keys are gone, the choice stays.
+    await expect
+      .poll(() => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('_ym'))))
+      .toEqual([]);
     expect(await page.evaluate(() => localStorage.getItem('balyqshy:consent'))).toBe('no');
     await expect(settings).toContainText('Вы отказались');
   });
@@ -234,10 +244,12 @@ test.describe('legal pages', () => {
       await expect(page.locator('main')).toContainText(text === '/kontakty/' ? 'Контакты' : text);
     }
     await expect(page.locator('main a[href="/kontakty/"]')).toHaveCount(1);
+    await expect(page.locator('main')).toContainText('на своих серверах, в основном в России');
     await expect(page.locator('link[rel="alternate"][hreflang="kk-KZ"]')).toHaveAttribute('href', `${SITE}/kk/qupialylyq/`);
     await page.goto('/kk/qupialylyq/');
     await expect(page.locator('h1')).toHaveText('Құпиялылық саясаты');
     await expect(page.locator('main a[href="/kk/baylanys/"]')).toHaveCount(1);
+    await expect(page.locator('main')).toContainText('негізінен Ресейде');
   });
 
   test('contacts page has no fake address while the e-mail is not set', async ({ page }) => {
@@ -264,6 +276,16 @@ test.describe('404', () => {
     // kk visitors get the same page with links to the kk sections.
     for (const href of ['/kk/', '/kk/tyiym/', '/kk/qabu/']) await expect(main.locator(`a[href="${href}"]`)).toHaveCount(1);
     await expect(main.locator('[lang="kk"]')).toContainText('Бет табылмады');
+  });
+
+  test('a real 404 response carries the security headers', async ({ request }) => {
+    // The Worker answers unknown URLs with the prerendered 404.html, fetched from the static-assets
+    // binding: public/_headers applies to that fetch (src/middleware.ts does not run for it).
+    for (const path of ['/net-takoy-stranicy/', '/kk/joq-bet/']) {
+      const res = await request.get(path);
+      expect(res.status(), path).toBe(404);
+      for (const [name, value] of Object.entries(SECURITY_HEADERS)) expect(res.headers()[name.toLowerCase()], `${path} ${name}`).toBe(value);
+    }
   });
 
   test('unknown /kk/ url also gets the 404 page', async ({ page }) => {

@@ -7,7 +7,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: 'http://localhost:4321',
+    baseURL: 'http://127.0.0.1:4321',
   },
   projects: [
     { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'] } },
@@ -15,7 +15,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run preview -- --port 4321',
-    url: 'http://localhost:4321',
+    url: 'http://127.0.0.1:4321',
     reuseExistingServer: !process.env.CI,
   },
 });

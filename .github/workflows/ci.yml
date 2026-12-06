@@ -1,8 +1,12 @@
+# Checks for pull requests and work branches. main is checked by deploy.yml, which runs the same checks
+# before publishing, so a push to main does not run this workflow too (Actions minutes, docs/OPERATIONS.md).
+# Dependabot's branches are skipped on push: their pull request already runs it.
 name: CI
 
 on:
-  push:
   pull_request:
+  push:
+    branches-ignore: [main, 'dependabot/**']
 
 permissions:
   contents: read

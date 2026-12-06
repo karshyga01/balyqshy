@@ -129,7 +129,7 @@ test('no requests to fonts.googleapis.com', async ({ page }) => {
   const fontUrls: string[] = [];
   page.on('request', (req) => {
     const url = new URL(req.url());
-    if (url.hostname !== 'localhost') external.push(req.url());
+    if (url.hostname !== '127.0.0.1') external.push(req.url());
     if (req.resourceType() === 'font') fontUrls.push(req.url());
   });
   await page.goto('/kk/');
@@ -137,7 +137,7 @@ test('no requests to fonts.googleapis.com', async ({ page }) => {
   expect(external.filter((u) => /fonts\.(googleapis|gstatic)\.com/.test(u))).toEqual([]);
   expect(external).toEqual([]);
   expect(fontUrls.length).toBeGreaterThan(0);
-  for (const u of fontUrls) expect(u).toMatch(/^http:\/\/localhost:4321\/fonts\/.+\.woff2$/);
+  for (const u of fontUrls) expect(u).toMatch(/^http:\/\/127\.0\.0\.1:4321\/fonts\/.+\.woff2$/);
 });
 
 test('main font is preloaded', async ({ page }) => {

@@ -1,12 +1,12 @@
 // A fixture build (fake «verified» bans, fake forecast) must never be deployed: test builds leave a
 // marker file in dist/, and the deploy workflow runs scripts/deploy-guard.mjs right before wrangler.
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { deployProblems } from '../../scripts/deploy-guard.mjs';
-import { TEST_BUILD_MARKER, isTestBuild, testBuildMarker } from '../../src/integrations/test-build-marker.mjs';
+import { BUILD_MODE_FILE, TEST_BUILD_MARKER, isTestBuild, testBuildMarker } from '../../src/integrations/test-build-marker.mjs';
 
 const dirs: string[] = [];
 function dist(withMarker: boolean): string {
@@ -54,13 +54,18 @@ describe('test-build marker integration', () => {
     expect(isTestBuild({ BALYQSHY_MET_FIXTURE: '1' })).toBe(true);
   });
 
-  async function runBuild(env: Record<string, string>, root: string) {
+  async function runBuild(env: Record<string, string>, root: string, failed = false) {
     const integration = testBuildMarker(env);
     const outDir = pathToFileURL(`${root}/`);
     const logger = { info() {}, warn() {} };
     const hooks = integration.hooks as Record<string, (arg: unknown) => Promise<void> | void>;
     await hooks['astro:config:done']({ config: { outDir }, logger });
     await hooks['astro:build:start']({ logger });
+    rmSync(root, { recursive: true, force: true }); // Astro empties outDir after build:start
+    await hooks['astro:build:setup']({ logger });
+    if (failed) return;
+    mkdirSync(join(root, 'client'), { recursive: true }); // the pages the build writes
+    writeFileSync(join(root, 'client', 'index.html'), '<!doctype html>');
     await hooks['astro:build:done']({ logger });
   }
 
@@ -72,5 +77,54 @@ describe('test-build marker integration', () => {
     await runBuild({}, root);
     expect(existsSync(join(root, TEST_BUILD_MARKER))).toBe(false);
     expect(deployProblems({ env: {}, distDir: root })).toEqual([]);
+  });
+
+  test('a test build that fails half-way still leaves the marker (written at build:setup)', async () => {
+    const root = dist(false);
+    await runBuild({ BALYQSHY_MET_FIXTURE: '1' }, root, true);
+    mkdirSync(join(root, 'client'), { recursive: true });
+    writeFileSync(join(root, 'client', 'index.html'), '<!doctype html>');
+    expect(existsSync(join(root, TEST_BUILD_MARKER))).toBe(true);
+    expect(deployProblems({ env: {}, distDir: root }).join(' ')).toMatch(/тестовая сборка/);
+  });
+});
+
+describe('content cache between fixture and real builds', () => {
+  async function configSetup(env: Record<string, string>, cacheDir: string, command = 'build') {
+    const hooks = testBuildMarker(env).hooks as Record<string, (arg: unknown) => Promise<void> | void>;
+    await hooks['astro:config:setup']({ config: { cacheDir: pathToFileURL(`${cacheDir}/`) }, command, logger: { info() {} } });
+  }
+  function cache(mode?: string): string {
+    const dir = mkdtempSync(join(tmpdir(), 'balyqshy-cache-'));
+    dirs.push(dir);
+    writeFileSync(join(dir, 'data-store.json'), '{}');
+    if (mode) writeFileSync(join(dir, BUILD_MODE_FILE), mode);
+    return dir;
+  }
+
+  test('switching between a fixture and a real build drops the cached content store', async () => {
+    const dir = cache('test');
+    await configSetup({}, dir);
+    expect(existsSync(join(dir, 'data-store.json'))).toBe(false);
+    expect(readFileSync(join(dir, BUILD_MODE_FILE), 'utf8')).toBe('real');
+
+    writeFileSync(join(dir, 'data-store.json'), '{}');
+    await configSetup({ BALYQSHY_TEST: '1' }, dir);
+    expect(existsSync(join(dir, 'data-store.json'))).toBe(false);
+    expect(readFileSync(join(dir, BUILD_MODE_FILE), 'utf8')).toBe('test');
+  });
+
+  test('the same mode keeps the cache; an unknown previous mode drops it; dev is left alone', async () => {
+    const same = cache('real');
+    await configSetup({}, same);
+    expect(existsSync(join(same, 'data-store.json'))).toBe(true);
+
+    const unknown = cache();
+    await configSetup({}, unknown);
+    expect(existsSync(join(unknown, 'data-store.json'))).toBe(false);
+
+    const dev = cache('test');
+    await configSetup({}, dev, 'dev');
+    expect(existsSync(join(dev, 'data-store.json'))).toBe(true);
   });
 });

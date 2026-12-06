@@ -8,6 +8,7 @@ import {
   CONSENT_KEY,
   METRIKA_SRC,
   clearMetrikaCookies,
+  clearMetrikaStorage,
   loadMetrika,
   readConsent,
   writeConsent,
@@ -89,6 +90,26 @@ describe('Metrika loader', () => {
     expect(names).toEqual(new Set(['_ym_uid', '_ym_d', '_ymab_param']));
     expect(writes.every((w) => w.includes('expires=Thu, 01 Jan 1970'))).toBe(true);
     expect(writes.some((w) => w.includes('domain=.balyqshy.com'))).toBe(true);
+  });
+
+  test('withdrawing consent deletes the _ym* keys from localStorage and keeps the rest', () => {
+    const data = new Map([
+      ['_ym_uid', '1'],
+      ['_ym12345_lastHit', '2'],
+      ['_ym_retryReqs', '{}'],
+      [CONSENT_KEY, 'no'],
+      ['balyqshy:city', 'astana'],
+    ]);
+    const storage = {
+      get length() {
+        return data.size;
+      },
+      key: (i: number) => [...data.keys()][i] ?? null,
+      removeItem: (k: string) => void data.delete(k),
+    };
+    clearMetrikaStorage(() => storage);
+    expect([...data.keys()]).toEqual([CONSENT_KEY, 'balyqshy:city']);
+    expect(() => clearMetrikaStorage(throwing)).not.toThrow();
   });
 });
 

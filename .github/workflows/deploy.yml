@@ -1,14 +1,20 @@
 # Builds the site from main and publishes it to Cloudflare (spec §7). Runs on every push to main (an admin
-# save is a push), every 3 hours for a fresh forecast, and by hand (Actions → Deploy → Run workflow).
-# Setup and what to do when it fails: docs/OPERATIONS.md.
+# save is a push), every 3 hours and right after Kazakhstan midnight for a fresh forecast, and by hand
+# (Actions → Deploy → Run workflow). Setup and what to do when it fails: docs/OPERATIONS.md.
+#
+# Actions minutes (a private repo on GitHub Free has 2,000 a month): a scheduled run rebuilds the commit an
+# earlier push run already checked, so it skips the slow page checks (JS budget, Lighthouse, links) and
+# only installs, checks, tests, builds and publishes. Push and manual runs do everything.
 name: Deploy
 
 on:
   push:
     branches: [main]
   schedule:
-    # UTC: 00, 03, …, 21 h = 05, 08, …, 02 h in Kazakhstan (UTC+5). 19:00 UTC is local midnight.
+    # UTC: 00, 03, …, 21 h = 05, 08, …, 02 h in Kazakhstan (UTC+5).
     - cron: '0 */3 * * *'
+    # 19:05 UTC = 00:05 in Kazakhstan: «Сегодня» on the forecast pages switches right after local midnight.
+    - cron: '5 19 * * *'
   workflow_dispatch:
 
 permissions:
@@ -75,12 +81,15 @@ jobs:
           PUBLIC_YM_ID: ${{ vars.PUBLIC_YM_ID }}
 
       - name: JS budget of the built pages
+        if: github.event_name != 'schedule'
         run: npx vitest run tests/unit/budget.test.ts
 
       - name: Lighthouse (mobile, ≥ 0.9 in every category)
+        if: github.event_name != 'schedule'
         run: npx --yes @lhci/cli@0.16.1 autorun
 
       - name: Broken links
+        if: github.event_name != 'schedule'
         uses: lycheeverse/lychee-action@v2
         with:
           args: --offline --no-progress --root-dir ${{ github.workspace }}/dist/client 'dist/client/**/*.html'

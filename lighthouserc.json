@@ -5,11 +5,11 @@
       "startServerReadyPattern": "4321",
       "startServerReadyTimeout": 120000,
       "url": [
-        "http://localhost:4321/",
-        "http://localhost:4321/zaprety/",
-        "http://localhost:4321/zaprety/karagandinskaya-oblast/",
-        "http://localhost:4321/klev/karaganda/",
-        "http://localhost:4321/kk/"
+        "http://127.0.0.1:4321/",
+        "http://127.0.0.1:4321/zaprety/",
+        "http://127.0.0.1:4321/zaprety/karagandinskaya-oblast/",
+        "http://127.0.0.1:4321/klev/karaganda/",
+        "http://127.0.0.1:4321/kk/"
       ],
       "numberOfRuns": 3,
       "settings": {

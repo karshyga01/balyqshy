@@ -1,6 +1,7 @@
-// Security headers (spec §6.9). Static pages get them from public/_headers (Cloudflare static assets);
-// responses the Worker renders (/keystatic, /api/keystatic, the 404 for unknown URLs) get them from
-// src/middleware.ts, because Cloudflare never applies _headers to Worker responses.
+// Security headers (spec §6.9). Static files get them from public/_headers (Cloudflare static assets). That
+// includes the 404 page: for an unknown URL the Worker fetches the prerendered 404.html through the ASSETS
+// binding and passes its headers on. Responses the Worker renders itself (/keystatic, /api/keystatic) get
+// them from src/middleware.ts, because Cloudflare does not apply _headers to those.
 // tests/unit/headers.test.ts checks that public/_headers equals SECURITY_HEADERS.
 
 /**

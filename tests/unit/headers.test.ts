@@ -1,6 +1,7 @@
-// Security headers (spec §6.9): public/_headers serves static pages; src/middleware.ts sets the same
-// headers on responses the Worker renders (/keystatic, /api/keystatic, unknown URLs), because
-// Cloudflare does not apply _headers to Worker responses.
+// Security headers (spec §6.9): public/_headers serves static files, including the prerendered 404 page
+// the Worker returns for unknown URLs (checked on a real response in tests/e2e/seo.spec.ts);
+// src/middleware.ts sets the same headers on responses the Worker renders (/keystatic, /api/keystatic),
+// because Cloudflare does not apply _headers to those.
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import {

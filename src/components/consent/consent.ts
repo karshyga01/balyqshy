@@ -66,3 +66,18 @@ export function clearMetrikaCookies(doc: { cookie: string; location: { hostname:
     for (const domain of domains) doc.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domain}`;
   }
 }
+
+/** Deletes Metrika's localStorage keys (_ym_uid, _ym<id>_lastHit, _ym_retryReqs, …); storage errors are ignored. */
+export function clearMetrikaStorage(storage: () => Pick<Storage, 'length' | 'key' | 'removeItem'>): void {
+  try {
+    const s = storage();
+    const names: string[] = [];
+    for (let i = 0; i < s.length; i++) {
+      const name = s.key(i);
+      if (name?.startsWith('_ym')) names.push(name);
+    }
+    for (const name of names) s.removeItem(name);
+  } catch {
+    // Storage blocked: nothing Metrika could have written there either.
+  }
+}

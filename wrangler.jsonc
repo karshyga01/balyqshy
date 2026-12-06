@@ -9,7 +9,8 @@
   "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-12-01",
   // Static pages, OG images, fonts and scripts: the client build output. Requests that match no file
-  // (the Keystatic admin, unknown URLs → 404 page) go to the Worker.
+  // go to the Worker: the Keystatic admin, and unknown URLs, for which it returns 404.html from these
+  // assets (with the public/_headers headers) and status 404.
   "assets": {
     "binding": "ASSETS",
     "directory": "./dist/client"

@@ -1,6 +1,7 @@
-# Security headers of every static file (spec §6.9). Cloudflare applies this file only to static assets;
-# responses the Worker renders (/keystatic, /api/keystatic, the 404 for unknown URLs) get the same headers,
-# and the admin its own looser CSP, from src/middleware.ts. The values come from src/lib/security/headers.ts
+# Security headers of every static file (spec §6.9). Cloudflare applies this file to static-asset responses,
+# including the prerendered 404.html: for an unknown URL the Worker fetches that file through the ASSETS
+# binding and returns it with status 404 and these headers. Responses the Worker renders itself
+# (/keystatic, /api/keystatic) get the same headers, and the admin its own looser CSP, from src/middleware.ts. The values come from src/lib/security/headers.ts
 # (tests/unit/headers.test.ts keeps both equal). No Cache-Control here: the Cloudflare adapter adds an
 # immutable rule for /_astro/* at build time only when no rule here sets Cache-Control for it.
 /*

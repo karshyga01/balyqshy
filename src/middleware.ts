@@ -1,6 +1,8 @@
 // Security headers on responses the Cloudflare Worker renders at request time: the Keystatic admin
-// (/keystatic, /api/keystatic) and the 404 page for unknown URLs. Static pages get the same headers from
-// public/_headers; Cloudflare does not apply that file to Worker responses.
+// (/keystatic, /api/keystatic). Static pages get the same headers from public/_headers; Cloudflare does not
+// apply that file to responses the Worker renders. The 404 page is prerendered: for an unknown URL Astro
+// fetches 404.html through the ASSETS binding (headers from public/_headers) without running this
+// middleware; tests/e2e/seo.spec.ts checks the headers of a real 404 response.
 import { defineMiddleware } from 'astro:middleware';
 import { isAdminPath, securityHeadersFor, withScriptHashes } from './lib/security/headers';
 
