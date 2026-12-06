@@ -31,13 +31,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Refuse test settings
-        run: |
-          if [ -n "${BALYQSHY_TEST:-}" ] || [ -n "${BALYQSHY_MET_FIXTURE:-}" ]; then
-            echo "::error::BALYQSHY_TEST / BALYQSHY_MET_FIXTURE заданы: тестовую сборку нельзя выкладывать на сайт."
-            exit 1
-          fi
-
       - name: Check deploy settings
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -95,6 +88,9 @@ jobs:
           args: --offline --no-progress --root-dir ${{ github.workspace }}/dist/client 'dist/client/**/*.html'
           fail: true
 
+      # The real protection against publishing fake data: a test build (BALYQSHY_TEST / BALYQSHY_MET_FIXTURE)
+      # leaves a marker file in dist/, and the guard refuses it (proved on a fixture build in ci.yml). It also
+      # refuses if either variable is set for this step.
       - name: Refuse a test build
         run: node scripts/deploy-guard.mjs dist
 

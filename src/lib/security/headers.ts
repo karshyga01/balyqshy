@@ -29,12 +29,16 @@ const csp = (directives: Record<string, string[]>) =>
     .map(([name, sources]) => [name, ...sources].join(' '))
     .join('; ');
 
-/** CSP of every public page: no inline scripts (islands are external files), no eval. */
+/**
+ * CSP of every public page: no inline scripts (islands are external files), no eval.
+ * connect-src has no https://api.github.com, although the brief listed it for /*: only the Keystatic admin
+ * talks to GitHub, and it has its own policy (ADMIN_CSP, set by src/middleware.ts). Public pages never need it.
+ */
 export const PUBLIC_CSP = csp({
   'default-src': ["'self'"],
   'script-src': ["'self'", ...MC, 'https://yastatic.net'],
   'img-src': ["'self'", 'data:', ...MC],
-  'connect-src': ["'self'", ...MC, ...MC_WSS, ...WEBVISOR, 'https://api.github.com'],
+  'connect-src': ["'self'", ...MC, ...MC_WSS, ...WEBVISOR],
   'frame-src': [...MC, ...WEBVISOR.filter((h) => h.startsWith('https:'))],
   'style-src': ["'self'", "'unsafe-inline'"],
   'frame-ancestors': METRIKA_UI,

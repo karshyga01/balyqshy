@@ -2,7 +2,7 @@
 // so the sitemap can never disagree with the pages (kk slugs differ from ru ones; ru-only articles
 // have no kk link).
 import { describe, expect, test } from 'vitest';
-import { hreflangLinks, htmlFileForUrl, keepInSitemap } from '../../src/integrations/sitemap-hreflang.mjs';
+import { hreflangLinks, htmlFileForUrl, isNoindex, keepInSitemap } from '../../src/integrations/sitemap-hreflang.mjs';
 
 describe('hreflangLinks', () => {
   test('reads alternates in page order, in the sitemap item format', () => {
@@ -39,4 +39,11 @@ test('sitemap filter: no admin, API, OG images or 404', () => {
   ]) {
     expect(keepInSitemap(u), u).toBe(false);
   }
+});
+
+test('noindex pages (e.g. an empty article index) are recognised and left out of the sitemap', () => {
+  expect(isNoindex('<head><meta name="robots" content="noindex"><title>x</title></head>')).toBe(true);
+  expect(isNoindex('<meta charset="utf-8"><meta content="noindex, follow" name="robots" />')).toBe(true);
+  expect(isNoindex('<meta name="description" content="noindex is a word here"><link rel="canonical" href="/">')).toBe(false);
+  expect(isNoindex('<meta name="robots" content="index, follow">')).toBe(false);
 });

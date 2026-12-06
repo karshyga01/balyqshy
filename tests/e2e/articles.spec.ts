@@ -155,6 +155,34 @@ test('empty kk index still builds with an intro and a friendly empty state', asy
   await expect(empty.locator('a[href="/kk/qabu/"]')).toHaveCount(1);
 });
 
+test('an index without published articles is noindex and out of the sitemap; indexes with articles are indexed', async ({
+  page,
+  request,
+}) => {
+  // Fixtures: /kk/erezheler/ has no published kk rules; the other three indexes have articles.
+  await page.goto('/kk/erezheler/');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+  for (const path of ['/pravila/', '/gaidy/', '/kk/nusqaulyqtar/']) {
+    await page.goto(path);
+    await expect(page.locator('meta[name="robots"]'), path).toHaveCount(0);
+    await expect(page.locator('link[rel="canonical"]'), path).toHaveAttribute('href', `${SITE}${path}`);
+  }
+  // hreflang never points at the empty kk index.
+  await page.goto('/pravila/');
+  await expect(hreflang(page, 'kk-KZ')).toHaveCount(0);
+  await expect(hreflang(page, 'ru-KZ')).toHaveAttribute('href', `${SITE}/pravila/`);
+  // The language switch still leads there (friendly empty state).
+  await expect(page.locator('header a[hreflang="kk"]')).toHaveAttribute('href', '/kk/erezheler/');
+
+  const index = await (await request.get('/sitemap-index.xml')).text();
+  const files = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+  const xml = (await Promise.all(files.map(async (f) => (await request.get(f)).text()))).join('\n');
+  expect(xml).not.toContain(`<loc>${SITE}/kk/erezheler/</loc>`);
+  expect(xml).not.toContain(`href="${SITE}/kk/erezheler/"`);
+  for (const path of ['/pravila/', '/gaidy/', '/kk/nusqaulyqtar/']) expect(xml, path).toContain(`<loc>${SITE}${path}</loc>`);
+});
+
 test('article pages ship no client JS', async ({ page }) => {
   for (const path of [RULE, GUIDE_KK, '/gaidy/', '/kk/erezheler/']) {
     await page.goto(path);

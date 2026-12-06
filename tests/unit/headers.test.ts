@@ -69,14 +69,18 @@ describe('public/_headers', () => {
     expect(d.get('default-src')).toEqual(["'self'"]);
   });
 
-  test('CSP keeps every source of the brief (plus only Yandex Metrika hosts)', () => {
+  test('CSP keeps every source of the brief (plus only Yandex Metrika hosts), minus the admin-only GitHub API', () => {
     const d = parseCsp(header('content-security-policy')[0]);
+    // Narrowed on purpose (final review, M-5): api.github.com is for the Keystatic admin only (ADMIN_CSP);
+    // public pages never call it, so it is left out of the public policy.
+    const ADMIN_ONLY = ['https://api.github.com'];
+    expect(d.get('connect-src')).not.toContain('https://api.github.com');
     const brief = parseCsp(
       "default-src 'self'; script-src 'self' https://mc.yandex.ru https://yastatic.net; img-src 'self' data: https://mc.yandex.ru; connect-src 'self' https://mc.yandex.ru https://api.github.com; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'",
     );
     for (const [name, sources] of brief) {
       if (name === 'frame-ancestors') continue; // Metrika's map overlays need its own hosts (see headers.ts).
-      for (const s of sources) expect(d.get(name), `${name} ${s}`).toContain(s);
+      for (const s of sources) if (!ADMIN_ONLY.includes(s)) expect(d.get(name), `${name} ${s}`).toContain(s);
     }
     for (const [name, sources] of d) {
       for (const s of sources) {

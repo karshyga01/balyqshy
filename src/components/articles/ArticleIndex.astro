@@ -1,7 +1,9 @@
 ---
 // Section index (/pravila/, /gaidy/ and their kk twins): intro and the published articles of the section in
 // this language, newest first. Both languages always build, even with no articles (friendly empty state):
-// the RU | KZ switch of an untranslated article leads here.
+// the RU | KZ switch of an untranslated article leads here. An empty index is noindex and stays out of the
+// sitemap (spec §6.2: no empty pages in the index; the sitemap skips noindex pages), and hreflang pairs only
+// indexes that have articles.
 import { t } from '../../i18n';
 import { localizedPath, sectionRoute } from '../../i18n/routes';
 import { articlePath, sectionIndexPath } from '../../lib/articles/links';
@@ -31,6 +33,8 @@ const TEXT = {
 const text = TEXT[key];
 
 const paths = { ru: sectionIndexPath(section, 'ru'), kk: sectionIndexPath(section, 'kk') };
+const empty = items.length === 0;
+const alternates = otherHasArticles ? paths : { [lang]: paths[lang] };
 const crumbs: Crumb[] = [
   { name: t(lang, 'crumbs.home'), path: localizedPath('home', lang) },
   { name: t(lang, text.nav), path: paths[lang] },
@@ -43,9 +47,10 @@ const title = t(lang, text.h1);
   lang={lang}
   title={title}
   description={t(lang, text.description)}
-  alternates={paths}
+  alternates={alternates}
   langSwitch={paths}
   jsonLd={[breadcrumbList(crumbs, site)]}
+  noindex={empty}
 >
   <Breadcrumbs lang={lang} crumbs={crumbs} />
   <div class="wrap">

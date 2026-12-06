@@ -28,6 +28,18 @@ export function htmlFileForUrl(url, clientDir) {
   return `${clientDir}${path}index.html`;
 }
 
+/**
+ * True when the built page asks not to be indexed (<meta name="robots" content="noindex">), e.g. an article
+ * section index with no published article yet (spec §6.2). Such pages never go into the sitemap.
+ * @param {string} html
+ */
+export function isNoindex(html) {
+  for (const [tag] of html.matchAll(/<meta\b[^>]*>/g)) {
+    if (/\bname="robots"/.test(tag) && /\bcontent="[^"]*\bnoindex\b/.test(tag)) return true;
+  }
+  return false;
+}
+
 /** Pages only: no admin, API, OG images, 404. */
 export function keepInSitemap(url) {
   const path = new URL(url).pathname;
@@ -56,7 +68,10 @@ export function hreflangSitemap() {
       filter: keepInSitemap,
       serialize(item) {
         if (!clientDir) throw new Error('sitemap-hreflang: build output dir unknown');
-        item.links = hreflangLinks(readFileSync(htmlFileForUrl(item.url, clientDir), 'utf8'));
+        const html = readFileSync(htmlFileForUrl(item.url, clientDir), 'utf8');
+        // Returning undefined leaves the URL out of the sitemap.
+        if (isNoindex(html)) return undefined;
+        item.links = hreflangLinks(html);
         return item;
       },
     }),
