@@ -120,7 +120,29 @@ describe('getForecast', () => {
     expect(r).toMatchObject({ stale: false });
   });
 
-  test('precipitation: next_1_hours, else next_6_hours/6, else 0; skips incomplete points', async () => {
+  test('precipitation per point step: next_1_hours, else next_6_hours share up to the next point, else 0', async () => {
+    const mk = (time: string, next: object) => ({
+      time,
+      data: { instant: { details: { air_pressure_at_sea_level: 1000, wind_speed: 3, air_temperature: 5 } }, ...next },
+    });
+    const p1 = (v: number) => ({ next_1_hours: { details: { precipitation_amount: v } }, next_6_hours: { details: { precipitation_amount: 99 } } });
+    const p6 = (v: number) => ({ next_6_hours: { details: { precipitation_amount: v } } });
+    const body = {
+      properties: {
+        timeseries: [
+          mk('2026-12-06T10:00:00Z', p1(0.2)), // hourly: own hour only, never next_6_hours
+          mk('2026-12-06T11:00:00Z', p1(0.3)),
+          mk('2026-12-06T12:00:00Z', p6(1.8)), // 6-hourly from here: the whole 6 h amount
+          mk('2026-12-06T18:00:00Z', p6(2.4)), // last point: the whole 6 h amount
+        ],
+      },
+    };
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify(body), { status: 200 }));
+    const r = await getForecast(49.8019, 73.1021, { fetchImpl, cacheDir: dir, now: NOW });
+    expect(r!.points.map((p) => p.precipMm)).toEqual([0.2, 0.3, 1.8, 2.4]);
+  });
+
+  test('precipitation: next_6_hours on a point followed 1 h later counts 1/6; skips incomplete points', async () => {
     const mk = (time: string, details: object | null, next: object) => ({
       time,
       data: { instant: { details: details ?? {} }, ...next },

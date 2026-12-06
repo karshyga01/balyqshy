@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import type { HourPoint } from '../../src/lib/weather/met';
+import { kzDateOf } from '../../src/lib/dates';
+import { parseBody, type HourPoint } from '../../src/lib/weather/met';
 import { toDays } from '../../src/lib/weather/days';
 
 const pt = (time: string, over: Partial<HourPoint> = {}): HourPoint => ({
@@ -31,6 +33,23 @@ describe('toDays', () => {
   test('drops days with < 4 points', () => {
     const days = toDays([...hours('2027-01-10', 3), ...hours('2027-01-12', 4)]);
     expect(days.map((d) => d.date)).toEqual(['2027-01-12']);
+  });
+
+  test('fixture: precipSum of every day = Σ next_1_hours (hourly) or next_6_hours (6-hourly) amounts', () => {
+    const raw = JSON.parse(readFileSync('tests/fixtures/met-karaganda.json', 'utf8'));
+    const expected = new Map<string, number>();
+    for (const i of raw.properties.timeseries) {
+      const amount = i.data.next_1_hours?.details?.precipitation_amount ?? i.data.next_6_hours?.details?.precipitation_amount;
+      if (amount === undefined) continue;
+      const d = kzDateOf(i.time);
+      expected.set(d, (expected.get(d) ?? 0) + amount);
+    }
+    const days = toDays(parseBody(raw));
+    // 2026-12-10 (Almaty) is fully 6-hourly: 0 + 0 + 0.1 + 2 mm.
+    expect(days.find((d) => d.date === '2026-12-10')?.precipSum).toBeCloseTo(2.1, 6);
+    // 2026-12-08 has the hourly → 6-hourly boundary.
+    expect(days.find((d) => d.date === '2026-12-08')).toBeDefined();
+    for (const d of days) expect(d.precipSum, d.date).toBeCloseTo(expected.get(d.date)!, 6);
   });
 
   test('precipSum sums hours', () => {

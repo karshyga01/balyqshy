@@ -34,6 +34,9 @@ export const TEMP_TIERS: Tier[] = [
   { max: Infinity, score: 0.3 },
 ];
 
+/** Temperature score when there is neither a previous nor a next day to compare with. */
+export const TEMP_UNKNOWN_SCORE = 0.6;
+
 /** Daily precipitation, mm */
 export const PRECIP_TIERS: Tier[] = [
   { max: 2, score: 1.0 },

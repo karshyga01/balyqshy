@@ -34,7 +34,7 @@ test('city page shows 5 days with stars and updated time', async ({ page }) => {
   await expect(page.locator('[data-forecast="unavailable"]')).toHaveCount(0);
 
   // Today's score is stated in text, not only by the glints.
-  await expect(page.locator('[data-forecast="today"]')).toContainText(/из 5/);
+  await expect(page.locator('[data-forecast="headline"]')).toHaveText(/^Сегодня: [1-5] из 5$/);
 });
 
 test('shows MET attribution and "это ориентир" note', async ({ page }) => {

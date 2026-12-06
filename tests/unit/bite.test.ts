@@ -75,13 +75,35 @@ describe('scoreDay', () => {
     expect(scoreDay(mk({ dp: -4 })).components.pressure).toBe(0.4);
     expect(scoreDay(mk({ dp: -3.9 })).components.pressure).toBe(0.6);
   });
-  test('without prevDay uses pressureLast - pressureFirst and temp 1.0', () => {
+  test('without prevDay and nextDay uses pressureLast - pressureFirst and temp 0.6', () => {
     const input = mk({ noPrev: true, dT: 50 });
     input.day.pressureFirst = 1010;
     input.day.pressureLast = 1000;
     const r = scoreDay(input);
     expect(r.components.pressure).toBe(0.2);
-    expect(r.components.temp).toBe(1);
+    expect(r.components.temp).toBe(0.6);
+  });
+  test('without prevDay the 24 h trend comes from nextDay', () => {
+    const input = mk({ noPrev: true });
+    input.day = day('2027-01-10', 1000, 10, 3, 0);
+    input.nextDay = day('2027-01-11', 995, 14.5, 3, 0); // Δp −5 (fast fall), ΔT 4.5
+    const r = scoreDay(input);
+    expect(r.components.pressure).toBe(0.4);
+    expect(r.components.temp).toBe(0.6);
+    expect(r.pressureDelta).toBe(-5);
+  });
+  test('first day with a stable day itself but a big pressure drop next day scores below 5', () => {
+    const stable = { ...mk({ noPrev: true }), day: day('2027-01-10', 1020, -10, 3, 0) };
+    expect(scoreDay(stable).stars).toBe(5); // the day alone looks perfect
+    const r = scoreDay({ ...stable, nextDay: day('2027-01-11', 1010, -10, 3, 0) });
+    expect(r.components.pressure).toBe(0.2);
+    expect(r.stars).toBeLessThan(5);
+    expect(r.reasonKey).toBe('bite.reason.pressure');
+  });
+  test('prevDay wins over nextDay', () => {
+    const input = mk({ dp: 1, dT: 1 });
+    const withNext = scoreDay({ ...input, nextDay: day('2027-01-11', 980, 30, 3, 0) });
+    expect(withNext).toEqual(scoreDay(input));
   });
   test('wind thresholds', () => {
     const w = (v: number) => scoreDay(mk({ wind: v })).components.wind;

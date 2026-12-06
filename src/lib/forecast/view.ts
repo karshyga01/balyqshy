@@ -2,7 +2,6 @@
 import { t, type DictKey } from '../../i18n';
 import { kzDateOf, kzTimeOf } from '../dates';
 import type { City, ISODate, Lang } from '../types';
-import { toDays } from '../weather/days';
 import type { MetResult } from '../weather/met';
 import { computeDays } from './compute';
 
@@ -40,11 +39,9 @@ export function buildForecastView(met: MetResult | null, city: City, lang: Lang,
   const scored = computeDays(met, city, now);
   if (!met || scored.length === 0) return { available: false, stale: met?.stale ?? false, days: [], attribution };
 
-  const series = toDays(met.points);
-
   const days = scored.map((d): ForecastDayView => {
-    const prev = series[series.findIndex((x) => x.date === d.date) - 1];
-    const delta = prev ? d.pressureMean - prev.pressureMean : d.pressureLast - d.pressureFirst;
+    // The same trend the score uses, so «падает» and the pressure score never disagree.
+    const delta = d.bite.pressureDelta;
     return {
       date: d.date,
       weekday: t(lang, `weekday.${new Date(`${d.date}T12:00:00+05:00`).getUTCDay()}` as DictKey),
@@ -72,4 +69,13 @@ export function buildForecastView(met: MetResult | null, city: City, lang: Lang,
     days,
     attribution,
   };
+}
+
+/** How a headline day is named: «Сегодня», «Завтра» or 'DD.MM' (see headlineDay in compute.ts). */
+export function headlineWhen(lang: Lang, date: ISODate, when: 'today' | 'tomorrow' | 'later'): string {
+  if (when === 'later') {
+    const [, mm, dd] = date.split('-');
+    return `${dd}.${mm}`;
+  }
+  return t(lang, when === 'today' ? 'forecast.when.today' : 'forecast.when.tomorrow');
 }

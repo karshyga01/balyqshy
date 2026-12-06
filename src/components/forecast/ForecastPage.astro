@@ -6,8 +6,9 @@ import { t } from '../../i18n';
 import { localizedPath } from '../../i18n/routes';
 import type { BanRegionData } from '../../lib/bans/load';
 import { todayInKz } from '../../lib/dates';
+import { headlineDay } from '../../lib/forecast/compute';
 import { forecastNow, loadCityForecast } from '../../lib/forecast/load';
-import { buildForecastView } from '../../lib/forecast/view';
+import { buildForecastView, headlineWhen } from '../../lib/forecast/view';
 import { breadcrumbList, type Crumb } from '../../lib/jsonld';
 import type { City, Lang } from '../../lib/types';
 import Base from '../../layouts/Base.astro';
@@ -31,7 +32,10 @@ const now = forecastNow();
 const { met } = await loadCityForecast(city, now);
 const view = buildForecastView(met, city, lang, now);
 const todayDate = todayInKz(now);
-const today = view.days.find((d) => d.date === todayDate);
+// Today, or the first forecast day late in the evening (then marked «Завтра» in the hero).
+const headline = headlineDay(view.days, todayDate);
+const top = headline?.day;
+const topWhen = headline && headlineWhen(lang, headline.day.date, headline.when);
 
 const waters = await Promise.all(
   city.nearbyWaters.map(async (id) => {
@@ -61,23 +65,26 @@ const title = t(lang, 'forecast.h1', { city: headingCity });
   jsonLd={[breadcrumbList(crumbs, Astro.site ?? new URL('https://balyqshy.com'))]}
 >
   <Breadcrumbs lang={lang} crumbs={crumbs} />
-  <SkyHero glints={today?.stars} labelledby="h-forecast">
+  <SkyHero glints={top?.stars} labelledby="h-forecast">
     <h1 id="h-forecast">{title}</h1>
     {
-      today && (
+      top && (
         <>
-          <p class="verdict">{today.label}</p>
-          <p class="reason">{today.reason}</p>
+          <p class="verdict">
+            {headline.when !== 'today' && <span class="when">{topWhen}</span>}
+            {top.label}
+          </p>
+          <p class="reason">{top.reason}</p>
           <p class="best">
-            {t(lang, 'forecast.best')}: <b>{today.bestWindows[0]}</b>, <b>{today.bestWindows[1]}</b>
+            {t(lang, 'forecast.best')}: <b>{top.bestWindows[0]}</b>, <b>{top.bestWindows[1]}</b>
           </p>
         </>
       )
     }
     {
-      today && (
-        <p slot="score" data-forecast="today">
-          {t(lang, 'forecast.today', { stars: today.stars })}
+      top && (
+        <p slot="score" data-forecast="headline">
+          {t(lang, 'forecast.score', { day: topWhen!, stars: top.stars })}
         </p>
       )
     }
@@ -162,6 +169,16 @@ const title = t(lang, 'forecast.h1', { city: headingCity });
     margin-top: 14px;
     font-size: var(--text-20);
     font-weight: 650;
+  }
+  .when {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 1px 10px;
+    border-radius: var(--r-pill);
+    background: rgba(232, 214, 179, 0.16);
+    color: var(--sand);
+    font-size: var(--text-13);
+    vertical-align: 3px;
   }
   .reason {
     margin-top: 4px;

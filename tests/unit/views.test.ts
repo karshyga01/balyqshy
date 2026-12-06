@@ -4,7 +4,12 @@ import { BAN_VIEW_KEYS, buildBanView, createBanView } from '../../src/lib/bans/v
 import { buildBanFaq } from '../../src/lib/bans/faq';
 import { getBanStatus } from '../../src/lib/bans/status';
 import { dictionaries, fill, type DictKey } from '../../src/i18n';
-import { computeDays } from '../../src/lib/forecast/compute';
+import { sunMoon } from '../../src/lib/bite/astro';
+import { scoreDay } from '../../src/lib/bite/score';
+import { todayInKz } from '../../src/lib/dates';
+import { computeDays, headlineDay } from '../../src/lib/forecast/compute';
+import { toDays } from '../../src/lib/weather/days';
+import { parseBody } from '../../src/lib/weather/met';
 import { buildForecastView } from '../../src/lib/forecast/view';
 import type { BanRecord, City, Region } from '../../src/lib/types';
 import { period, record, rec2026, recs, source } from '../fixtures/bans';
@@ -284,5 +289,51 @@ describe('forecast views', () => {
     expect(d.weekday).toBe('Понедельник');
     expect(buildForecastView(met, city, 'kk', now).days[0].weekday).toBe('Дүйсенбі');
     expect(buildForecastView(met, city, 'kk', now).days[0].label).toMatch(/Қабу/);
+  });
+});
+
+describe('first forecast day and headline day', () => {
+  const raw = JSON.parse(readFileSync('tests/fixtures/met-karaganda.json', 'utf8'));
+  const points = parseBody(raw);
+  const met = { points, fetchedAt: '2026-12-05T23:19:32Z', stale: false };
+
+  test('first day without a previous day takes its 24 h trend from the next day', () => {
+    const days = computeDays(met, city, new Date('2026-12-06T06:00:00Z'));
+    const all = toDays(points);
+    expect(days[0].date).toBe(all[0].date);
+    const astro = sunMoon(all[0].date, city.lat, city.lon);
+    expect(days[0].bite).toEqual(scoreDay({ day: all[0], nextDay: all[1], ...astro }));
+    // Later days keep using the previous day.
+    const astro1 = sunMoon(all[1].date, city.lat, city.lon);
+    expect(days[1].bite).toEqual(scoreDay({ day: all[1], prevDay: all[0], ...astro1 }));
+  });
+
+  test('pressure trend shown for the first day is the trend the score used (next day)', () => {
+    const all = toDays(points);
+    const v = buildForecastView(met, city, 'ru', new Date('2026-12-06T06:00:00Z'));
+    const delta = all[1].pressureMean - all[0].pressureMean;
+    expect(v.days[0].pressureTrend).toBe(delta > 1 ? 'up' : delta < -1 ? 'down' : 'flat');
+    expect(computeDays(met, city, new Date('2026-12-06T06:00:00Z'))[0].bite.pressureDelta).toBeCloseTo(delta, 9);
+  });
+
+  test('headlineDay: today when present', () => {
+    const days = [{ date: '2026-12-06' }, { date: '2026-12-07' }];
+    expect(headlineDay(days, '2026-12-06')).toEqual({ day: days[0], when: 'today' });
+  });
+
+  test('headlineDay: tomorrow, later, none', () => {
+    const days = [{ date: '2026-12-07' }, { date: '2026-12-08' }];
+    expect(headlineDay(days, '2026-12-06')).toEqual({ day: days[0], when: 'tomorrow' });
+    expect(headlineDay(days, '2026-12-05')).toEqual({ day: days[0], when: 'later' });
+    expect(headlineDay([{ date: '2027-01-01' }], '2026-12-31')).toMatchObject({ when: 'tomorrow' });
+    expect(headlineDay([], '2026-12-06')).toBeUndefined();
+  });
+
+  test('late-evening build (23:30 Almaty, MET data from 21:00): today is dropped, tomorrow headlines', () => {
+    const now = new Date('2026-12-06T18:30:00Z');
+    const fromNine = { ...met, points: points.filter((p) => p.time >= '2026-12-06T16:00:00Z') };
+    const days = computeDays(fromNine, city, now);
+    expect(days[0].date).toBe('2026-12-07');
+    expect(headlineDay(days, todayInKz(now))).toMatchObject({ day: { date: '2026-12-07' }, when: 'tomorrow' });
   });
 });

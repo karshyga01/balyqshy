@@ -9,6 +9,7 @@
 //   {where}    — region or city in the locative (Region/City.nameIn), e.g. «в Карагандинской области», «в Караганде»
 //   {city}     — city as a forecast heading needs it: ru — locative «в Караганде», kk — nominative «Қарағанды»
 //   {stars}    — bite score 1–5
+//   {day}      — «Сегодня», «Завтра» or a date «08.12»
 //   {value}    — number already formatted for display, e.g. «−4,5»
 //   {weight}, {min}, {max}, {riseBefore}, {riseAfter}, {setBefore}, {setAfter} — bite heuristic settings (weights.ts)
 export const ru = {
@@ -133,7 +134,9 @@ export const ru = {
     'Прогноз клёва на 5 дней для 20 городов Казахстана: оценка от 1 до 5, давление, ветер и луна по данным MET Norway.',
   'forecast.index.lead': 'Выберите город. Рядом — оценка клёва на сегодня.',
   'forecast.index.noData': 'нет прогноза',
-  'forecast.today': 'Сегодня: {stars} из 5',
+  'forecast.score': '{day}: {stars} из 5',
+  'forecast.when.today': 'Сегодня',
+  'forecast.when.tomorrow': 'Завтра',
   'forecast.days.title': 'Клёв на 5 дней',
   'forecast.best': 'Лучшее время',
   'forecast.temp': 'Воздух',

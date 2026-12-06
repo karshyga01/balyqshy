@@ -7,6 +7,8 @@ export type Component = 'pressure' | 'wind' | 'temp' | 'precip' | 'moon';
 export interface BiteInput {
   day: DayWeather;
   prevDay?: DayWeather;
+  /** Used for the 24 h trend only when there is no prevDay (MET data starts at the current hour). */
+  nextDay?: DayWeather;
   moonPhase: number;
   sunrise: Date;
   sunset: Date;
@@ -17,6 +19,8 @@ export interface BiteResult {
   total: number;
   components: Record<Component, number>;
   bestWindows: { from: string; to: string }[];
+  /** Δp (hPa) used for the pressure score: the 24 h trend, or the in-day change without neighbours. */
+  pressureDelta: number;
   reasonKey: string;
 }
 
@@ -34,13 +38,19 @@ function window(at: Date, [from, to]: [number, number]) {
   };
 }
 
-export function scoreDay({ day, prevDay, moonPhase, sunrise, sunset }: BiteInput): BiteResult {
-  const dp = prevDay ? day.pressureMean - prevDay.pressureMean : day.pressureLast - day.pressureFirst;
+export function scoreDay({ day, prevDay, nextDay, moonPhase, sunrise, sunset }: BiteInput): BiteResult {
+  // 24 h trend: previous day → this day; without it, this day → next day; without both, within the day.
+  const dp = prevDay
+    ? day.pressureMean - prevDay.pressureMean
+    : nextDay
+      ? nextDay.pressureMean - day.pressureMean
+      : day.pressureLast - day.pressureFirst;
   let pressure = tier(Math.abs(dp), W.PRESSURE_TIERS);
   if (dp <= W.PRESSURE_FALL_LIMIT) pressure = Math.min(pressure, W.PRESSURE_FALL_CAP);
 
   const wind = day.windMax < W.WIND_CALM ? W.WIND_CALM_SCORE : tier(day.windMax, W.WIND_TIERS);
-  const temp = prevDay ? tier(Math.abs(day.tempMean - prevDay.tempMean), W.TEMP_TIERS) : 1.0;
+  const other = prevDay ?? nextDay;
+  const temp = other ? tier(Math.abs(day.tempMean - other.tempMean), W.TEMP_TIERS) : W.TEMP_UNKNOWN_SCORE;
   const precip = tier(day.precipSum, W.PRECIP_TIERS);
   const moon = W.MOON_BASE + W.MOON_AMPLITUDE * Math.abs(Math.cos(2 * Math.PI * moonPhase));
 
@@ -58,6 +68,7 @@ export function scoreDay({ day, prevDay, moonPhase, sunrise, sunset }: BiteInput
     total,
     components,
     bestWindows: [window(sunrise, W.SUNRISE_WINDOW_H), window(sunset, W.SUNSET_WINDOW_H)],
+    pressureDelta: dp,
     reasonKey,
   };
 }

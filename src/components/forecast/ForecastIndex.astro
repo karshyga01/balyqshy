@@ -1,9 +1,12 @@
 ---
 // List of the forecast cities with today's bite score (shared by /klev/ and /kk/qabu/). Static, no client JS.
+// Late in the evening today has no forecast any more: the first day is shown instead, marked «Завтра».
 import { t, type DictKey } from '../../i18n';
 import { localizedPath } from '../../i18n/routes';
 import { todayInKz } from '../../lib/dates';
+import { headlineDay } from '../../lib/forecast/compute';
 import { forecastNow, loadCityForecast } from '../../lib/forecast/load';
+import { headlineWhen } from '../../lib/forecast/view';
 import { breadcrumbList, type Crumb } from '../../lib/jsonld';
 import type { City, Lang } from '../../lib/types';
 import Base from '../../layouts/Base.astro';
@@ -23,12 +26,14 @@ const items = await Promise.all(
     .sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang))
     .map(async (city) => {
       const { days } = await loadCityForecast(city, now);
-      const stars = days.find((d) => d.date === todayDate)?.bite.stars;
+      const headline = headlineDay(days, todayDate);
+      const stars = headline?.day.bite.stars;
       return {
         href: localizedPath('forecast', lang, city.slug[lang]),
         name: city.name[lang],
         stars,
         label: stars ? t(lang, `bite.${stars}` as DictKey) : t(lang, 'forecast.index.noData'),
+        when: headline && headline.when !== 'today' ? headlineWhen(lang, headline.day.date, headline.when) : undefined,
       };
     }),
 );
@@ -59,6 +64,11 @@ const title = t(lang, 'forecast.index.h1');
           <li>
             <a href={i.href}>
               <span class="name">{i.name}</span>
+              {i.when && (
+                <span class="when" data-forecast="when">
+                  {i.when}
+                </span>
+              )}
               {i.stars ? <Stars stars={i.stars} label={i.label} /> : <span class="none">{i.label}</span>}
             </a>
           </li>
@@ -105,6 +115,10 @@ const title = t(lang, 'forecast.index.h1');
   }
   .name {
     margin-right: auto;
+  }
+  .when {
+    color: var(--sand);
+    font-size: var(--text-13);
   }
   .none {
     color: var(--muted);

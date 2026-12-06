@@ -7,6 +7,11 @@ export interface HourPoint {
   pressureHpa: number;
   windMs: number;
   tempC: number;
+  /**
+   * Precipitation from this point until the next point, mm: next_1_hours on hourly points; on 6-hourly
+   * points next_6_hours, prorated if the next point comes sooner than 6 h. Summing a day's points gives
+   * the day's total without double counting.
+   */
   precipMm: number;
 }
 
@@ -29,11 +34,18 @@ const USER_AGENT = 'balyqshy.com/1.0 (+https://balyqshy.com/kontakty)';
 const BASE_URL = 'https://api.met.no/weatherapi/locationforecast/2.0/compact';
 const MIN_CACHE_MS = 3 * 3600_000;
 
-/** MET Locationforecast JSON → hourly points; throws when there is no timeseries. */
+const HOUR_MS = 3600_000;
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+
+/**
+ * MET Locationforecast JSON → points (hourly first, 6-hourly later); throws when there is no timeseries.
+ * Pure function of the body, so cached bodies are simply parsed again: the cache format does not change.
+ */
 export function parseBody(body: unknown): HourPoint[] {
   const series = (body as { properties?: { timeseries?: unknown } })?.properties?.timeseries;
   if (!Array.isArray(series)) throw new Error('MET: no timeseries');
   const points: HourPoint[] = [];
+  const sixHour: (number | undefined)[] = [];
   for (const item of series) {
     const d = item?.data;
     const i = d?.instant?.details;
@@ -44,10 +56,17 @@ export function parseBody(body: unknown): HourPoint[] {
     if (![pressureHpa, windMs, tempC].every((v) => typeof v === 'number' && Number.isFinite(v))) continue;
     const p1 = d?.next_1_hours?.details?.precipitation_amount;
     const p6 = d?.next_6_hours?.details?.precipitation_amount;
-    const precipMm =
-      typeof p1 === 'number' && Number.isFinite(p1) ? p1 : typeof p6 === 'number' && Number.isFinite(p6) ? p6 / 6 : 0;
-    points.push({ time: item.time, pressureHpa, windMs, tempC, precipMm });
+    points.push({ time: item.time, pressureHpa, windMs, tempC, precipMm: finite(p1) ? p1 : 0 });
+    sixHour.push(finite(p1) ? undefined : finite(p6) ? p6 : undefined);
   }
+  // A point without next_1_hours covers the 6 h after it, or less if the next point comes sooner.
+  points.forEach((p, k) => {
+    const p6 = sixHour[k];
+    if (p6 === undefined) return;
+    const next = points[k + 1];
+    const stepH = next ? (Date.parse(next.time) - Date.parse(p.time)) / HOUR_MS : 6;
+    p.precipMm = stepH >= 6 || !(stepH > 0) ? p6 : (p6 * stepH) / 6;
+  });
   return points;
 }
 
