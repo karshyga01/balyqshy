@@ -5,7 +5,7 @@
 import { t } from '../../i18n';
 import { localizedPath, sectionRoute } from '../../i18n/routes';
 import { articlePath, sectionIndexPath } from '../../lib/articles/links';
-import { loadPublishedArticles } from '../../lib/articles/load';
+import { loadSection } from '../../lib/articles/load';
 import { formatDate } from '../../lib/bans/view';
 import { breadcrumbList, type Crumb } from '../../lib/jsonld';
 import { LANGS, type ArticleSection, type Lang } from '../../lib/types';
@@ -19,10 +19,9 @@ interface Props {
 }
 
 const { lang, section } = Astro.props;
-const all = (await loadPublishedArticles()).filter((a) => a.section === section);
-const items = all.filter((a) => a.lang === lang);
+const items = await loadSection(section, lang);
 const other = LANGS.find((l) => l !== lang)!;
-const otherHasArticles = all.some((a) => a.lang === other);
+const otherHasArticles = (await loadSection(section, other)).length > 0;
 
 const key = sectionRoute(section);
 const TEXT = {

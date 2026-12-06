@@ -12,6 +12,7 @@ import {
   parseArticleId,
   type ArticleRef,
 } from '../../src/lib/articles/links';
+import { officialSource } from '../../src/lib/articles/sources';
 import { articleDataSchema } from '../../src/lib/schemas';
 
 const ROOT = join(import.meta.dirname, '../..');
@@ -55,6 +56,21 @@ describe('articleDataSchema', () => {
     for (const { file, data } of frontmatters('src/content/articles')) {
       expect((data as { status: string }).status, file).toBe('draft');
     }
+  });
+
+  test('every real rules article flags the official document its disclaimer names', () => {
+    for (const { file, data } of frontmatters('src/content/articles')) {
+      const a = articleDataSchema.parse(data);
+      if (a.section !== 'pravila') continue;
+      expect(a.sources?.filter((s) => s.official).length, file).toBe(1);
+    }
+  });
+
+  test('source `official` is an optional boolean', () => {
+    const src = { title: 'Закон', url: 'https://adilet.zan.kz/' };
+    expect(articleDataSchema.safeParse({ ...valid, sources: [{ ...src, official: true }] }).success).toBe(true);
+    expect(articleDataSchema.safeParse({ ...valid, sources: [src] }).success).toBe(true);
+    expect(articleDataSchema.safeParse({ ...valid, sources: [{ ...src, official: 'yes' }] }).success).toBe(false);
   });
 
   test('accepts a minimal guide; YAML dates become ISO strings', () => {
@@ -167,6 +183,22 @@ describe('assertUniqueArticles', () => {
     expect(() => assertUniqueArticles([ref({ lang: 'ru', slug: 'a' }), ref({ lang: 'ru', slug: 'b', status: 'draft' })])).toThrow(
       /zimnyaya-rybalka/,
     );
+  });
+});
+
+describe('officialSource', () => {
+  const explainer = { title: 'gov.kz — как получить разрешение', url: 'https://www.gov.kz/situations/230' };
+  const law = { title: 'Правила рыболовства', url: 'https://adilet.zan.kz/rus/docs/V1500010606', official: true };
+  const code = { title: 'КоАП РК', url: 'https://adilet.zan.kz/rus/docs/K1400000235', official: true };
+
+  test('flagged: the first source marked official, wherever it is in the list', () => {
+    expect(officialSource([explainer, law, code])).toBe(law);
+  });
+
+  test('fallback: the first source when none is flagged; undefined without sources', () => {
+    expect(officialSource([explainer, { ...law, official: false }])).toBe(explainer);
+    expect(officialSource([])).toBeUndefined();
+    expect(officialSource(undefined)).toBeUndefined();
   });
 });
 

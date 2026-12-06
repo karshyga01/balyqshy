@@ -6,6 +6,7 @@ import { t } from '../i18n';
 import { localizedPath, sectionRoute } from '../i18n/routes';
 import { articleLinks, articlePath } from '../lib/articles/links';
 import type { Article } from '../lib/articles/load';
+import { officialSource } from '../lib/articles/sources';
 import { formatDate } from '../lib/bans/view';
 import { article as articleLd, breadcrumbList, type Crumb } from '../lib/jsonld';
 import Base from '../layouts/Base.astro';
@@ -44,9 +45,11 @@ const jsonLd = [
 ];
 
 const sources = data.sources ?? [];
-// Rules: «Официальный источник — {doc}» names the article's first source (the schema requires one).
+// Rules: «Официальный источник — {doc}» names the source flagged `official` (see officialSource).
 const disclaimer =
-  section === 'pravila' ? t(lang, 'disclaimer', { doc: sources[0]?.title ?? t(lang, 'ban.doc.unknown') }) : undefined;
+  section === 'pravila'
+    ? t(lang, 'disclaimer', { doc: officialSource(sources)?.title ?? t(lang, 'ban.doc.unknown') })
+    : undefined;
 ---
 
 <Base lang={lang} title={data.title} description={data.description} alternates={alternates} langSwitch={langSwitch} jsonLd={jsonLd}>

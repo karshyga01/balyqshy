@@ -93,6 +93,13 @@ export type ArticleLevel = 'novichok' | 'lyubitel' | 'fishki';
 /** Only 'published' articles are ever built or linked. */
 export type ArticleStatus = 'draft' | 'published';
 
+/** A source an article cites. `official`: the legal document named by the rules disclaimer. */
+export interface ArticleSource {
+  title: string;
+  url: string;
+  official?: boolean;
+}
+
 /**
  * Frontmatter of an article. Data: src/content/articles/<lang>/<slug>.mdoc (language and slug come from the
  * path). Articles in both languages with the same `translationKey` are translations of each other.
@@ -109,5 +116,5 @@ export interface ArticleMeta {
   /** Region ids the article is about. */
   regions?: string[];
   /** Laws and other sources; required for rules. */
-  sources?: { title: string; url: string }[];
+  sources?: ArticleSource[];
 }

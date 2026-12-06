@@ -134,7 +134,8 @@ export const articleDataSchema = z
     updatedAt: z.preprocess((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v), isoDate),
     translationKey: slug,
     regions: z.array(slug).optional(),
-    sources: z.array(z.strictObject({ title: text, url: httpsUrl })).optional(),
+    // `official: true` marks the legal document a rules disclaimer names («Официальный источник — …»).
+    sources: z.array(z.strictObject({ title: text, url: httpsUrl, official: z.boolean().optional() })).optional(),
   })
   .superRefine((a, ctx) => {
     // Spec §6.3: every guide has a level; every rules article links to the laws it explains.

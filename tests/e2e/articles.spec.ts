@@ -31,7 +31,7 @@ test('draft article not built (404)', async ({ page, request }) => {
   }
 });
 
-test('ru-only article: no kk page, no kk hreflang, lang switch → /kk/erezheler/', async ({ page }) => {
+test('ru article with a draft kk translation: ru-only hreflang, lang switch → /kk/erezheler/', async ({ page }) => {
   const res = await page.goto(RULE);
   expect(res?.status()).toBe(200);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
@@ -63,9 +63,9 @@ test('translated pair: hreflang both ways', async ({ page }) => {
 test('pravila article has disclaimer and sources', async ({ page }) => {
   await page.goto(RULE);
   const disclaimer = page.locator('[data-article="disclaimer"]');
-  // {doc} = the article's first source.
+  // {doc} = the source flagged `official: true` (the second one here), not simply the first.
   await expect(disclaimer).toHaveText(
-    'Информация справочная. Официальный источник — Правила безопасности на водоёмах (тест). Проверяйте перед выездом.',
+    'Информация справочная. Официальный источник — Кодекс РК об административных правонарушениях (тест). Проверяйте перед выездом.',
   );
   const sources = page.locator('[data-article="sources"] li');
   await expect(sources).toHaveCount(2);
