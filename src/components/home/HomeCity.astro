@@ -68,8 +68,8 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     padding: 8px 14px 8px 12px;
     border: 1px solid rgba(244, 236, 221, 0.22);
     border-radius: var(--r-pill);
-    background: rgba(8, 42, 49, 0.55);
-    backdrop-filter: blur(6px);
+    /* Opaque instead of backdrop-filter: blur over the hero cost mobile main-thread time. */
+    background: rgba(8, 42, 49, 0.82);
     color: var(--text);
     font-size: var(--text-15);
     cursor: pointer;
