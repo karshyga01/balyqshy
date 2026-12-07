@@ -252,14 +252,14 @@ test.describe('legal pages', () => {
     await expect(page.locator('main')).toContainText('негізінен Ресейде');
   });
 
-  test('contacts page has no fake address while the e-mail is not set', async ({ page }) => {
+  test('contacts page shows the contact e-mail in ru and kk', async ({ page }) => {
     await page.goto('/kontakty/');
     await expect(page.locator('h1')).toHaveText('Контакты');
-    await expect(page.locator('main')).toContainText('Почта для связи скоро появится');
-    await expect(page.locator('main a[href^="mailto:"]')).toHaveCount(0);
+    await expect(page.locator('main a[href="mailto:info@balyqshy.com"]')).toHaveCount(1);
+    await expect(page.locator('main')).not.toContainText('Почта для связи скоро появится');
     await page.goto('/kk/baylanys/');
     await expect(page.locator('h1')).toHaveText('Байланыс');
-    await expect(page.locator('main a[href^="mailto:"]')).toHaveCount(0);
+    await expect(page.locator('main a[href="mailto:info@balyqshy.com"]')).toHaveCount(1);
   });
 });
 
