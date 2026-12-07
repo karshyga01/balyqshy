@@ -1,3 +1,4 @@
+import type { BaitId, FishGroup, FishSeason } from './fish/vocab';
 export type Lang = 'ru' | 'kk';
 export const LANGS: readonly Lang[] = ['ru', 'kk'];
 
@@ -117,4 +118,45 @@ export interface ArticleMeta {
   regions?: string[];
   /** Laws and other sources; required for rules. */
   sources?: ArticleSource[];
+}
+
+/** A source the fish page cites. */
+export interface FishSource {
+  title: string;
+  /** https URL. */
+  url: string;
+}
+
+/**
+ * Fish species of the reference /ryby/. Data: src/data/fish/<id>.yaml; the id (file name) is the page slug
+ * in both languages. Vocabularies (groups, seasons, baits): src/lib/fish/vocab.ts.
+ */
+export interface Fish {
+  id: string;
+  name: L10n;
+  latin: string;
+  group: FishGroup;
+  /** Local Russian names, e.g. «чебак» for roach. */
+  aliases: string[];
+  /** Fully protected in Kazakhstan: the page says «ловить запрещено» and gives no bait advice. */
+  protected: boolean;
+  /** Why it may not be caught; required for protected fish. */
+  protectedNote?: L10n;
+  /** Warning shown on the page of a fish that may be caught (a protected look-alike, poisonous roe…). */
+  caution?: L10n;
+  /** Typical size, short phrase. */
+  size: L10n;
+  /** Where it lives in Kazakhstan (RU text; the KZ page shows basins and water bodies only). */
+  habitat: string;
+  /** Fisheries basin ids, see BASIN_IDS in src/lib/schemas.ts. */
+  basins: string[];
+  /** Water body ids from src/data/waterbodies.yaml. */
+  waterbodies: string[];
+  /** Bite activity Jan…Dec, 0–3 each (ActivityLevel). */
+  activity: number[];
+  /** Baits by season; empty lists for protected fish. */
+  baits: Record<FishSeason, BaitId[]>;
+  /** Long text; RU required, KZ optional (the KZ page shows a short template paragraph without it). */
+  description: { ru: string; kk?: string };
+  sources: FishSource[];
 }

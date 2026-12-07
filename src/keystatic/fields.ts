@@ -10,7 +10,8 @@
 //
 // No JSX here: the project has no React JSX setup outside the admin, so inputs use createElement.
 import { fields, type BasicFormField, type FormFieldInputProps, type FormFieldStoredValue } from '@keystatic/core';
-import { VStack, HStack } from '@keystar/ui/layout';
+import { Grid, VStack, HStack } from '@keystar/ui/layout';
+import { NumberField } from '@keystar/ui/number-field';
 import { TextLink } from '@keystar/ui/link';
 import { TextArea, TextField } from '@keystar/ui/text-field';
 import { Text } from '@keystar/ui/typography';
@@ -235,4 +236,80 @@ export function optionalRelationList(opts: { label: string; description?: string
 /** Field whose value is the file name (Keystatic `slugField`); it is not written into the file. */
 export function fileName(opts: { label: string; description: string }) {
   return fields.text({ label: opts.label, description: opts.description, validation: { isRequired: true, pattern: slugPattern } });
+}
+
+/** Multiselect stored as a YAML list of ids; may be empty (written as []). */
+export function multiList<const V extends string>(opts: {
+  label: string;
+  description?: string;
+  options: readonly { label: string; value: V }[];
+}) {
+  return withShape(fields.multiselect({ label: opts.label, description: opts.description, options: opts.options }), LIST_SHAPE);
+}
+
+/** Optional single text: the key is left out of the file when empty. */
+export function optionalText(opts: { label: string; description?: string; multiline?: boolean }) {
+  const base = fields.text({ label: opts.label, description: opts.description, multiline: opts.multiline });
+  return { ...base, serialize: (value: string) => ({ value: value.trim() === '' ? undefined : value }) };
+}
+
+const MONTH_NAMES = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+
+function MonthActivityInput(props: FormFieldInputProps<number[]> & { label: string; description?: string }) {
+  return h(
+    VStack,
+    { gap: 'regular' },
+    h(Text, { weight: 'semibold' }, props.label),
+    props.description ? h(Text, { size: 'small', color: 'neutralSecondary' }, props.description) : null,
+    h(
+      Grid,
+      { columns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: 'regular' },
+      ...MONTH_NAMES.map((month, i) =>
+        h(NumberField, {
+          key: month,
+          label: month,
+          value: props.value[i],
+          minValue: 0,
+          maxValue: 3,
+          step: 1,
+          onChange: (v: number) => {
+            const next = [...props.value];
+            next[i] = Number.isFinite(v) ? Math.round(v) : 0;
+            props.onChange(next);
+          },
+        }),
+      ),
+    ),
+  );
+}
+
+/**
+ * Bite activity by month: 12 integers 0–3 (January first), stored as a YAML list. The admin shows one labelled
+ * field per month instead of an unlabelled list.
+ */
+export function monthActivity(opts: { label: string; description?: string }): WithShape<BasicFormField<number[], number[], number[]>> {
+  const validate = (value: number[]): number[] => {
+    if (value.length !== 12 || value.some((v) => !Number.isInteger(v) || v < 0 || v > 3)) {
+      throw new Error(`${opts.label}: для каждого из 12 месяцев — целое число от 0 до 3`);
+    }
+    return value;
+  };
+  const parse = (value: FormFieldStoredValue): number[] => {
+    if (value === undefined) return Array(12).fill(0);
+    if (!Array.isArray(value)) throw new Error(`${opts.label}: ожидается список из 12 чисел`);
+    return value.map((v) => (typeof v === 'number' ? v : Number.NaN));
+  };
+  return withShape(
+    {
+      kind: 'form',
+      label: opts.label,
+      Input: (props: FormFieldInputProps<number[]>) => h(MonthActivityInput, { ...props, label: opts.label, description: opts.description }),
+      defaultValue: () => Array(12).fill(0),
+      parse,
+      validate,
+      serialize: (value) => ({ value }),
+      reader: { parse: (value) => validate(parse(value)) },
+    },
+    LIST_SHAPE,
+  );
 }

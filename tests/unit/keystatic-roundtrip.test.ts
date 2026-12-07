@@ -18,7 +18,14 @@ import { dump, load } from 'js-yaml';
 import { parseDocument } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import keystaticConfig from '../../keystatic.config';
-import { articleDataSchema, banRecordSchema, cityDataSchema, regionDataSchema, waterbodiesFileSchema } from '../../src/lib/schemas';
+import {
+  articleDataSchema,
+  banRecordSchema,
+  cityDataSchema,
+  fishDataSchema,
+  regionDataSchema,
+  waterbodiesFileSchema,
+} from '../../src/lib/schemas';
 import { DATA_ROOT, dataPath } from './data-root';
 
 type AnyField = Record<string, any>;
@@ -106,6 +113,7 @@ const yamlCases = [
   ...yamlFiles('tests/fixtures/data/bans').map((file) => ({ file, name: label(file), real: false, collection: 'bans', schema: banRecordSchema })),
   ...yamlFiles(dataPath('src/data/cities')).map((file) => ({ file, name: label(file), real: true, collection: 'cities', schema: cityDataSchema })),
   ...yamlFiles(dataPath('src/data/regions')).map((file) => ({ file, name: label(file), real: true, collection: 'regions', schema: regionDataSchema })),
+  ...yamlFiles(dataPath('src/data/fish')).map((file) => ({ file, name: label(file), real: true, collection: 'fish', schema: fishDataSchema })),
 ];
 const articleCases = [
   ...mdocFiles(dataPath('src/content/articles/ru')).map((file) => ({ file, name: label(file), real: true, collection: 'articlesRu' })),
@@ -121,6 +129,7 @@ describe('keystatic save without changes keeps the data', () => {
     expect(yamlCases.filter((c) => c.real && c.collection === 'bans').length).toBeGreaterThanOrEqual(20);
     expect(yamlCases.filter((c) => c.collection === 'cities').length).toBeGreaterThanOrEqual(20);
     expect(yamlCases.filter((c) => c.collection === 'regions').length).toBeGreaterThanOrEqual(20);
+    expect(yamlCases.filter((c) => c.collection === 'fish').length).toBeGreaterThan(0);
     expect(articleCases.filter((c) => c.real).length).toBeGreaterThan(0);
   });
 
@@ -177,7 +186,7 @@ describe('keystatic save without changes keeps the data', () => {
 
 describe("keystatic's own reader accepts every existing file", () => {
   const reader = createReader(DATA_ROOT, keystaticConfig);
-  it.each(['bans', 'cities', 'regions'] as const)('%s', async (name) => {
+  it.each(['bans', 'cities', 'regions', 'fish'] as const)('%s', async (name) => {
     const entries = await reader.collections[name].all();
     expect(entries).toHaveLength(yamlFiles(dataPath('src/data', name)).length);
   });

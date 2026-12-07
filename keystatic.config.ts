@@ -10,18 +10,23 @@ import './src/keystatic/zod-jitless';
 import { collection, config, fields, singleton } from '@keystatic/core';
 import { parse as parseYaml } from 'yaml';
 import waterbodiesYaml from './src/data/waterbodies.yaml?raw';
+import { ru } from './src/i18n/ru';
 import { parseKeystaticRepo } from './src/lib/build-env';
-import { BASIN_IDS } from './src/lib/schemas';
+import { BAIT_IDS, FISH_GROUPS } from './src/lib/fish/vocab';
+import { BASIN_IDS, MIN_FISH_DESCRIPTION } from './src/lib/schemas';
 import {
   fileName,
   httpsUrl,
   idList,
   isoDate,
   l10n,
+  monthActivity,
+  multiList,
   optionalFlag,
   optionalL10n,
   optionalRelationList,
   optionalSelect,
+  optionalText,
   slugPattern,
   TECH,
 } from './src/keystatic/fields';
@@ -292,6 +297,96 @@ function articles(lang: 'ru' | 'kk') {
   });
 }
 
+const BAIT_OPTIONS = BAIT_IDS.map((id) => ({ label: ru[`bait.${id}`], value: id }));
+const GROUP_LABELS: Record<(typeof FISH_GROUPS)[number], string> = { predator: 'Хищная', peaceful: 'Мирная' };
+const baitsOf = (season: string) =>
+  multiList({ label: season, description: 'Пусто — в этом сезоне не ловят.', options: BAIT_OPTIONS });
+
+// Fish reference /ryby/ (spec 2026-12-08 wave 2): published without owner review, but editable here.
+const fish = collection({
+  label: 'Рыбы',
+  path: 'src/data/fish/*',
+  format: 'yaml',
+  slugField: 'file',
+  columns: ['latin'],
+  // Field order follows the files.
+  schema: {
+    name: l10n({ label: 'Название' }),
+    latin: fields.text({ label: 'Латинское название', validation: { isRequired: true } }),
+    group: fields.select({
+      label: 'Группа',
+      description: 'Охраняемые рыбы на сайте показываются отдельно, какая бы ни была группа.',
+      options: FISH_GROUPS.map((g) => ({ label: GROUP_LABELS[g], value: g })),
+      defaultValue: 'peaceful',
+    }),
+    aliases: fields.array(fields.text({ label: 'Название', validation: { isRequired: true } }), {
+      label: 'Местные названия (необязательно)',
+      description: 'Например «чебак» у плотвы.',
+      itemLabel: (props) => props.value || 'Название',
+    }),
+    protected: fields.checkbox({
+      label: 'Охраняемая — ловить запрещено',
+      description: 'Страница крупно пишет «Ловить запрещено» и не показывает наживки. Нужно пояснение ниже, а наживки — пустые.',
+    }),
+    protectedNote: optionalL10n({
+      label: 'Почему ловить нельзя',
+      description: 'Только для охраняемых: Красная книга, приказ о запрете. Для остальных оставьте пустым.',
+      multiline: true,
+    }),
+    caution: optionalL10n({
+      label: 'Важно (необязательно)',
+      description: 'Предупреждение на странице: похожий охраняемый вид, ядовитая икра и т. п.',
+      multiline: true,
+    }),
+    size: l10n({ label: 'Размер', description: 'Короткая фраза. Если не уверены — без цифр.' }),
+    habitat: fields.text({
+      label: 'Где водится (по-русски)',
+      description: 'Коротко, один абзац. Казахская страница показывает только бассейны и водоёмы.',
+      multiline: true,
+      validation: { isRequired: true },
+    }),
+    basins: idList({
+      label: 'Рыбохозяйственные бассейны',
+      options: BASIN_IDS.map((id) => ({ label: BASIN_LABELS[id], value: id })),
+    }),
+    waterbodies: multiList({
+      label: 'Водоёмы',
+      description: 'Ссылки на прогноз клёва появятся у городов, рядом с которыми этот водоём.',
+      options: waterbodies.map(([id, w]) => ({ label: `${w.name.ru} (${id})`, value: id })),
+    }),
+    activity: monthActivity({
+      label: 'Клёв по месяцам',
+      description: '0 — не ловят, 1 — слабо, 2 — средне, 3 — активно. Для охраняемых — нули.',
+    }),
+    baits: fields.object(
+      { winter: baitsOf('Зима'), spring: baitsOf('Весна'), summer: baitsOf('Лето'), autumn: baitsOf('Осень') },
+      { label: 'На что ловить', description: 'Если в сезоне есть клёв, нужна хотя бы одна наживка. У охраняемых — пусто.' },
+    ),
+    description: fields.object(
+      {
+        ru: fields.text({
+          label: 'Русский',
+          multiline: true,
+          validation: { isRequired: true, length: { min: MIN_FISH_DESCRIPTION } },
+        }),
+        kk: optionalText({ label: 'Қазақша (необязательно)', multiline: true }),
+      },
+      {
+        label: 'Описание',
+        description: `Русский — не короче ${MIN_FISH_DESCRIPTION} знаков, абзацы через пустую строку. Без казахского текста KZ-страница покажет короткий шаблон и ссылку на русский.`,
+      },
+    ),
+    sources: fields.array(
+      fields.object({
+        title: fields.text({ label: 'Название источника', multiline: true, validation: { isRequired: true } }),
+        url: httpsUrl({ label: 'Ссылка' }),
+      }),
+      { label: 'Источники', description: 'Хотя бы один.', itemLabel: (props) => props.fields.title.value || 'Источник' },
+    ),
+    file: fileName({ label: 'Имя файла', description: 'Адрес страницы /ryby/<имя>/; на него ссылаются гайды. ' + TECH }),
+  },
+});
+
 // ---------------------------------------------------------------------------------------------
 // Singletons
 
@@ -315,9 +410,9 @@ export default config({
     navigation: {
       'Проверка данных': ['bans'],
       Статьи: ['articlesRu', 'articlesKk'],
-      Справочники: ['cities', 'waterbodies', 'regions'],
+      Справочники: ['fish', 'cities', 'waterbodies', 'regions'],
     },
   },
-  collections: { bans, cities, regions, articlesRu: articles('ru'), articlesKk: articles('kk') },
+  collections: { bans, cities, regions, fish, articlesRu: articles('ru'), articlesKk: articles('kk') },
   singletons: { waterbodies: waterbodiesSingleton },
 });

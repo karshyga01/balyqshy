@@ -2,7 +2,8 @@
 // Imported by src/content.config.ts (build-time validation) and by unit tests
 // (Vitest cannot import `astro:content`, so nothing here may depend on it).
 import { z } from 'astro/zod';
-import type { ArticleMeta, BanRecord, City, Region, Waterbody } from './types';
+import { BAIT_IDS, FISH_GROUPS, SEASONS } from './fish/vocab';
+import type { ArticleMeta, BanRecord, City, Fish, Region, Waterbody } from './types';
 
 /** Official fisheries basins of Kazakhstan, stored as stable latin ids. */
 export const BASIN_IDS = [
@@ -161,11 +162,85 @@ export const articleDataSchema = z
     }
   });
 
+/** Minimum length of the RU fish description (anti thin content: each fish page has its own text). */
+export const MIN_FISH_DESCRIPTION = 1500;
+
+const SEASON_RU: Record<(typeof SEASONS)[number], string> = { winter: 'зима', spring: 'весна', summer: 'лето', autumn: 'осень' };
+/** Months (1–12) of each season, as in src/lib/season.ts. */
+const SEASON_MONTHS: Record<(typeof SEASONS)[number], number[]> = {
+  winter: [12, 1, 2],
+  spring: [3, 4, 5],
+  summer: [6, 7, 8],
+  autumn: [9, 10, 11],
+};
+const baitList = z.array(z.enum(BAIT_IDS));
+
+/**
+ * Fish YAML (src/data/fish/<id>.yaml, without `id`). Water body ids are a cross-file reference checked in
+ * unit tests (tests/unit/fish-data.test.ts). Messages are in Russian: the owner edits fish in the admin.
+ */
+export const fishDataSchema = z
+  .strictObject({
+    name: l10n,
+    latin: text,
+    group: z.enum(FISH_GROUPS),
+    aliases: z.array(text),
+    protected: z.boolean(),
+    protectedNote: l10n.optional(),
+    caution: l10n.optional(),
+    size: l10n,
+    habitat: text,
+    basins: z.array(z.enum(BASIN_IDS)).min(1),
+    waterbodies: z.array(slug),
+    activity: z.array(z.number().int().min(0).max(3)).length(12, 'активность клёва — ровно 12 чисел, по одному на месяц'),
+    baits: z.strictObject({ winter: baitList, spring: baitList, summer: baitList, autumn: baitList }),
+    description: z.strictObject({ ru: z.string().trim().min(MIN_FISH_DESCRIPTION), kk: text.optional() }),
+    sources: z.array(z.strictObject({ title: text, url: httpsUrl })).min(1, 'нужен хотя бы один источник'),
+  })
+  .superRefine((f, ctx) => {
+    if (f.protected) {
+      if (!f.protectedNote) {
+        ctx.addIssue({ code: 'custom', path: ['protectedNote'], message: 'у охраняемой рыбы нужно пояснение, почему её ловить нельзя' });
+      }
+      for (const season of SEASONS) {
+        if (f.baits[season].length > 0) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['baits', season],
+            message: 'охраняемую рыбу ловить нельзя — у неё не должно быть наживок',
+          });
+        }
+      }
+      return;
+    }
+    if (f.protectedNote) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['protectedNote'],
+        message: 'пояснение «почему ловить нельзя» есть, а отметка «Охраняемая» снята — уберите пояснение или поставьте отметку',
+      });
+    }
+    if (f.activity.every((a) => a === 0)) {
+      ctx.addIssue({ code: 'custom', path: ['activity'], message: 'отметьте хотя бы один месяц, когда рыба клюёт' });
+    }
+    for (const season of SEASONS) {
+      const bites = SEASON_MONTHS[season].some((m) => (f.activity[m - 1] ?? 0) > 0);
+      if (bites && f.baits[season].length === 0) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['baits', season],
+          message: `в сезоне «${SEASON_RU[season]}» рыба клюёт, но наживки не указаны`,
+        });
+      }
+    }
+  });
+
 export type RegionData = z.infer<typeof regionDataSchema>;
 export type CityData = z.infer<typeof cityDataSchema>;
 export type BanRecordData = z.infer<typeof banRecordSchema>;
 export type WaterbodyData = z.infer<typeof waterbodyDataSchema>;
 export type ArticleData = z.infer<typeof articleDataSchema>;
+export type FishData = z.infer<typeof fishDataSchema>;
 
 // Compile-time guarantee that the schemas and the shared interfaces stay in sync.
 // (Region.basins is the wider string[]; the schema narrows it to BasinId[].)
@@ -178,4 +253,8 @@ const cityMatches: Exact<WithId<CityData>, City> = true;
 const banMatches: Exact<BanRecordData, BanRecord> = true;
 const waterbodyMatches: Exact<WithId<WaterbodyData>, Waterbody> = true;
 const articleMatches: Exact<ArticleData, ArticleMeta> = true;
-void [regionFits, regionKeys, cityMatches, banMatches, waterbodyMatches, articleMatches];
+// (Fish.basins is the wider string[], like Region.basins.)
+const fishFits: Assignable<WithId<FishData>, Fish> = true;
+const fishKeys: Exact<keyof WithId<FishData>, keyof Fish> = true;
+const fishMatches: Exact<Omit<WithId<FishData>, 'basins'>, Omit<Fish, 'basins'>> = true;
+void [regionFits, regionKeys, cityMatches, banMatches, waterbodyMatches, articleMatches, fishFits, fishKeys, fishMatches];

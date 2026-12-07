@@ -6,6 +6,7 @@ import {
   banRecordSchema,
   cityDataSchema,
   entryIdFromPath,
+  fishDataSchema,
   regionDataSchema,
   waterbodyDataSchema,
 } from './lib/schemas';
@@ -53,4 +54,10 @@ const articles = defineCollection({
   schema: articleDataSchema,
 });
 
-export const collections = { regions, cities, waterbodies, bans, articles };
+// Fish reference (/ryby/): one file per species, entry id = file name = page slug in both languages.
+const fish = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/data/fish', generateId }),
+  schema: fishDataSchema,
+});
+
+export const collections = { regions, cities, waterbodies, bans, articles, fish };

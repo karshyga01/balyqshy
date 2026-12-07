@@ -6,11 +6,13 @@ import { readFileSync } from 'node:fs';
 import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import keystaticConfig from '../../keystatic.config';
+import { BAIT_IDS, FISH_GROUPS } from '../../src/lib/fish/vocab';
 import {
   articleDataSchema,
   banRecordSchema,
   BASIN_IDS,
   cityDataSchema,
+  fishDataSchema,
   regionDataSchema,
   waterbodyDataSchema,
 } from '../../src/lib/schemas';
@@ -67,6 +69,7 @@ const pairs = [
   { name: 'bans', schema: banRecordSchema, path: 'src/data/bans/*', label: 'Запреты' },
   { name: 'cities', schema: cityDataSchema, path: 'src/data/cities/*', label: 'Города' },
   { name: 'regions', schema: regionDataSchema, path: 'src/data/regions/*', label: 'Области' },
+  { name: 'fish', schema: fishDataSchema, path: 'src/data/fish/*', label: 'Рыбы' },
   { name: 'articlesRu', schema: articleDataSchema, path: 'src/content/articles/ru/*', label: 'Статьи RU' },
   { name: 'articlesKk', schema: articleDataSchema, path: 'src/content/articles/kk/*', label: 'Статьи KZ' },
 ] as const;
@@ -119,6 +122,14 @@ describe('keystatic ↔ zod parity', () => {
     const periodShape = (banRecordSchema.shape.periods as unknown as { element: { shape: Record<string, unknown> } }).element.shape;
     expect(optionValues(ban.periods.element.fields.scope)).toEqual(enumValues(periodShape.scope));
     expect(optionValues(collections.regions.schema.basins)).toEqual([...BASIN_IDS]);
+    const fish = collections.fish.schema;
+    expect(optionValues(fish.group)).toEqual([...FISH_GROUPS]);
+    expect(optionValues(fish.basins)).toEqual([...BASIN_IDS]);
+    for (const season of ['winter', 'spring', 'summer', 'autumn']) {
+      expect(optionValues(fish.baits.fields[season]), season).toEqual([...BAIT_IDS]);
+    }
+    const waterIds = Object.keys(parseYaml(readFileSync('src/data/waterbodies.yaml', 'utf8')) as object);
+    expect(optionValues(fish.waterbodies)).toEqual(waterIds);
     for (const name of ['articlesRu', 'articlesKk']) {
       const a = collections[name].schema;
       expect(optionValues(a.section)).toEqual(enumValues(articleDataSchema.shape.section));
@@ -139,5 +150,9 @@ describe('keystatic ↔ zod parity', () => {
       expect(omitted(a.regions)).toBeUndefined();
       expect(omitted(a.sources.element.fields.official)).toBeUndefined();
     }
+    const fish = collections.fish.schema;
+    expect(omitted(fish.protectedNote)).toBeUndefined();
+    expect(omitted(fish.caution)).toBeUndefined();
+    expect(omitted(fish.description.fields.kk)).toBeUndefined();
   });
 });

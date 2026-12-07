@@ -52,6 +52,19 @@ describe('localizedPath', () => {
     }
   });
 
+  test('fish reference and «Что клюёт» pages', () => {
+    expect(localizedPath('fishes', 'ru')).toBe('/ryby/');
+    expect(localizedPath('fishes', 'kk')).toBe('/kk/balyqtar/');
+    expect(localizedPath('fish', 'ru', 'shchuka')).toBe('/ryby/shchuka/');
+    expect(localizedPath('fish', 'kk', 'shchuka')).toBe('/kk/balyqtar/shchuka/');
+    expect(localizedPath('biting', 'ru')).toBe('/chto-klyuet/');
+    expect(localizedPath('biting', 'kk')).toBe('/kk/ne-qabady/');
+    expect(localizedPath('bitingMonth', 'ru', 'dekabr')).toBe('/chto-klyuet/dekabr/');
+    expect(localizedPath('bitingMonth', 'kk', 'zheltoqsan')).toBe('/kk/ne-qabady/zheltoqsan/');
+    expect(() => localizedPath('fish', 'ru')).toThrow();
+    expect(() => localizedPath('bitingMonth', 'kk')).toThrow();
+  });
+
   test('detail routes require a slug, article requires a section', () => {
     expect(() => localizedPath('ban', 'ru')).toThrow();
     expect(() => localizedPath('forecast', 'kk')).toThrow();
