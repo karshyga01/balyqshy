@@ -1,0 +1,115 @@
+---
+// Bite activity of a fish by month: 12 bars whose height is the level (0–3), with the month under each bar.
+// Not colour alone: the height carries the level, and every month has its level as text for screen readers.
+import { t } from '../../i18n';
+import { capitalize, levelLabel, monthName, monthShort } from '../../lib/fish/labels';
+import { MONTHS } from '../../lib/fish/months';
+import { activityIn } from '../../lib/fish/view';
+import type { Fish, Lang } from '../../lib/types';
+
+interface Props {
+  lang: Lang;
+  fish: Fish;
+  /** Month of the build day, marked «сейчас». */
+  current: number;
+}
+
+const { lang, fish, current } = Astro.props;
+const items = MONTHS.map((m) => {
+  const level = activityIn(fish, m);
+  const text = t(lang, 'fish.months.item', { month: capitalize(monthName(lang, m)), level: levelLabel(lang, level) });
+  return { m, level, short: monthShort(lang, m), text: m === current ? `${text} (${t(lang, 'fish.months.now')})` : text };
+});
+---
+
+<ol class="strip" aria-label={t(lang, 'fish.months.label')} data-fish-months>
+  {
+    items.map((i) => (
+      <li data-level={i.level} aria-current={i.m === current ? 'date' : undefined}>
+        <span class="bar" aria-hidden="true">
+          <span />
+        </span>
+        <span class="m" aria-hidden="true">
+          {i.short}
+        </span>
+        <span class="sr-only">{i.text}</span>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+    padding: 14px 12px 10px;
+    border-radius: var(--r-l);
+    background: var(--water);
+    list-style: none;
+  }
+  li {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .bar {
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    max-width: 28px;
+    height: 54px;
+    border-radius: 6px;
+    background: rgba(191, 232, 226, 0.08);
+  }
+  .bar span {
+    width: 100%;
+    height: 0;
+    border-radius: 6px;
+    background: var(--teal);
+  }
+  li[data-level='1'] .bar span {
+    height: 33%;
+    opacity: 0.7;
+  }
+  li[data-level='2'] .bar span {
+    height: 66%;
+    opacity: 0.85;
+  }
+  li[data-level='3'] .bar span {
+    height: 100%;
+    background: var(--sun-2);
+  }
+  .m {
+    overflow: hidden;
+    max-width: 100%;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.2;
+    text-overflow: clip;
+    white-space: nowrap;
+  }
+  li[aria-current] .m {
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  li[aria-current] .bar {
+    box-shadow: 0 0 0 2px var(--foam);
+  }
+  @media (min-width: 600px) {
+    .strip {
+      gap: 8px;
+      padding: 18px 18px 12px;
+    }
+    .bar {
+      height: 72px;
+    }
+    .m {
+      font-size: var(--text-13);
+    }
+  }
+</style>

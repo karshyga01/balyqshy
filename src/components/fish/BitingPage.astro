@@ -1,0 +1,288 @@
+---
+// «Что клюёт» (shared by /chto-klyuet/ and /kk/ne-qabady/, and by the 12 month pages under them): fish that bite
+// in the month, most active first, with the baits of the season. The index shows the month of the build day
+// in Kazakhstan; the month switcher is plain links, no script.
+import { t } from '../../i18n';
+import { localizedPath } from '../../i18n/routes';
+import { BUILD_DAY } from '../../lib/bans/load';
+import { formatDate } from '../../lib/bans/view';
+import { baitLabel, capitalize, monthIn, monthName, monthShort } from '../../lib/fish/labels';
+import { MONTHS, monthOf, monthSlug } from '../../lib/fish/months';
+import { bitingIn } from '../../lib/fish/view';
+import type { ActivityLevel } from '../../lib/fish/vocab';
+import { breadcrumbList, type Crumb } from '../../lib/jsonld';
+import { ogImagePath } from '../../lib/og/paths';
+import type { Fish, Lang } from '../../lib/types';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import Icon from '../Icon.astro';
+
+interface Props {
+  lang: Lang;
+  fishes: Fish[];
+  /** Month page (1–12); omitted on the index, which shows the month of the build day. */
+  month?: number;
+}
+
+const { lang, fishes, month: monthProp } = Astro.props;
+const isNow = monthProp === undefined;
+const month = monthProp ?? monthOf(BUILD_DAY);
+const buildMonth = monthOf(BUILD_DAY);
+
+const biting = bitingIn(fishes, month, lang);
+const LEVELS: Exclude<ActivityLevel, 0>[] = [3, 2, 1];
+const groups = LEVELS.map((level) => ({
+  level,
+  items: biting
+    .filter((b) => b.level === level)
+    .map((b) => ({
+      id: b.fish.id,
+      href: localizedPath('fish', lang, b.fish.id),
+      name: b.fish.name[lang],
+      baits: b.baits.map((x) => baitLabel(lang, x)),
+    })),
+})).filter((g) => g.items.length > 0);
+
+const pathOf = (l: Lang) =>
+  isNow ? localizedPath('biting', l) : localizedPath('bitingMonth', l, monthSlug(l, month));
+const paths = { ru: pathOf('ru'), kk: pathOf('kk') };
+const switcher = MONTHS.map((m) => ({
+  m,
+  href: localizedPath('bitingMonth', lang, monthSlug(lang, m)),
+  short: monthShort(lang, m),
+  name: capitalize(monthName(lang, m)),
+  selected: !isNow && m === month,
+  now: m === buildMonth,
+}));
+
+const index = localizedPath('biting', lang);
+const crumbs: Crumb[] = [
+  { name: t(lang, 'crumbs.home'), path: localizedPath('home', lang) },
+  { name: t(lang, 'nav.biting'), path: index },
+  ...(isNow ? [] : [{ name: capitalize(monthName(lang, month)), path: paths[lang] }]),
+];
+const title = isNow
+  ? t(lang, 'biting.h1.now', { month: monthName(lang, month) })
+  : capitalize(t(lang, 'biting.h1', { monthIn: monthIn(lang, month) }));
+const showBans = [3, 4, 5, 6].includes(month);
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={t(lang, 'biting.description', { monthIn: monthIn(lang, month) })}
+  alternates={paths}
+  langSwitch={paths}
+  jsonLd={[breadcrumbList(crumbs, Astro.site ?? new URL('https://balyqshy.com'))]}
+  ogImage={isNow ? undefined : ogImagePath(index)}
+>
+  <Breadcrumbs lang={lang} crumbs={crumbs} />
+  <div class="wrap" data-biting-month={month}>
+    <h1>{title}</h1>
+    <p class="lead">
+      {isNow ? t(lang, 'biting.lead.now', { date: formatDate(BUILD_DAY) }) : t(lang, 'biting.lead')}
+      {' '}
+      <a href={localizedPath('forecasts', lang)}>{t(lang, 'nav.forecast')}</a>
+    </p>
+
+    <nav class="months" aria-label={t(lang, 'biting.months')} data-biting-months>
+      <ul>
+        {
+          switcher.map((s) => (
+            <li>
+              <a href={s.href} aria-current={s.selected ? 'page' : undefined} data-now={s.now ? 'true' : undefined}>
+                <span aria-hidden="true">{s.short}</span>
+                <span class="sr-only">{s.name}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    {
+      showBans && (
+        <p class="notice" data-biting-bans>
+          <Icon name="ban" />
+          <span>
+            {t(lang, 'biting.bans')} <a href={localizedPath('bans', lang)}>{t(lang, 'nav.bans')}</a>
+          </span>
+        </p>
+      )
+    }
+
+    {groups.length === 0 && <p class="empty">{t(lang, 'biting.empty')}</p>}
+    {
+      groups.map((g) => (
+        <section class="level" data-level={g.level} aria-labelledby={`h-level-${g.level}`}>
+          <h2 id={`h-level-${g.level}`}>
+            <span class="dots" aria-hidden="true">
+              {[1, 2, 3].map((d) => (
+                <i data-on={d <= g.level ? 'true' : undefined} />
+              ))}
+            </span>
+            {t(lang, `biting.level.${g.level}`)}
+          </h2>
+          <ul class="list">
+            {g.items.map((i) => (
+              <li data-fish={i.id}>
+                <a class="name" href={i.href}>
+                  {i.name}
+                </a>
+                <span class="baits">{i.baits.join(', ')}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <p class="muted">{t(lang, 'biting.protected')}</p>
+    <p class="links">
+      <a class="btn btn-ghost" href={localizedPath('fishes', lang)}>{t(lang, 'biting.allFish')}</a>
+    </p>
+  </div>
+</Base>
+
+<style>
+  h1 {
+    max-width: 22ch;
+    margin-top: 14px;
+    font-size: var(--text-34);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.08;
+  }
+  .lead {
+    max-width: 62ch;
+    margin-top: 12px;
+    color: var(--muted);
+  }
+  .lead a {
+    color: var(--foam);
+  }
+  .months ul {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .months a {
+    display: block;
+    padding: 9px 0;
+    border-radius: var(--r-pill);
+    background: var(--water);
+    color: var(--text);
+    font-size: var(--text-15);
+    text-align: center;
+    text-decoration: none;
+  }
+  .months a:hover {
+    background: var(--water-2);
+  }
+  .months a[data-now] {
+    box-shadow: inset 0 0 0 1px var(--sun-2);
+  }
+  .months a[aria-current] {
+    background: var(--sun-2);
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+  .notice {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 14px 16px;
+    border-radius: var(--r-l);
+    background: rgba(255, 138, 107, 0.1);
+    box-shadow: inset 0 0 0 1px var(--ban);
+  }
+  .notice :global(.ico) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--ban);
+  }
+  .notice a {
+    color: var(--text);
+  }
+  .empty {
+    margin-top: 24px;
+  }
+  .level {
+    margin-top: 32px;
+  }
+  .level h2 {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: var(--text-26);
+  }
+  .dots {
+    display: inline-flex;
+    gap: 3px;
+    align-items: flex-end;
+  }
+  .dots i {
+    width: 6px;
+    height: 10px;
+    border-radius: 2px;
+    background: rgba(191, 232, 226, 0.18);
+  }
+  .dots i:nth-child(2) {
+    height: 15px;
+  }
+  .dots i:nth-child(3) {
+    height: 20px;
+  }
+  .dots i[data-on] {
+    background: var(--sun-2);
+  }
+  .list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .list li {
+    display: grid;
+    gap: 4px;
+    padding: 14px 16px;
+    border-radius: var(--r-l);
+    background: var(--water);
+  }
+  .name {
+    color: var(--text);
+    font-size: var(--text-17);
+    font-weight: 600;
+  }
+  .baits {
+    color: var(--sand);
+    font-size: var(--text-15);
+  }
+  .muted {
+    margin-top: 28px;
+    color: var(--muted);
+  }
+  .links {
+    margin-top: 16px;
+  }
+  @media (min-width: 600px) {
+    .months ul {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 900px) {
+    h1 {
+      font-size: var(--text-48);
+    }
+    .list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

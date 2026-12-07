@@ -1,0 +1,402 @@
+---
+// Page of one fish (shared by /ryby/<slug>/ and /kk/balyqtar/<slug>/). The kk page is the template in Kazakh
+// with the fish's data; the long text is Russian unless the owner adds description.kk, so without it the kk
+// page shows a short Kazakh paragraph and a link to the Russian page.
+// A protected fish shows «ловить запрещено» and no baits.
+import { t } from '../../i18n';
+import { localizedPath } from '../../i18n/routes';
+import { BUILD_DAY } from '../../lib/bans/load';
+import { baitLabel, basinLabel, monthName } from '../../lib/fish/labels';
+import { monthOf, seasonMonths } from '../../lib/fish/months';
+import { bestMonths, citiesByWater, paragraphs } from '../../lib/fish/view';
+import { SEASONS } from '../../lib/fish/vocab';
+import { breadcrumbList, type Crumb } from '../../lib/jsonld';
+import type { City, Fish, Lang, Waterbody } from '../../lib/types';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import Icon from '../Icon.astro';
+import OutboundLink from '../OutboundLink.astro';
+import MonthStrip from './MonthStrip.astro';
+
+interface Props {
+  lang: Lang;
+  fish: Fish;
+  waterbodies: Map<string, Waterbody>;
+  cities: City[];
+}
+
+const { lang, fish, waterbodies, cities } = Astro.props;
+const month = monthOf(BUILD_DAY);
+const name = fish.name[lang];
+
+const best = bestMonths(fish).map((m) => monthName(lang, m));
+const seasons = SEASONS.map((s) => ({
+  season: s,
+  months: seasonMonths(s).map((m) => monthName(lang, m)).join(', '),
+  baits: fish.baits[s].map((b) => baitLabel(lang, b)),
+}));
+const near = citiesByWater(fish, cities, lang);
+const waters = fish.waterbodies.map((id) => ({
+  id,
+  name: waterbodies.get(id)?.name[lang] ?? id,
+  cities: (near.get(id) ?? []).map((c) => ({ name: c.name[lang], href: localizedPath('forecast', lang, c.slug[lang]) })),
+}));
+
+const longText = lang === 'ru' ? fish.description.ru : fish.description.kk;
+const about = longText ? paragraphs(longText) : undefined;
+const [ruOnlyBefore, ruOnlyAfter] = t(lang, 'fish.about.ruOnly').split('{name}');
+
+const paths = { ru: localizedPath('fish', 'ru', fish.id), kk: localizedPath('fish', 'kk', fish.id) };
+const crumbs: Crumb[] = [
+  { name: t(lang, 'crumbs.home'), path: localizedPath('home', lang) },
+  { name: t(lang, 'nav.fish'), path: localizedPath('fishes', lang) },
+  { name, path: paths[lang] },
+];
+const title = t(lang, fish.protected ? 'fish.h1.protected' : 'fish.h1', { name });
+const description = t(lang, fish.protected ? 'fish.description.protected' : 'fish.description', { name });
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={description}
+  alternates={paths}
+  langSwitch={paths}
+  jsonLd={[breadcrumbList(crumbs, Astro.site ?? new URL('https://balyqshy.com'))]}
+>
+  <Breadcrumbs lang={lang} crumbs={crumbs} />
+  <article class="wrap" data-fish-page={fish.id} data-protected={fish.protected ? 'true' : undefined}>
+    <h1>{title}</h1>
+    <dl class="facts">
+      <div>
+        <dt>{t(lang, 'fish.latin')}</dt>
+        <dd lang="la"><i>{fish.latin}</i></dd>
+      </div>
+      {
+        fish.aliases.length > 0 && (
+          <div>
+            <dt>{t(lang, 'fish.aliases')}</dt>
+            <dd lang="ru">{fish.aliases.join(', ')}</dd>
+          </div>
+        )
+      }
+      <div>
+        <dt>{t(lang, 'fish.size')}</dt>
+        <dd>{fish.size[lang]}</dd>
+      </div>
+    </dl>
+
+    {
+      fish.protected && fish.protectedNote && (
+        <section class="notice ban" data-fish-protected aria-labelledby="h-protected">
+          <Icon name="ban" />
+          <div>
+            <h2 id="h-protected">{t(lang, 'fish.protected.title')}</h2>
+            <p>{fish.protectedNote[lang]}</p>
+            <p>{t(lang, 'fish.protected.release')}</p>
+          </div>
+        </section>
+      )
+    }
+    {
+      fish.caution && (
+        <section class="notice" data-fish-caution aria-labelledby="h-caution">
+          <Icon name="info" />
+          <div>
+            <h2 id="h-caution">{t(lang, 'fish.caution')}</h2>
+            <p>{fish.caution[lang]}</p>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      !fish.protected && (
+        <>
+        <section class="sec" aria-labelledby="h-months">
+          <h2 id="h-months">{t(lang, 'fish.months.title')}</h2>
+          <MonthStrip lang={lang} fish={fish} current={month} />
+          {best.length > 0 && <p class="best">{t(lang, 'fish.months.best', { months: best.join(', ') })}</p>}
+          <p class="muted small">
+            {t(lang, 'fish.months.note')} <a href={localizedPath('forecasts', lang)}>{t(lang, 'nav.forecast')}</a>
+          </p>
+        </section>
+
+        <section class="sec" aria-labelledby="h-baits" data-fish-baits>
+          <h2 id="h-baits">{t(lang, 'fish.baits.title')}</h2>
+          <dl class="seasons">
+            {seasons.map((s) => (
+              <div data-season={s.season}>
+                <dt>
+                  <b>{t(lang, `season.${s.season}`)}</b>
+                  <span class="muted small">{s.months}</span>
+                </dt>
+                <dd>
+                  {s.baits.length > 0 ? (
+                    <ul class="baits">
+                      {s.baits.map((b) => (
+                        <li class="chip">{b}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <span class="muted">{t(lang, 'fish.baits.none')}</span>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        </>
+      )
+    }
+
+    <section class="sec" aria-labelledby="h-where" data-fish-where>
+      <h2 id="h-where">{t(lang, 'fish.where.title')}</h2>
+      {lang === 'ru' && <p>{fish.habitat}</p>}
+      <h3>{t(lang, 'fish.where.basins')}</h3>
+      <ul class="plain">
+        {fish.basins.map((b) => <li>{basinLabel(lang, b)}</li>)}
+      </ul>
+      {
+        waters.length > 0 && (
+          <>
+            <h3>{t(lang, 'fish.where.waters')}</h3>
+            <ul class="waters">
+              {waters.map((w) => (
+                <li>
+                  <span class="water">{w.name}</span>
+                  {w.cities.length > 0 && (
+                    <span class="near">
+                      <span class="muted small">{t(lang, 'fish.where.forecast')}</span>
+                      {w.cities.map((c) => (
+                        <a href={c.href}>{c.name}</a>
+                      ))}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+    </section>
+
+    <section class="sec" aria-labelledby="h-bans" data-fish-bans>
+      <h2 id="h-bans">{t(lang, 'fish.bans.title')}</h2>
+      <p>{t(lang, 'fish.bans.text')}</p>
+      <p><a class="btn btn-ghost" href={localizedPath('bans', lang)}>{t(lang, 'fish.bans.link')}</a></p>
+    </section>
+
+    <section class="sec about" aria-labelledby="h-about" data-fish-about>
+      <h2 id="h-about">{t(lang, 'fish.about.title')}</h2>
+      {
+        about ? (
+          about.map((p) => <p>{p}</p>)
+        ) : (
+          <>
+            <p>{description}</p>
+            <p data-fish-ru-only>
+              {ruOnlyBefore}
+              <a href={paths.ru} hreflang="ru" lang="ru">
+                {fish.name.ru}
+              </a>
+              {ruOnlyAfter}
+            </p>
+          </>
+        )
+      }
+    </section>
+
+    <section class="sec" aria-labelledby="h-sources">
+      <h2 id="h-sources">{t(lang, 'fish.sources.title')}</h2>
+      <ol class="sources" data-fish-sources>
+        {
+          fish.sources.map((s) => (
+            <li>
+              <OutboundLink href={s.url} kind="external">
+                {s.title}
+              </OutboundLink>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <p class="links">
+      <a class="btn" href={localizedPath('biting', lang)}>{t(lang, 'fish.biting.link')}</a>
+      <a class="btn btn-ghost" href={localizedPath('fishes', lang)}>{t(lang, 'biting.allFish')}</a>
+    </p>
+  </article>
+</Base>
+
+<style>
+  h1 {
+    max-width: 24ch;
+    margin-top: 14px;
+    font-size: var(--text-34);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.08;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    margin-top: 16px;
+  }
+  .facts dt {
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  .facts dd {
+    margin: 0;
+  }
+  .notice {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 16px 18px;
+    border-radius: var(--r-l);
+    background: rgba(232, 214, 179, 0.09);
+    box-shadow: inset 0 0 0 1px rgba(232, 214, 179, 0.35);
+  }
+  .notice > :global(.ico) {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    color: var(--sand);
+  }
+  .notice.ban {
+    background: rgba(255, 138, 107, 0.1);
+    box-shadow: inset 0 0 0 1px var(--ban);
+  }
+  .notice.ban > :global(.ico) {
+    color: var(--ban);
+  }
+  .notice h2 {
+    font-size: var(--text-17);
+  }
+  .notice p {
+    margin-top: 4px;
+  }
+  .sec {
+    max-width: 760px;
+    margin-top: 36px;
+  }
+  .sec > h2 {
+    margin-bottom: 12px;
+    font-size: var(--text-26);
+  }
+  .sec h3 {
+    margin: 16px 0 8px;
+    font-size: var(--text-17);
+  }
+  .sec p + p {
+    margin-top: 10px;
+  }
+  .best {
+    margin-top: 12px;
+  }
+  .small {
+    font-size: var(--text-13);
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .muted.small {
+    display: block;
+    margin-top: 6px;
+  }
+  .muted.small a {
+    color: var(--muted);
+  }
+  .seasons {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+  }
+  .seasons > div {
+    display: grid;
+    gap: 8px;
+    padding: 14px 16px;
+    border-radius: var(--r-l);
+    background: var(--water);
+  }
+  .seasons dt .muted.small {
+    display: inline;
+    margin-left: 8px;
+  }
+  .seasons dd {
+    margin: 0;
+  }
+  .baits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .baits .chip {
+    padding: 5px 12px;
+    background: var(--water-2);
+  }
+  .plain {
+    margin: 0;
+    padding-left: 20px;
+  }
+  .waters {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .waters li {
+    padding: 10px 14px;
+    border-radius: var(--r-m);
+    background: var(--water);
+  }
+  .water {
+    font-weight: 600;
+  }
+  .near {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: baseline;
+    margin-top: 2px;
+  }
+  .near .muted.small {
+    display: inline;
+    margin: 0;
+  }
+  .about p {
+    color: #dce6e3;
+  }
+  .sources {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding-left: 22px;
+    font-size: var(--text-15);
+  }
+  .sources :global(a) {
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 32px;
+  }
+  @media (min-width: 900px) {
+    h1 {
+      font-size: var(--text-48);
+    }
+    .seasons {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

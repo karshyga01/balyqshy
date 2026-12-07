@@ -1,0 +1,76 @@
+---
+// «Что клюёт в …» block of the home page: the most active fish of the build month (static links, no script)
+// and a link to the full «Что клюёт» page with baits.
+import { t } from '../../i18n';
+import { localizedPath } from '../../i18n/routes';
+import { BUILD_DAY } from '../../lib/bans/load';
+import { capitalize, monthIn } from '../../lib/fish/labels';
+import { loadFishes } from '../../lib/fish/load';
+import { monthOf } from '../../lib/fish/months';
+import { bitingIn } from '../../lib/fish/view';
+import type { Lang } from '../../lib/types';
+import Icon from '../Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const MAX = 8;
+const month = monthOf(BUILD_DAY);
+const items = bitingIn(await loadFishes(), month, lang)
+  .slice(0, MAX)
+  .map((b) => ({ id: b.fish.id, name: b.fish.name[lang], href: localizedPath('fish', lang, b.fish.id), level: b.level }));
+---
+
+<section class="biting" aria-labelledby="h-biting" data-home="biting">
+  <h2 id="h-biting">{capitalize(t(lang, 'home.biting.title', { monthIn: monthIn(lang, month) }))}</h2>
+  {
+    items.length > 0 && (
+      <ul class="fish">
+        {items.map((i) => (
+          <li>
+            <a class="chip" href={i.href} data-level={i.level}>
+              <Icon name="fish" />
+              {i.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <p class="more">
+    <a href={localizedPath('biting', lang)}>{t(lang, 'home.biting.more')} →</a>
+  </p>
+</section>
+
+<style>
+  .biting {
+    margin-top: 40px;
+  }
+  h2 {
+    margin-bottom: 14px;
+    font-size: var(--text-26);
+  }
+  .fish {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fish :global(.ico) {
+    color: var(--foam);
+  }
+  .fish a[data-level='3'] :global(.ico) {
+    color: var(--sun-2);
+  }
+  .more {
+    margin-top: 12px;
+  }
+  .more a {
+    color: var(--foam);
+    font-weight: 600;
+  }
+</style>

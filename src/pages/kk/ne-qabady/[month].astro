@@ -1,0 +1,18 @@
+---
+import BitingPage from '../../../components/fish/BitingPage.astro';
+import { loadFishes } from '../../../lib/fish/load';
+import { MONTHS, monthSlug } from '../../../lib/fish/months';
+
+export function getStaticPaths() {
+  return MONTHS.map((month) => ({ params: { month: monthSlug('kk', month) }, props: { month } }));
+}
+
+interface Props {
+  month: number;
+}
+
+const { month } = Astro.props;
+const fishes = await loadFishes();
+---
+
+<BitingPage lang="kk" fishes={fishes} month={month} />

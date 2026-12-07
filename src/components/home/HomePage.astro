@@ -14,6 +14,7 @@ import Base from '../../layouts/Base.astro';
 import OutboundLink from '../OutboundLink.astro';
 import Stars from '../Stars.astro';
 import HomeBan from './HomeBan.astro';
+import HomeBiting from './HomeBiting.astro';
 import HomeCity from './HomeCity.astro';
 import SeasonBlock from './SeasonBlock.astro';
 
@@ -73,6 +74,8 @@ const name = t(lang, 'site.name');
       <HomeBan lang={lang} current={current} banDay={BUILD_DAY} />
       <SeasonBlock lang={lang} season={seasonFor(BUILD_DAY)} />
     </div>
+
+    <HomeBiting lang={lang} />
 
     <section class="popular" aria-labelledby="h-popular">
       <h2 id="h-popular">{t(lang, 'home.popular')}</h2>

@@ -1,0 +1,19 @@
+---
+import FishPage from '../../../components/fish/FishPage.astro';
+import { loadFishes, loadFishPlaces } from '../../../lib/fish/load';
+import type { Fish } from '../../../lib/types';
+
+export async function getStaticPaths() {
+  const fishes = await loadFishes();
+  return fishes.map((fish) => ({ params: { slug: fish.id }, props: { fish } }));
+}
+
+interface Props {
+  fish: Fish;
+}
+
+const { fish } = Astro.props;
+const { waterbodies, cities } = await loadFishPlaces();
+---
+
+<FishPage lang="kk" fish={fish} waterbodies={waterbodies} cities={cities} />

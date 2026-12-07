@@ -1,0 +1,8 @@
+---
+import FishIndex from '../../../components/fish/FishIndex.astro';
+import { loadFishes } from '../../../lib/fish/load';
+
+const fishes = await loadFishes();
+---
+
+<FishIndex lang="kk" fishes={fishes} />

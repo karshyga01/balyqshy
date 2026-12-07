@@ -1,0 +1,183 @@
+---
+// Fish reference index (shared by /ryby/ and /kk/balyqtar/): predators, peaceful fish and protected fish, each
+// card with «клюёт сейчас» for the month of the build day.
+import { t } from '../../i18n';
+import { localizedPath } from '../../i18n/routes';
+import { BUILD_DAY } from '../../lib/bans/load';
+import { formatDate } from '../../lib/bans/view';
+import { levelLabel } from '../../lib/fish/labels';
+import { monthOf } from '../../lib/fish/months';
+import { activityIn, groupFishes } from '../../lib/fish/view';
+import { breadcrumbList, type Crumb } from '../../lib/jsonld';
+import type { Fish, Lang } from '../../lib/types';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import Icon from '../Icon.astro';
+
+interface Props {
+  lang: Lang;
+  fishes: Fish[];
+}
+
+const { lang, fishes } = Astro.props;
+const month = monthOf(BUILD_DAY);
+const groups = groupFishes(fishes, lang).map(({ group, fishes }) => ({
+  group,
+  items: fishes.map((f) => {
+    const level = activityIn(f, month);
+    return {
+      id: f.id,
+      href: localizedPath('fish', lang, f.id),
+      name: f.name[lang],
+      latin: f.latin,
+      level,
+      now: f.protected ? t(lang, 'fish.now.protected') : t(lang, 'fish.now', { level: levelLabel(lang, level) }),
+    };
+  }),
+}));
+
+const paths = { ru: localizedPath('fishes', 'ru'), kk: localizedPath('fishes', 'kk') };
+const crumbs: Crumb[] = [
+  { name: t(lang, 'crumbs.home'), path: localizedPath('home', lang) },
+  { name: t(lang, 'nav.fish'), path: paths[lang] },
+];
+const title = t(lang, 'fish.index.h1');
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={t(lang, 'fish.index.description')}
+  alternates={paths}
+  langSwitch={paths}
+  jsonLd={[breadcrumbList(crumbs, Astro.site ?? new URL('https://balyqshy.com'))]}
+>
+  <Breadcrumbs lang={lang} crumbs={crumbs} />
+  <div class="wrap">
+    <h1>{title}</h1>
+    <p class="lead">{t(lang, 'fish.index.lead', { date: formatDate(BUILD_DAY) })}</p>
+    <p class="now-link">
+      <a class="btn" href={localizedPath('biting', lang)}>{t(lang, 'fish.biting.link')}</a>
+    </p>
+    {
+      groups.map((g) => (
+        <section class="group" data-fish-group={g.group} aria-labelledby={`h-${g.group}`}>
+          <h2 id={`h-${g.group}`}>{t(lang, `fish.group.${g.group}`)}</h2>
+          <ul class="cards">
+            {g.items.map((i) => (
+              <li>
+                <a href={i.href} data-fish={i.id}>
+                  <Icon name={g.group === 'protected' ? 'ban' : 'fish'} />
+                  <span class="txt">
+                    <span class="name">{i.name}</span>
+                    <span class="latin" lang="la">
+                      {i.latin}
+                    </span>
+                    <span class="now" data-level={g.group === 'protected' ? 'protected' : i.level}>
+                      {i.now}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  h1 {
+    max-width: 22ch;
+    margin-top: 14px;
+    font-size: var(--text-34);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.08;
+  }
+  .lead {
+    max-width: 60ch;
+    margin-top: 12px;
+    color: var(--muted);
+  }
+  .now-link {
+    margin-top: 16px;
+  }
+  .group {
+    margin-top: 32px;
+  }
+  .group h2 {
+    margin-bottom: 12px;
+    font-size: var(--text-26);
+  }
+  .cards {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cards a {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    height: 100%;
+    padding: 14px 16px;
+    border-radius: var(--r-l);
+    background: var(--water);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .cards a:hover {
+    background: var(--water-2);
+  }
+  .cards :global(.ico) {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    margin-top: 1px;
+    color: var(--foam);
+  }
+  [data-fish-group='protected'] .cards :global(.ico) {
+    color: var(--ban);
+  }
+  .txt {
+    display: grid;
+    gap: 2px;
+  }
+  .name {
+    font-size: var(--text-17);
+    font-weight: 600;
+  }
+  .latin {
+    color: var(--muted);
+    font-size: var(--text-13);
+    font-style: italic;
+  }
+  .now {
+    margin-top: 4px;
+    color: var(--sand);
+    font-size: var(--text-15);
+  }
+  .now[data-level='3'] {
+    color: var(--sun-2);
+    font-weight: 600;
+  }
+  .now[data-level='protected'] {
+    color: var(--ban);
+    font-weight: 600;
+  }
+  @media (min-width: 600px) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 900px) {
+    h1 {
+      font-size: var(--text-48);
+    }
+    .cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

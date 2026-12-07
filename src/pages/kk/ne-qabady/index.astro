@@ -1,0 +1,8 @@
+---
+import BitingPage from '../../../components/fish/BitingPage.astro';
+import { loadFishes } from '../../../lib/fish/load';
+
+const fishes = await loadFishes();
+---
+
+<BitingPage lang="kk" fishes={fishes} />

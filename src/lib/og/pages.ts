@@ -1,5 +1,5 @@
 // Pages that get their own Open Graph card (spec §6.7: links shared in WhatsApp/Telegram unfold into a
-// card): home, section indexes, ban pages, forecast pages and published articles, in ru and kk. The text
+// card): home, section indexes, ban pages, forecast pages, fish pages and published articles, in ru and kk. The text
 // is the page's own heading (same i18n keys as the page). Other pages (privacy, contacts, 404) use the
 // home card of their language (see Base.astro).
 import { t } from '../../i18n';
@@ -7,6 +7,7 @@ import { localizedPath } from '../../i18n/routes';
 import { articlePath, sectionIndexPath } from '../articles/links';
 import { loadPublishedArticles } from '../articles/load';
 import { BUILD_DAY, loadBanRegions } from '../bans/load';
+import { loadFishes } from '../fish/load';
 import { LANGS, type Lang } from '../types';
 import type { OgCard } from './render';
 
@@ -25,7 +26,19 @@ export async function ogPages(): Promise<OgPage[]> {
       { path: localizedPath('forecasts', lang), lang, kicker: t(lang, 'nav.forecast'), title: t(lang, 'forecast.index.h1') },
       { path: sectionIndexPath('pravila', lang), lang, kicker: t(lang, 'nav.rules'), title: t(lang, 'article.rules.h1') },
       { path: sectionIndexPath('gaidy', lang), lang, kicker: t(lang, 'nav.guides'), title: t(lang, 'article.guides.h1') },
+      { path: localizedPath('fishes', lang), lang, kicker: t(lang, 'nav.fish'), title: t(lang, 'fish.index.h1') },
+      // The 12 month pages of «Что клюёт» share this card (BitingPage passes it), so it names no month.
+      { path: localizedPath('biting', lang), lang, kicker: t(lang, 'site.name'), title: t(lang, 'nav.biting') },
     );
+    for (const fish of await loadFishes()) {
+      const name = fish.name[lang];
+      pages.push({
+        path: localizedPath('fish', lang, fish.id),
+        lang,
+        kicker: t(lang, 'nav.fish'),
+        title: t(lang, fish.protected ? 'fish.h1.protected' : 'fish.h1', { name }),
+      });
+    }
     for (const { region, cities } of await loadBanRegions(lang)) {
       pages.push({
         path: localizedPath('ban', lang, region.slug[lang]),
