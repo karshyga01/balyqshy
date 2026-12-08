@@ -1,5 +1,5 @@
 // Pages that get their own Open Graph card (spec §6.7: links shared in WhatsApp/Telegram unfold into a
-// card): home, section indexes, ban pages, forecast pages, fish pages and published articles, in ru and kk. The text
+// card): home, section indexes, ban pages, forecast pages, fish pages, tools and published articles, in ru and kk. The text
 // is the page's own heading (same i18n keys as the page). Other pages (privacy, contacts, 404) use the
 // home card of their language (see Base.astro).
 import { t } from '../../i18n';
@@ -8,6 +8,7 @@ import { articlePath, sectionIndexPath } from '../articles/links';
 import { loadPublishedArticles } from '../articles/load';
 import { BUILD_DAY, loadBanRegions } from '../bans/load';
 import { loadFishes } from '../fish/load';
+import { calendarMonths, calendarYears } from '../moon/calendar';
 import { LANGS, type Lang } from '../types';
 import type { OgCard } from './render';
 
@@ -18,6 +19,7 @@ export interface OgPage extends OgCard {
 
 export async function ogPages(): Promise<OgPage[]> {
   const year = Number(BUILD_DAY.slice(0, 4));
+  const moonYears = calendarYears(calendarMonths(BUILD_DAY));
   const pages: OgPage[] = [];
   for (const lang of LANGS) {
     pages.push(
@@ -29,6 +31,9 @@ export async function ogPages(): Promise<OgPage[]> {
       { path: localizedPath('fishes', lang), lang, kicker: t(lang, 'nav.fish'), title: t(lang, 'fish.index.h1') },
       // The 12 month pages of «Что клюёт» share this card (BitingPage passes it), so it names no month.
       { path: localizedPath('biting', lang), lang, kicker: t(lang, 'site.name'), title: t(lang, 'nav.biting') },
+      { path: localizedPath('checklist', lang), lang, kicker: t(lang, 'nav.checklist'), title: t(lang, 'checklist.h1') },
+      // The month pages of the moon calendar share this card (MoonCalendarPage passes it), so it names no month.
+      { path: localizedPath('moonCalendar', lang), lang, kicker: t(lang, 'nav.moon'), title: t(lang, 'moon.h1.index', { years: moonYears }) },
     );
     for (const fish of await loadFishes()) {
       const name = fish.name[lang];

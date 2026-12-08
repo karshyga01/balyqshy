@@ -1,0 +1,404 @@
+---
+// Moon calendar (shared by /lunnyj-kalendar/ and /kk/ay-kuntizbesi/, and by the 12 month pages under them):
+// one table per month with the Moon phase, illumination and sunrise/sunset in Astana and Almaty. The index
+// shows the month of the build day in Kazakhstan, with today's row marked; months are plain links, no script.
+import { getCollection } from 'astro:content';
+import { t, type DictKey } from '../../i18n';
+import { localizedPath } from '../../i18n/routes';
+import { BUILD_DAY } from '../../lib/bans/load';
+import { formatDayMonth } from '../../lib/bans/view';
+import { capitalize, monthName, monthShort } from '../../lib/fish/labels';
+import { breadcrumbList, type Crumb } from '../../lib/jsonld';
+import { buildMonth, calendarMonths, calendarYears, monthKey, moonLitPath, type YearMonth } from '../../lib/moon/calendar';
+import { ogImagePath } from '../../lib/og/paths';
+import type { Lang } from '../../lib/types';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import Icon from '../Icon.astro';
+
+interface Props {
+  lang: Lang;
+  /** Month page; omitted on the index, which shows the month of the build day. */
+  month?: YearMonth;
+}
+
+const { lang, month: monthProp } = Astro.props;
+const isNow = monthProp === undefined;
+const months = calendarMonths(BUILD_DAY);
+const ym = monthProp ?? months[0];
+const key = monthKey(ym);
+
+const PLACE_IDS = ['astana', 'almaty'] as const;
+const cities = await getCollection('cities');
+const places = PLACE_IDS.map((id) => {
+  const c = cities.find((x) => x.id === id);
+  if (!c) throw new Error(`moon calendar: city "${id}" is missing in src/data/cities`);
+  return { id, lat: c.data.lat, lon: c.data.lon, name: c.data.name[lang] };
+});
+const days = buildMonth(ym, places);
+
+const moonName = (n: number) => t(lang, `moon.${n}` as DictKey);
+const monthLabel = capitalize(t(lang, 'moon.month', { month: monthName(lang, ym.month), year: ym.year }));
+const years = calendarYears(months);
+const params = { month: monthName(lang, ym.month), year: ym.year, years };
+
+const pathOf = (l: Lang) => (isNow ? localizedPath('moonCalendar', l) : localizedPath('moonMonth', l, key));
+const paths = { ru: pathOf('ru'), kk: pathOf('kk') };
+const index = localizedPath('moonCalendar', lang);
+const switcher = months.map((m) => ({
+  key: monthKey(m),
+  href: localizedPath('moonMonth', lang, monthKey(m)),
+  short: monthShort(lang, m.month),
+  year: m.year,
+  name: capitalize(t(lang, 'moon.month', { month: monthName(lang, m.month), year: m.year })),
+  selected: !isNow && monthKey(m) === key,
+  now: m === months[0],
+}));
+
+const crumbs: Crumb[] = [
+  { name: t(lang, 'crumbs.home'), path: localizedPath('home', lang) },
+  { name: t(lang, 'nav.moon'), path: index },
+  ...(isNow ? [] : [{ name: monthLabel, path: paths[lang] }]),
+];
+const h1 = isNow ? t(lang, 'moon.h1.index', params) : t(lang, 'moon.h1', params);
+const title = isNow ? t(lang, 'moon.title.index', params) : t(lang, 'moon.title', params);
+const description = isNow ? t(lang, 'moon.description.index', params) : t(lang, 'moon.description', params);
+const events = days.filter((d) => d.event);
+const winter = [11, 12, 1, 2, 3].includes(ym.month);
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={description}
+  alternates={paths}
+  langSwitch={paths}
+  jsonLd={[breadcrumbList(crumbs, Astro.site ?? new URL('https://balyqshy.com'))]}
+  ogImage={isNow ? undefined : ogImagePath(index)}
+>
+  <Breadcrumbs lang={lang} crumbs={crumbs} />
+  <div class="wrap" data-moon-month={key}>
+    <h1>{h1}</h1>
+    <p class="note" data-moon-note>
+      <Icon name="info" />
+      <span>
+        {t(lang, 'moon.note')}
+        {' '}<a href={localizedPath('forecasts', lang)}>{t(lang, 'nav.forecast')}</a>,
+        {' '}<a href={localizedPath('biting', lang)}>{t(lang, 'fish.biting.link')}</a>.
+      </span>
+    </p>
+
+    <nav class="months" aria-label={t(lang, 'moon.months')} data-moon-months>
+      <ul>
+        {
+          switcher.map((s) => (
+            <li>
+              <a href={s.href} aria-current={s.selected ? 'page' : undefined} data-now={s.now ? 'true' : undefined}>
+                <span aria-hidden="true">
+                  {s.short}
+                  <small>{s.year}</small>
+                </span>
+                <span class="sr-only">{s.name}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    {isNow && <h2 class="month-h">{monthLabel}</h2>}
+
+    <section class="phases" aria-labelledby="h-phases">
+      <h2 id="h-phases" class="sr-only">{t(lang, 'moon.phases')}</h2>
+      <ul>
+        {
+          events.map((d) => (
+            <li data-moon-event={d.event!.quarter}>
+              <svg class="moon" viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="10" cy="10" r="9" />
+                {moonLitPath(d.phase) && <path d={moonLitPath(d.phase)} />}
+              </svg>
+              <span>
+                <b>{moonName(d.phaseName)}</b> {formatDayMonth(d.date)}, {t(lang, 'moon.at', { time: d.event!.time })}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <table class="cal" data-moon-table>
+      <caption>{t(lang, 'moon.caption')}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{t(lang, 'moon.col.date')}</th>
+          <th scope="col">{t(lang, 'moon.col.moon')}</th>
+          {
+            places.map((p) => (
+              <th scope="col" class="sun">
+                {p.name}
+                <small>{t(lang, 'moon.col.sun')}</small>
+              </th>
+            ))
+          }
+        </tr>
+      </thead>
+      <tbody>
+        {
+          days.map((d) => (
+            <tr
+              data-date={d.date}
+              data-event={d.event ? d.event.quarter : undefined}
+              aria-current={d.date === BUILD_DAY ? 'date' : undefined}
+            >
+              <th scope="row" class="date">
+                <b>{d.day}</b>
+                <span>{t(lang, `weekday.short.${d.weekday}` as DictKey)}</span>
+                {d.date === BUILD_DAY && <em>{t(lang, 'moon.today')}</em>}
+              </th>
+              <td>
+                <div class="phase">
+                  <svg class="moon" viewBox="0 0 20 20" aria-hidden="true">
+                    <circle cx="10" cy="10" r="9" />
+                    {moonLitPath(d.phase) && <path d={moonLitPath(d.phase)} />}
+                  </svg>
+                  <span>
+                    <span class="name">{moonName(d.phaseName)}</span>
+                    {d.event && <span class="at"> {t(lang, 'moon.at', { time: d.event.time })}</span>}
+                    <small>{t(lang, 'moon.lit', { value: d.illumination })}</small>
+                  </span>
+                </div>
+              </td>
+              {places.map((p) => (
+                <td class="sun">
+                  <span class="sr-only">{`${t(lang, 'moon.sunrise')} `}</span>
+                  {d.sun[p.id].rise}
+                  <br />
+                  <span class="sr-only">{`, ${t(lang, 'moon.sunset')} `}</span>
+                  {d.sun[p.id].set}
+                </td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+
+    {winter && <p class="muted">{t(lang, 'moon.ice')}</p>}
+    <p class="links">
+      <a class="btn btn-ghost" href={localizedPath('checklist', lang)}>{t(lang, 'nav.checklist')}</a>
+      <a class="btn btn-ghost" href={localizedPath('forecasts', lang)}>{t(lang, 'nav.forecast')}</a>
+    </p>
+  </div>
+</Base>
+
+<style>
+  h1 {
+    max-width: 22ch;
+    margin-top: 14px;
+    font-size: var(--text-34);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.08;
+  }
+  .note {
+    display: flex;
+    gap: 10px;
+    max-width: 70ch;
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: var(--r-l);
+    background: var(--water);
+    color: var(--sand);
+  }
+  .note :global(.ico) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--sun-2);
+  }
+  .note a {
+    color: var(--text);
+  }
+  .months ul {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .months a {
+    display: block;
+    padding: 7px 0;
+    border-radius: var(--r-m);
+    background: var(--water);
+    color: var(--text);
+    font-size: var(--text-15);
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+  }
+  .months small {
+    display: block;
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  .months a:hover {
+    background: var(--water-2);
+  }
+  .months a[data-now] {
+    box-shadow: inset 0 0 0 1px var(--sun-2);
+  }
+  .months a[aria-current] {
+    background: var(--sun-2);
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+  .months a[aria-current] small {
+    color: var(--color-ink);
+  }
+  .month-h {
+    margin-top: 28px;
+    font-size: var(--text-26);
+  }
+  .phases ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .phases li {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .moon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+  .moon circle {
+    fill: rgba(191, 232, 226, 0.08);
+    stroke: rgba(191, 232, 226, 0.4);
+    stroke-width: 1;
+  }
+  .moon path {
+    fill: var(--sand);
+  }
+  .cal {
+    width: 100%;
+    max-width: 860px;
+    margin-top: 20px;
+    border-collapse: collapse;
+    font-size: var(--text-15);
+    font-variant-numeric: tabular-nums;
+  }
+  caption {
+    padding-bottom: 10px;
+    color: var(--muted);
+    font-size: var(--text-13);
+    text-align: left;
+    caption-side: top;
+  }
+  th,
+  td {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    color: var(--muted);
+    font-size: var(--text-13);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  thead small {
+    display: block;
+    font-weight: 400;
+  }
+  .date {
+    width: 3.2em;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .date b {
+    display: block;
+    font-size: var(--text-17);
+    font-weight: 650;
+  }
+  .date span {
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  .date em {
+    display: block;
+    color: var(--sun-2);
+    font-size: var(--text-13);
+    font-style: normal;
+    font-weight: 600;
+  }
+  .phase {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .phase .moon {
+    margin-top: 2px;
+  }
+  .phase small {
+    display: block;
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  .at {
+    color: var(--sand);
+  }
+  td.sun {
+    width: 4.4em;
+    white-space: nowrap;
+  }
+  th.sun {
+    width: 4.4em;
+  }
+  tr[data-event='0'] .name,
+  tr[data-event='2'] .name {
+    color: var(--sun-2);
+    font-weight: 650;
+  }
+  tr[aria-current='date'] {
+    background: var(--water-2);
+  }
+  tr[aria-current='date'] > :first-child {
+    box-shadow: inset 3px 0 0 var(--sun-2);
+  }
+  .muted {
+    margin-top: 20px;
+    max-width: 70ch;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  @media (min-width: 600px) {
+    .months ul {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    th,
+    td {
+      padding-inline: 12px;
+    }
+    td.sun,
+    th.sun {
+      width: 9em;
+    }
+  }
+  @media (min-width: 900px) {
+    h1 {
+      font-size: var(--text-48);
+    }
+  }
+</style>

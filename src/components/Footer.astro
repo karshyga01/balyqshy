@@ -21,6 +21,8 @@ const { lang, langSwitch } = Astro.props;
     <ul class="links">
       <li><a href={localizedPath('fishes', lang)}>{t(lang, 'nav.fish')}</a></li>
       <li><a href={localizedPath('biting', lang)}>{t(lang, 'nav.biting')}</a></li>
+      <li><a href={localizedPath('moonCalendar', lang)}>{t(lang, 'nav.moon')}</a></li>
+      <li><a href={localizedPath('checklist', lang)}>{t(lang, 'nav.checklist')}</a></li>
       <li><a href={localizedPath('privacy', lang)}>{t(lang, 'footer.privacy')}</a></li>
       <li><a href={localizedPath('contacts', lang)}>{t(lang, 'footer.contacts')}</a></li>
     </ul>

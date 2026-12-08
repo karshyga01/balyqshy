@@ -1,0 +1,18 @@
+---
+import MoonCalendarPage from '../../../components/tools/MoonCalendarPage.astro';
+import { BUILD_DAY } from '../../../lib/bans/load';
+import { calendarMonths, monthKey, type YearMonth } from '../../../lib/moon/calendar';
+
+// The build month and the 11 after it; the site is rebuilt every 3 hours, so past months drop out.
+export function getStaticPaths() {
+  return calendarMonths(BUILD_DAY).map((month) => ({ params: { month: monthKey(month) }, props: { month } }));
+}
+
+interface Props {
+  month: YearMonth;
+}
+
+const { month } = Astro.props;
+---
+
+<MoonCalendarPage lang="kk" month={month} />

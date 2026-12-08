@@ -1,0 +1,364 @@
+---
+// Packing checklists (shared by /chek-list/ and /kk/tizim/). Without JS the page is four plain lists of
+// checkboxes, and «Сбросить» is a native form reset. Checklist.ts only adds memory (localStorage, one key per
+// list), the tick counter and the «Распечатать» button (hidden until the script runs; it sits at the end of
+// its row, so showing it moves nothing).
+import { t, type DictKey } from '../../i18n';
+import { localizedPath } from '../../i18n/routes';
+import { articlePath } from '../../lib/articles/links';
+import { loadPublishedArticles } from '../../lib/articles/load';
+import { CHECKLISTS, checklistItems } from '../../lib/checklist/data';
+import { breadcrumbList, type Crumb } from '../../lib/jsonld';
+import type { Lang } from '../../lib/types';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import Icon from '../Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const paths = { ru: localizedPath('checklist', 'ru'), kk: localizedPath('checklist', 'kk') };
+const crumbs: Crumb[] = [
+  { name: t(lang, 'crumbs.home'), path: localizedPath('home', lang) },
+  { name: t(lang, 'nav.checklist'), path: paths[lang] },
+];
+
+// Winter guides, only once published (drafts are never linked). Russian only for now: a kk page marks them.
+const WINTER_GUIDES = ['chto-vzyat-na-zimnyuyu-rybalku', 'zimnyaya-rybalka-dlya-novichka'];
+const published = await loadPublishedArticles();
+const winterGuides = WINTER_GUIDES.map((slug) => published.find((a) => a.lang === 'ru' && a.slug === slug))
+  .filter((a) => a !== undefined)
+  .map((a) => ({ href: articlePath(a), title: a.entry.data.title }));
+
+const NOTES: Partial<Record<string, DictKey>> = {
+  winter: 'checklist.note.winter',
+  overnight: 'checklist.note.overnight',
+  kids: 'checklist.note.kids',
+};
+
+const lists = CHECKLISTS.map((list) => {
+  const total = checklistItems(list).length;
+  return {
+    ...list,
+    title: t(lang, `checklist.list.${list.id}` as DictKey),
+    total,
+    note: NOTES[list.id] ? t(lang, NOTES[list.id]!) : undefined,
+  };
+});
+const progress = t(lang, 'checklist.progress');
+---
+
+<Base
+  lang={lang}
+  title={t(lang, 'checklist.h1')}
+  description={t(lang, 'checklist.description')}
+  alternates={paths}
+  langSwitch={paths}
+  jsonLd={[breadcrumbList(crumbs, Astro.site ?? new URL('https://balyqshy.com'))]}
+>
+  <Breadcrumbs lang={lang} crumbs={crumbs} />
+  <div class="wrap cl-page">
+    <h1>{t(lang, 'checklist.h1')}</h1>
+    <p class="lead">{t(lang, 'checklist.lead')}</p>
+    <p class="bans" data-checklist-bans>
+      <Icon name="ban" />
+      <span>
+        {t(lang, 'checklist.bans')} <a href={localizedPath('bans', lang)}>{t(lang, 'checklist.bans.link')}</a>.
+      </span>
+    </p>
+
+    <nav class="jump" aria-label={t(lang, 'checklist.lists')}>
+      <ul>
+        {
+          lists.map((l) => (
+            <li>
+              <a class="chip" href={`#${l.anchor}`}>
+                {l.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    {
+      lists.map((l) => (
+        <section class="cl" id={l.anchor} aria-labelledby={`h-${l.anchor}`} data-checklist-section={l.id}>
+          <h2 id={`h-${l.anchor}`}>{l.title}</h2>
+          {l.note && <p class="cl-note">{l.note}</p>}
+          <form class="cl-form" data-checklist={l.id} autocomplete="off">
+            {l.groups.map((g) => (
+              <fieldset>
+                <legend>{t(lang, `checklist.group.${g.id}` as DictKey)}</legend>
+                <ul>
+                  {g.items.map((item) => (
+                    <li>
+                      <label>
+                        <input type="checkbox" name={item.id} value={item.id} data-item={item.id} />
+                        <span>{item.label[lang]}</span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </fieldset>
+            ))}
+            <div class="bar">
+              <span class="count" data-checklist-count data-template={progress} aria-live="polite">
+                {progress.replace('{done}', '0').replace('{total}', String(l.total))}
+              </span>
+              <button class="btn btn-ghost" type="reset" data-checklist-reset>
+                {t(lang, 'checklist.reset')}
+              </button>
+              <button class="btn btn-ghost" type="button" data-checklist-print hidden>
+                {t(lang, 'checklist.print')}
+              </button>
+            </div>
+          </form>
+          {l.id === 'winter' && winterGuides.length > 0 && (
+            <p class="guides" data-checklist-guides>
+              {t(lang, 'checklist.guides')}{' '}
+              {winterGuides.map((g, i) => (
+                <>
+                  {i > 0 && ' · '}
+                  <a href={g.href} hreflang={lang === 'ru' ? undefined : 'ru'}>
+                    {g.title}
+                  </a>
+                </>
+              ))}
+              {lang !== 'ru' && ` ${t(lang, 'checklist.guides.ru')}`}
+            </p>
+          )}
+        </section>
+      ))
+    }
+
+    <p class="links">
+      <a class="btn btn-ghost" href={localizedPath('moonCalendar', lang)}>{t(lang, 'nav.moon')}</a>
+      <a class="btn btn-ghost" href={localizedPath('forecasts', lang)}>{t(lang, 'nav.forecast')}</a>
+    </p>
+  </div>
+</Base>
+
+<script src="./Checklist.ts"></script>
+
+<style>
+  h1 {
+    max-width: 22ch;
+    margin-top: 14px;
+    font-size: var(--text-34);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.08;
+  }
+  .lead {
+    max-width: 62ch;
+    margin-top: 12px;
+    color: var(--muted);
+  }
+  .bans {
+    display: flex;
+    gap: 10px;
+    max-width: 70ch;
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: var(--r-l);
+    background: rgba(255, 138, 107, 0.1);
+    box-shadow: inset 0 0 0 1px var(--ban);
+  }
+  .bans :global(.ico) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--ban);
+  }
+  .bans a {
+    color: var(--text);
+  }
+  .jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cl {
+    max-width: 860px;
+    margin-top: 36px;
+    scroll-margin-top: 16px;
+  }
+  .cl h2 {
+    font-size: var(--text-26);
+  }
+  .cl-note {
+    max-width: 70ch;
+    margin-top: 8px;
+    color: var(--sand);
+    font-size: var(--text-15);
+  }
+  .cl-form {
+    margin-top: 12px;
+    padding: 6px 16px 16px;
+    border-radius: var(--r-l);
+    background: var(--water);
+  }
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 12px 0 4px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: var(--text-13);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  fieldset ul {
+    clear: both;
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  label {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 7px 0;
+    cursor: pointer;
+  }
+  input[type='checkbox'] {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: var(--sun-2);
+  }
+  input:checked + span {
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-color: rgba(163, 189, 187, 0.6);
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    padding-top: 14px;
+  }
+  .count {
+    /* Own row on phones: the buttons share the next one, so revealing «Распечатать» never wraps the bar. */
+    flex-basis: 100%;
+    color: var(--muted);
+    font-size: var(--text-15);
+  }
+  @media (min-width: 600px) {
+    .count {
+      flex-basis: auto;
+      margin-right: auto;
+    }
+  }
+  .bar .btn {
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .guides {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: var(--text-15);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  @media (min-width: 700px) {
+    fieldset ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 24px;
+    }
+  }
+  @media (min-width: 900px) {
+    h1 {
+      font-size: var(--text-48);
+    }
+  }
+
+  /* Print: a clean black-on-white list. With JS, «Распечатать» prints only its own list (data-printing). */
+  @media print {
+    :global(html),
+    :global(body) {
+      background: #fff !important;
+      color: #000 !important;
+      /* Light form controls: empty boxes, not dark squares. */
+      color-scheme: light;
+    }
+    :global(body > :not(main)),
+    :global(.crumbs),
+    .lead,
+    .bans,
+    .jump,
+    .links,
+    .guides,
+    .bar .btn {
+      display: none !important;
+    }
+    :global(body[data-printing]) .cl:not([data-printing]),
+    :global(body[data-printing]) h1 {
+      display: none;
+    }
+    h1,
+    .cl h2,
+    .cl-note,
+    legend,
+    label,
+    .count {
+      color: #000 !important;
+    }
+    h1 {
+      font-size: 22pt;
+    }
+    .cl {
+      margin-top: 18pt;
+      break-before: page;
+    }
+    .cl:first-of-type,
+    :global(body[data-printing]) .cl {
+      break-before: auto;
+    }
+    .cl h2 {
+      font-size: 16pt;
+    }
+    .cl-form {
+      padding: 0;
+      background: none;
+    }
+    fieldset {
+      padding: 8pt 0 4pt;
+      border-bottom: 0.5pt solid #999;
+      break-inside: avoid;
+    }
+    legend {
+      font-size: 9pt;
+    }
+    label {
+      padding: 2pt 0;
+      font-size: 11pt;
+    }
+    input[type='checkbox'] {
+      accent-color: #000;
+    }
+    input:checked + span {
+      color: #000;
+    }
+  }
+</style>
