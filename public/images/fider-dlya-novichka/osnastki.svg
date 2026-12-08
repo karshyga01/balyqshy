@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#1f1f1f">
+  <defs>
+    <g id="feeder">
+      <rect x="-13" y="0" width="26" height="42" rx="4" fill="#fbf7ef" stroke="#2b2b2b" stroke-width="2"/>
+      <path d="M-13 10h26M-13 20h26M-13 30h26M-4 0v42M5 0v42" stroke="#2b2b2b" stroke-width="1"/>
+      <rect x="-13" y="34" width="26" height="8" fill="#555"/>
+    </g>
+    <path id="hook" d="M0 0v16a7 7 0 0 1-14 0v-5l4 3" fill="none" stroke="#2b2b2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+
+  <g font-weight="bold" font-size="15" text-anchor="middle">
+    <text x="107" y="26">Патерностер</text>
+    <text x="320" y="26">Симметричная петля</text>
+    <text x="533" y="26">Инлайн</text>
+  </g>
+  <path d="M213 12v360M426 12v360" stroke="#c9bfa8" stroke-width="1" stroke-dasharray="4 4"/>
+
+  <!-- Патерностер -->
+  <g fill="none" stroke="#2b2b2b" stroke-width="2">
+    <path d="M90 45v75"/>
+    <path d="M90 120c-14 40-14 90 0 140c14-50 14-100 0-140"/>
+    <path d="M90 120c30 60 55 130 70 190"/>
+  </g>
+  <circle cx="90" cy="120" r="4" fill="#2b2b2b"/>
+  <use href="#feeder" x="90" y="262"/>
+  <use href="#hook" x="160" y="310"/>
+  <g font-size="12">
+    <text x="98" y="62">основная леска</text>
+    <text x="100" y="116">узел</text>
+    <text x="72" y="200" text-anchor="end">петля</text>
+    <text x="72" y="290" text-anchor="end">кормушка</text>
+    <text x="128" y="200">поводок</text>
+  </g>
+  <text x="107" y="360" text-anchor="middle" font-size="12">кормушка висит</text>
+  <text x="107" y="376" text-anchor="middle" font-size="12">на конце петли</text>
+
+  <!-- Симметричная петля -->
+  <g fill="none" stroke="#2b2b2b" stroke-width="2">
+    <path d="M320 45v55"/>
+    <path d="M320 100c-22 45-22 95 0 140c22-45 22-95 0-140"/>
+    <path d="M320 240v18"/>
+    <path d="M320 258c20 30 40 50 55 60"/>
+  </g>
+  <circle cx="320" cy="100" r="4" fill="#2b2b2b"/>
+  <circle cx="320" cy="240" r="4" fill="#2b2b2b"/>
+  <circle cx="307" cy="210" r="5" fill="#fbf7ef" stroke="#2b2b2b" stroke-width="2"/>
+  <path d="M307 215v8" stroke="#2b2b2b" stroke-width="2"/>
+  <use href="#feeder" x="307" y="223"/>
+  <use href="#hook" x="375" y="318"/>
+  <g font-size="12">
+    <text x="328" y="62">основная леска</text>
+    <text x="345" y="160">петля</text>
+    <text x="290" y="180" text-anchor="end">кормушка</text>
+    <text x="290" y="195" text-anchor="end">скользит</text>
+    <text x="290" y="210" text-anchor="end">по петле</text>
+    <text x="352" y="275">поводок</text>
+  </g>
+  <text x="320" y="360" text-anchor="middle" font-size="12">рыба тянет насадку,</text>
+  <text x="320" y="376" text-anchor="middle" font-size="12">не сдвигая кормушку</text>
+
+  <!-- Инлайн -->
+  <g fill="none" stroke="#2b2b2b" stroke-width="2">
+    <path d="M533 45v163"/>
+    <path d="M533 216c10 35 25 70 35 95"/>
+  </g>
+  <use href="#feeder" x="533" y="110"/>
+  <path d="M533 106v50" stroke="#2b2b2b" stroke-width="3"/>
+  <circle cx="533" cy="164" r="6" fill="#2b2b2b"/>
+  <g fill="none" stroke="#2b2b2b" stroke-width="2">
+    <ellipse cx="533" cy="203" rx="4" ry="6"/>
+    <ellipse cx="533" cy="214" rx="4" ry="5"/>
+  </g>
+  <use href="#hook" x="568" y="311"/>
+  <g font-size="12">
+    <text x="541" y="62">основная леска</text>
+    <text x="436" y="125">кормушка</text>
+    <text x="436" y="140">с трубкой</text>
+    <text x="546" y="168">бусина-стопор</text>
+    <text x="546" y="208">вертлюжок</text>
+    <text x="560" y="265">поводок</text>
+  </g>
+  <text x="533" y="360" text-anchor="middle" font-size="12">кормушка надета</text>
+  <text x="533" y="376" text-anchor="middle" font-size="12">прямо на леску</text>
+
+  <text x="320" y="396" text-anchor="middle" font-size="11" fill="#555">Схемы без масштаба</text>
+</svg>

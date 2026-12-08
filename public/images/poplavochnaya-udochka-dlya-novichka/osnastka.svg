@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#1f2a33">
+  <rect x="0" y="80" width="640" height="292" fill="#e3eff5"/>
+  <line x1="0" y1="80" x2="640" y2="80" stroke="#4a7a96" stroke-width="2"/>
+  <path d="M0 372 Q40 366 80 372 T160 372 T240 372 T320 372 T400 372 T480 372 T560 372 T640 372 V400 H0 Z" fill="#e2d3b5" stroke="#7a5c38" stroke-width="2"/>
+  <path d="M20 14 Q150 26 220 64" fill="none" stroke="#1f2a33" stroke-width="1.5"/>
+  <line x1="220" y1="64" x2="220" y2="86" stroke="#d9480f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M220 84 C236 92 236 132 220 156 C204 132 204 92 220 84 Z" fill="#f1f1ec" stroke="#1f2a33" stroke-width="2"/>
+  <line x1="220" y1="156" x2="220" y2="178" stroke="#1f2a33" stroke-width="3"/>
+  <line x1="220" y1="178" x2="220" y2="340" stroke="#1f2a33" stroke-width="1.5"/>
+  <circle cx="220" cy="244" r="5.5" fill="#4b4f54" stroke="#1f2a33"/>
+  <circle cx="220" cy="256" r="5.5" fill="#4b4f54" stroke="#1f2a33"/>
+  <circle cx="220" cy="268" r="5.5" fill="#4b4f54" stroke="#1f2a33"/>
+  <circle cx="220" cy="318" r="3" fill="#4b4f54" stroke="#1f2a33"/>
+  <path d="M220 338 V356 Q220 364 212 364 Q205 364 205 357 L209 360" fill="none" stroke="#1f2a33" stroke-width="2"/>
+  <path d="M221 342 q6 4 0 8 q-6 4 0 8 q5 3 -1 6" fill="none" stroke="#b5654a" stroke-width="4" stroke-linecap="round"/>
+  <line x1="120" y1="84" x2="120" y2="368" stroke="#1f2a33" stroke-width="1.5"/>
+  <path d="M114 92 L120 82 L126 92 M114 360 L120 370 L126 360" fill="none" stroke="#1f2a33" stroke-width="1.5"/>
+  <text transform="translate(102 226) rotate(-90)" text-anchor="middle">Глубина в месте ловли</text>
+  <g stroke="#1f2a33" stroke-width="1" fill="none">
+    <line x1="228" y1="70" x2="300" y2="64"/>
+    <line x1="236" y1="118" x2="300" y2="118"/>
+    <line x1="228" y1="256" x2="300" y2="256"/>
+    <line x1="226" y1="318" x2="300" y2="318"/>
+    <line x1="228" y1="352" x2="300" y2="352"/>
+  </g>
+  <text x="306" y="60">Над водой — только кончик антенны</text>
+  <text x="306" y="78" font-size="13" fill="#3d4a55">так поплавок чувствует поклёвку</text>
+  <text x="306" y="123">Поплавок</text>
+  <text x="306" y="252">Основная огрузка — группа дробинок</text>
+  <text x="306" y="270" font-size="13" fill="#3d4a55">держит поплавок стоймя и топит насадку</text>
+  <text x="306" y="323">Подпасок — самая мелкая дробинка</text>
+  <text x="306" y="350">Крючок с насадкой у самого дна</text>
+  <text x="306" y="366" font-size="13" fill="#3d4a55">на 1–2 см выше дна или чуть касается его</text>
+  <text x="20" y="40" font-size="13" fill="#3d4a55">леска от удилища</text>
+</svg>

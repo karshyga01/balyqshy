@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#1f1f1f">
+  <!-- основная леска и грузило -->
+  <g fill="none" stroke="#2b2b2b" stroke-width="2">
+    <path d="M20 90h168"/>
+  </g>
+  <rect x="70" y="78" width="80" height="24" rx="12" fill="#555" stroke="#2b2b2b" stroke-width="2"/>
+  <circle cx="160" cy="90" r="5" fill="#fbf7ef" stroke="#2b2b2b" stroke-width="2"/>
+  <!-- вертлюжок -->
+  <g fill="none" stroke="#2b2b2b" stroke-width="2">
+    <ellipse cx="180" cy="90" rx="8" ry="5"/>
+    <ellipse cx="198" cy="90" rx="8" ry="5"/>
+  </g>
+  <!-- поводок к ушку крючка -->
+  <path d="M206 90H420" fill="none" stroke="#2b2b2b" stroke-width="2"/>
+  <!-- крючок -->
+  <circle cx="428" cy="90" r="7" fill="none" stroke="#2b2b2b" stroke-width="2.5"/>
+  <path d="M428 97V215a28 28 0 0 1-56 0v-38l8 10" fill="none" stroke="#2b2b2b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- витки безузлового узла -->
+  <g stroke="#2b2b2b" stroke-width="2">
+    <path d="M421 110l14 6M421 118l14 6M421 126l14 6M421 134l14 6M421 142l14 6M421 150l14 6"/>
+  </g>
+  <!-- волос -->
+  <path d="M435 160c18 20 28 45 34 70" fill="none" stroke="#2b2b2b" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <!-- насадка: два зерна кукурузы -->
+  <g fill="#f2d16b" stroke="#2b2b2b" stroke-width="2">
+    <ellipse cx="472" cy="246" rx="13" ry="15"/>
+    <ellipse cx="476" cy="276" rx="13" ry="15"/>
+  </g>
+  <path d="M470 232l8 60" stroke="#2b2b2b" stroke-width="1.5"/>
+  <!-- стопор -->
+  <path d="M469 300h20" stroke="#2b2b2b" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- подписи -->
+  <g font-size="13">
+    <text x="20" y="70">основная леска</text>
+    <text x="110" y="126" text-anchor="middle">грузило</text>
+    <text x="190" y="126" text-anchor="middle">вертлюжок</text>
+    <text x="313" y="80" text-anchor="middle">поводок</text>
+    <text x="448" y="94">ушко</text>
+    <text x="446" y="134">поводок намотан</text>
+    <text x="446" y="150">на цевьё</text>
+    <text x="362" y="182" text-anchor="end">жало крючка</text>
+    <text x="362" y="198" text-anchor="end">остаётся открытым</text>
+    <text x="474" y="196">«волос» —</text>
+    <text x="474" y="212">продолжение поводка</text>
+    <text x="500" y="262">насадка</text>
+    <text x="500" y="278">(кукуруза)</text>
+    <text x="500" y="306">стопор</text>
+  </g>
+  <text x="320" y="330" text-anchor="middle" font-size="13">Насадка висит на волосе рядом с крючком: сазан втягивает её, и голое жало цепляет губу</text>
+</svg>
