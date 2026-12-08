@@ -530,6 +530,12 @@ export const ru = {
     'Сведения справочные, собраны из открытых источников. Доступ, условия и правила на водоёме могут измениться — проверяйте перед выездом.',
   'home.places': 'Где ловить {where}',
   'fish.places': 'Где ловить у городов:',
+  'fish.guides.title': 'Гайды',
+  'article.topic.zima': 'Зима',
+  'article.topic.leto-osen': 'Лето и осень',
+  'article.topic.snasti': 'Снасти и узлы',
+  'article.topic.other': 'Другие гайды',
+  'article.topics': 'Разделы',
 
   disclaimer: 'Информация справочная. Официальный источник — {doc}. Проверяйте перед выездом.',
 } as const;

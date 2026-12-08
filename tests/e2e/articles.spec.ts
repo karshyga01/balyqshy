@@ -1,10 +1,11 @@
 // Articles (rules and guides). Built with BALYQSHY_TEST=1: the articles collection then holds only the
 // fixtures in tests/fixtures/data/articles:
 //   ru/pravila-rybalki-na-ldu         pravila, published; its kk translation (kk/muz-ustindegi-erezheler) is a draft
-//   ru/zimnyaya-rybalka-dlya-novichka gaidy novichok, published; translated pair with kk/qysqy-balyq-aulau;
-//                                     has a {% figure %} (its image file is not in public/, only the markup is checked)
-//   ru/kak-vybrat-palatku             gaidy lyubitel, published, ru only
-//   ru/chto-vzyat-na-zimnyuyu-rybalku  gaidy, draft
+//   ru/zimnyaya-rybalka-dlya-novichka gaidy novichok, topic zima, fish okun, published; translated pair with
+//                                     kk/qysqy-balyq-aulau (fish okun, no topic); has a {% figure %} (its image
+//                                     file is not in public/, only the markup is checked)
+//   ru/kak-vybrat-palatku             gaidy lyubitel, no topic, published, ru only
+//   ru/chto-vzyat-na-zimnyuyu-rybalku  gaidy, topic zima, fish okun, draft
 import { expect, test, type Page } from '@playwright/test';
 import { PAGE_SCRIPTS } from './scripts';
 
@@ -158,6 +159,43 @@ test('indexes list published articles of their language and section', async ({ p
   await page.goto('/kk/nusqaulyqtar/');
   await expect(page.locator('[data-article-list] a')).toHaveCount(1);
   await expect(page.locator('[data-article-list] a')).toHaveAttribute('href', GUIDE_KK);
+});
+
+test('guides index: groups by topic with anchor links, guides without a topic last; kk index without topics stays flat', async ({
+  page,
+}) => {
+  await page.goto('/gaidy/');
+  const nav = page.locator('[data-article-topics] a');
+  expect(await nav.evaluateAll((as) => as.map((a) => [a.getAttribute('href'), a.textContent?.trim()]))).toEqual([
+    ['#t-zima', 'Зима'],
+    ['#t-other', 'Другие гайды'],
+  ]);
+  await expect(page.locator('h2#t-zima')).toHaveText('Зима');
+  await expect(page.locator('[data-article-list][data-topic="zima"] a')).toHaveAttribute('href', GUIDE_RU);
+  await expect(page.locator('[data-article-list][data-topic="other"] a')).toHaveAttribute('href', '/gaidy/kak-vybrat-palatku/');
+
+  await page.goto('/kk/nusqaulyqtar/');
+  await expect(page.locator('[data-article-topics]')).toHaveCount(0);
+  await expect(page.locator('main h2')).toHaveCount(0);
+  await expect(page.locator('[data-article-list]')).toHaveCount(1);
+
+  await page.goto('/pravila/');
+  await expect(page.locator('[data-article-topics]')).toHaveCount(0);
+});
+
+test('fish page links the published guides about it (frontmatter fish), in its language', async ({ page }) => {
+  await page.goto('/ryby/okun/');
+  const ru = page.locator('[data-fish-guides] a');
+  await expect(ru).toHaveCount(1); // the draft that also names okun is left out
+  await expect(ru).toHaveAttribute('href', GUIDE_RU);
+  await expect(ru).toHaveText('Тест: зимняя рыбалка для новичка');
+  await expect(page.locator('#h-guides')).toHaveText('Гайды');
+
+  await page.goto('/kk/balyqtar/okun/');
+  await expect(page.locator('[data-fish-guides] a')).toHaveAttribute('href', GUIDE_KK);
+
+  await page.goto('/ryby/som/');
+  await expect(page.locator('[data-fish-guides]')).toHaveCount(0);
 });
 
 test('empty kk index still builds with an intro and a friendly empty state', async ({ page }) => {

@@ -2,6 +2,9 @@
 import FishPage from '../../components/fish/FishPage.astro';
 import { loadFishes, loadFishPlaces } from '../../lib/fish/load';
 import { localizedPath } from '../../i18n/routes';
+import { guidesAboutFish } from '../../lib/articles/guides';
+import { articlePath } from '../../lib/articles/links';
+import { loadPublishedArticles } from '../../lib/articles/load';
 import { loadPlaces } from '../../lib/places/load';
 import type { Fish } from '../../lib/types';
 
@@ -20,6 +23,12 @@ const { waterbodies, cities } = await loadFishPlaces();
 const placeCities = (await loadPlaces('ru')).cities
   .filter((c) => c.places.some((p) => p.fish.includes(fish.id)))
   .map((c) => ({ name: c.city.name.ru, href: localizedPath('placesCity', 'ru', c.city.slug.ru) }));
+// Guides about this fish (frontmatter `fish`), newest first.
+const guides = guidesAboutFish(
+  (await loadPublishedArticles()).map((a) => ({ ...a, fish: a.entry.data.fish })),
+  fish.id,
+  'ru',
+).map((a) => ({ title: a.entry.data.title, href: articlePath(a) }));
 ---
 
-<FishPage lang="ru" fish={fish} waterbodies={waterbodies} cities={cities} placeCities={placeCities} />
+<FishPage lang="ru" fish={fish} waterbodies={waterbodies} cities={cities} placeCities={placeCities} guides={guides} />

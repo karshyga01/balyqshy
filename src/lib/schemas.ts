@@ -12,6 +12,7 @@ import {
   PLACE_KINDS,
   PLACE_VERIFICATION,
 } from './places/vocab';
+import { GUIDE_TOPICS } from './types';
 import type { ArticleMeta, BanRecord, City, Fish, PlacesFile, Region, Waterbody } from './types';
 
 /** Official fisheries basins of Kazakhstan, stored as stable latin ids. */
@@ -146,10 +147,12 @@ export const articleDataSchema = z
     description: text,
     section: z.enum(['pravila', 'gaidy']),
     level: z.enum(['novichok', 'lyubitel', 'fishki']).optional(),
+    topic: z.enum(GUIDE_TOPICS).optional(),
     status: z.enum(['draft', 'published']),
     updatedAt: z.preprocess((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v), isoDate),
     translationKey: slug,
     regions: z.array(slug).optional(),
+    fish: z.array(slug).optional(),
     // `official: true` marks the legal document a rules disclaimer names («Официальный источник — …»).
     sources: z.array(z.strictObject({ title: text, url: httpsUrl, official: z.boolean().optional() })).optional(),
   })

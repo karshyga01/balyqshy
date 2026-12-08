@@ -273,6 +273,16 @@ function articles(lang: 'ru' | 'kk') {
           { label: 'Фишки', value: 'fishki' },
         ],
       }),
+      topic: optionalSelect({
+        label: 'Группа в списке гайдов',
+        description: 'Под каким заголовком гайд стоит на странице «Гайды». Без группы — в конце, в «Другие гайды».',
+        emptyLabel: '— без группы —',
+        options: [
+          { label: 'Зима', value: 'zima' },
+          { label: 'Лето и осень', value: 'leto-osen' },
+          { label: 'Снасти и узлы', value: 'snasti' },
+        ],
+      }),
       status: fields.select({
         label: 'Статус публикации',
         description: 'Черновик на сайте не виден. «Опубликовано» — статья появится после сборки сайта.',
@@ -289,6 +299,11 @@ function articles(lang: 'ru' | 'kk') {
         validation: { isRequired: true, pattern: slugPattern },
       }),
       regions: optionalRelationList({ label: 'Области статьи (необязательно)', collection: 'regions' }),
+      fish: optionalRelationList({
+        label: 'Рыбы гайда (необязательно)',
+        description: 'Страницы этих рыб в справочнике покажут ссылку на гайд.',
+        collection: 'fish',
+      }),
       sources: fields.array(
         fields.object({
           title: fields.text({ label: 'Название источника', multiline: true, validation: { isRequired: true } }),

@@ -4,8 +4,11 @@
 // the RU | KZ switch of an untranslated article leads here. An empty index is noindex and stays out of the
 // sitemap (spec §6.2: no empty pages in the index; the sitemap skips noindex pages), and hreflang pairs only
 // indexes that have articles.
+// Guides with a `topic` are grouped under headings («Зима», «Лето и осень», «Снасти и узлы», then «Другие
+// гайды») with anchor links on top; when no guide has one (and for rules) the index is one flat list.
 import { t } from '../../i18n';
 import { localizedPath, sectionRoute } from '../../i18n/routes';
+import { groupByTopic } from '../../lib/articles/guides';
 import { articlePath, sectionIndexPath } from '../../lib/articles/links';
 import { loadSection } from '../../lib/articles/load';
 import { formatDate } from '../../lib/bans/view';
@@ -41,6 +44,11 @@ const crumbs: Crumb[] = [
 ];
 const site = Astro.site ?? new URL('https://balyqshy.com');
 const title = t(lang, text.h1);
+const groups = section === 'gaidy' ? groupByTopic(items, (a) => a.entry.data.topic) : [{ topic: null, items }];
+const grouped = groups.some((g) => g.topic !== null);
+const groupId = (topic: string | null) => `t-${topic ?? 'other'}`;
+const groupName = (topic: string | null) =>
+  t(lang, topic === null ? 'article.topic.other' : (`article.topic.${topic}` as 'article.topic.zima'));
 ---
 
 <Base
@@ -58,20 +66,40 @@ const title = t(lang, text.h1);
     <p class="lead">{t(lang, text.lead)}</p>
     {
       items.length > 0 ? (
-        <ul class="list" data-article-list>
-          {items.map((a) => (
-            <li>
-              <a href={articlePath(a)}>{a.entry.data.title}</a>
-              <p class="desc">{a.entry.data.description}</p>
-              <div class="meta">
-                {section === 'gaidy' && a.entry.data.level && <LevelBadge lang={lang} level={a.entry.data.level} />}
-                <time datetime={a.entry.data.updatedAt}>
-                  {t(lang, 'article.updated', { date: formatDate(a.entry.data.updatedAt) })}
-                </time>
-              </div>
-            </li>
+        <>
+          {grouped && (
+            <nav class="topics" aria-label={t(lang, 'article.topics')} data-article-topics>
+              {groups.map((g) => (
+                <a class="chip" href={`#${groupId(g.topic)}`}>
+                  {groupName(g.topic)}
+                </a>
+              ))}
+            </nav>
+          )}
+          {groups.map((g) => (
+            <>
+              {grouped && (
+                <h2 class="group" id={groupId(g.topic)}>
+                  {groupName(g.topic)}
+                </h2>
+              )}
+              <ul class="list" data-article-list data-topic={grouped ? (g.topic ?? 'other') : undefined}>
+                {g.items.map((a) => (
+                  <li>
+                    <a href={articlePath(a)}>{a.entry.data.title}</a>
+                    <p class="desc">{a.entry.data.description}</p>
+                    <div class="meta">
+                      {section === 'gaidy' && a.entry.data.level && <LevelBadge lang={lang} level={a.entry.data.level} />}
+                      <time datetime={a.entry.data.updatedAt}>
+                        {t(lang, 'article.updated', { date: formatDate(a.entry.data.updatedAt) })}
+                      </time>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
           ))}
-        </ul>
+        </>
       ) : (
         <div class="empty" data-article="empty">
           <p>{t(lang, 'article.empty')}</p>
@@ -117,6 +145,24 @@ const title = t(lang, text.h1);
     margin: 24px 0 48px;
     padding: 0;
     list-style: none;
+  }
+  .topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .group {
+    max-width: 70ch;
+    margin-top: 36px;
+    font-size: var(--text-26);
+    scroll-margin-top: 16px;
+  }
+  .group + .list {
+    margin: 14px 0 0;
+  }
+  .group + .list:last-child {
+    margin-bottom: 48px;
   }
   .list li {
     position: relative;

@@ -25,9 +25,11 @@ interface Props {
   cities: City[];
   /** Places pages (/mesta/<city>/) that list this fish. */
   placeCities?: { name: string; href: string }[];
+  /** Published guides in this language about this fish (frontmatter `fish`). */
+  guides?: { title: string; href: string }[];
 }
 
-const { lang, fish, waterbodies, cities, placeCities = [] } = Astro.props;
+const { lang, fish, waterbodies, cities, placeCities = [], guides = [] } = Astro.props;
 const month = monthOf(BUILD_DAY);
 const name = fish.name[lang];
 
@@ -148,6 +150,19 @@ const description = t(lang, fish.protected ? 'fish.description.protected' : 'fis
             ))}
           </dl>
         </section>
+
+        {guides.length > 0 && (
+          <section class="sec" aria-labelledby="h-guides" data-fish-guides>
+            <h2 id="h-guides">{t(lang, 'fish.guides.title')}</h2>
+            <ul class="guides">
+              {guides.map((g) => (
+                <li>
+                  <a href={g.href}>{g.title}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         </>
       )
     }
@@ -352,6 +367,12 @@ const description = t(lang, fish.protected ? 'fish.description.protected' : 'fis
   .baits .chip {
     padding: 5px 12px;
     background: var(--water-2);
+  }
+  .guides {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding-left: 20px;
   }
   .plain {
     margin: 0;

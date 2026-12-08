@@ -12,6 +12,7 @@ import {
   parseArticleId,
   type ArticleRef,
 } from '../../src/lib/articles/links';
+import { groupByTopic, guidesAboutFish } from '../../src/lib/articles/guides';
 import { officialSource } from '../../src/lib/articles/sources';
 import { articleDataSchema } from '../../src/lib/schemas';
 import { DATA_ROOT } from './data-root';
@@ -65,6 +66,18 @@ describe('articleDataSchema', () => {
     for (const r of refs.filter((x) => x.status === 'published')) expect(() => articleLinks(r, refs), r.slug).not.toThrow();
   });
 
+  test('`fish` of every real article and fixture names a fish of src/data/fish', () => {
+    const fishIds = new Set(
+      readdirSync(join(DATA_ROOT, 'src/data/fish'))
+        .filter((f) => f.endsWith('.yaml'))
+        .map((f) => f.replace(/\.yaml$/, '')),
+    );
+    const all = [...frontmatters(join(DATA_ROOT, 'src/content/articles')), ...frontmatters(join(ROOT, 'tests/fixtures/data/articles'))];
+    for (const { file, data } of all) {
+      for (const id of articleDataSchema.parse(data).fish ?? []) expect(fishIds.has(id), `${file}: fish "${id}"`).toBe(true);
+    }
+  });
+
   test('at most one source is flagged official (none → the disclaimer names the first source)', () => {
     const src = (official?: boolean) => ({ title: 'Закон', url: 'https://adilet.zan.kz/', ...(official === undefined ? {} : { official }) });
     const rules = { ...valid, section: 'pravila', level: undefined };
@@ -98,6 +111,9 @@ describe('articleDataSchema', () => {
       { ...valid, title: ' ' },
       { ...valid, sources: [{ title: 'Закон', url: 'http://adilet.zan.kz/' }] },
       { ...valid, regions: ['Karaganda'] },
+      { ...valid, topic: 'vesna' },
+      { ...valid, fish: ['Okun'] },
+      { ...valid, fish: 'okun' },
       // Every guide has a level (spec §6.3)…
       { ...valid, level: undefined },
       // …and every rules article cites its sources (spec §6.3).
@@ -228,5 +244,50 @@ describe('article JSON-LD', () => {
       mainEntityOfPage: 'https://balyqshy.com/gaidy/x/',
       publisher: { '@type': 'Organization', name: 'Balyqshy', url: 'https://balyqshy.com/' },
     });
+  });
+});
+
+describe('guidesAboutFish', () => {
+  const g = (slug: string, more: Partial<ArticleRef & { fish: string[] }> = {}) => ({
+    lang: 'ru' as const,
+    slug,
+    section: 'gaidy' as const,
+    translationKey: slug,
+    status: 'published' as const,
+    ...more,
+  });
+
+  test('published guides in that language naming the fish, in the given order', () => {
+    const articles = [
+      g('shchuka-osenyu', { fish: ['shchuka'] }),
+      g('okun-zimoy', { fish: ['okun'] }),
+      g('shchuka-zimoy', { fish: ['shchuka', 'okun'] }),
+      g('draft', { fish: ['shchuka'], status: 'draft' }),
+      g('kk-guide', { fish: ['shchuka'], lang: 'kk' }),
+      g('rules', { fish: ['shchuka'], section: 'pravila' }),
+      g('no-fish'),
+    ];
+    expect(guidesAboutFish(articles, 'shchuka', 'ru').map((a) => a.slug)).toEqual(['shchuka-osenyu', 'shchuka-zimoy']);
+    expect(guidesAboutFish(articles, 'shchuka', 'kk').map((a) => a.slug)).toEqual(['kk-guide']);
+    expect(guidesAboutFish(articles, 'som', 'ru')).toEqual([]);
+  });
+});
+
+describe('groupByTopic', () => {
+  const item = (slug: string, topic?: 'zima' | 'leto-osen' | 'snasti') => ({ slug, topic });
+  const groups = (items: ReturnType<typeof item>[]) =>
+    groupByTopic(items, (i) => i.topic).map((g) => [g.topic, g.items.map((i) => i.slug)]);
+
+  test('topics in fixed order, then guides without a topic; order inside a group kept; empty groups dropped', () => {
+    expect(groups([item('a', 'snasti'), item('b'), item('c', 'zima'), item('d', 'snasti'), item('e', 'zima')])).toEqual([
+      ['zima', ['c', 'e']],
+      ['snasti', ['a', 'd']],
+      [null, ['b']],
+    ]);
+  });
+
+  test('no topics → one flat group; no items → no groups', () => {
+    expect(groups([item('a'), item('b')])).toEqual([[null, ['a', 'b']]]);
+    expect(groups([])).toEqual([]);
   });
 });
