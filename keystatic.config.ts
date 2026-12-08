@@ -32,6 +32,7 @@ import {
   slugPattern,
   TECH,
 } from './src/keystatic/fields';
+import { ARTICLE_COMPONENTS, ARTICLE_EDITOR_OPTIONS } from './src/keystatic/components';
 
 // ---------------------------------------------------------------------------------------------
 // Storage
@@ -302,7 +303,9 @@ function articles(lang: 'ru' | 'kk') {
       content: fields.markdoc({
         label: 'Текст статьи',
         extension: 'mdoc',
-        options: { heading: [2, 3, 4], image: false, codeBlock: false },
+        options: ARTICLE_EDITOR_OPTIONS,
+        // Tags of markdoc.config.mjs ({% figure %}), so a save keeps them.
+        components: ARTICLE_COMPONENTS,
       }),
     },
   });

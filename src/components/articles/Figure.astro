@@ -1,0 +1,37 @@
+---
+// {% figure %} of article bodies (markdoc.config.mjs, src/lib/articles/figure.ts): a static drawing that
+// scales to the reading column. width/height reserve the space before the file loads (no layout shift).
+// Line drawings sit on a light panel so dark strokes read on the dark site. No JS, no animation.
+import type { FigureProps } from '../../lib/articles/figure';
+
+type Props = FigureProps;
+
+const { src, alt, width, height, caption } = Astro.props;
+---
+
+<figure class="figure" data-article="figure">
+  <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .figure {
+    margin-block: 1.6em;
+  }
+  img {
+    display: block;
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    padding: 12px;
+    border-radius: var(--r-m);
+    /* Light paper, a touch warmer than white: the drawings use dark strokes. */
+    background: #fbf7ef;
+  }
+  figcaption {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: var(--text-15);
+    line-height: 1.45;
+  }
+</style>

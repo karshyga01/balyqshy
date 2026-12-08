@@ -1,7 +1,8 @@
 // Articles (rules and guides). Built with BALYQSHY_TEST=1: the articles collection then holds only the
 // fixtures in tests/fixtures/data/articles:
 //   ru/pravila-rybalki-na-ldu         pravila, published; its kk translation (kk/muz-ustindegi-erezheler) is a draft
-//   ru/zimnyaya-rybalka-dlya-novichka gaidy novichok, published; translated pair with kk/qysqy-balyq-aulau
+//   ru/zimnyaya-rybalka-dlya-novichka gaidy novichok, published; translated pair with kk/qysqy-balyq-aulau;
+//                                     has a {% figure %} (its image file is not in public/, only the markup is checked)
 //   ru/kak-vybrat-palatku             gaidy lyubitel, published, ru only
 //   ru/chto-vzyat-na-zimnyuyu-rybalku  gaidy, draft
 import { expect, test, type Page } from '@playwright/test';
@@ -88,6 +89,23 @@ test('pravila article has disclaimer and sources', async ({ page }) => {
   await page.goto(GUIDE_RU);
   await expect(page.locator('[data-article="disclaimer"]')).toHaveCount(0);
   await expect(page.locator('[data-article="sources"] li')).toHaveCount(1);
+});
+
+test('{% figure %}: <figure> with a sized lazy <img> and a caption, inside the column', async ({ page }) => {
+  await page.goto(GUIDE_RU);
+  const figure = page.locator('[data-article="body"] figure');
+  await expect(figure).toHaveCount(1);
+  const img = figure.locator('img');
+  await expect(img).toHaveAttribute('src', '/images/zimnyaya-rybalka-dlya-novichka/lunka.svg');
+  await expect(img).toHaveAttribute('alt', 'Тест: схема лунки во льду');
+  await expect(img).toHaveAttribute('width', '800');
+  await expect(img).toHaveAttribute('height', '450');
+  await expect(img).toHaveAttribute('loading', 'lazy');
+  await expect(figure.locator('figcaption')).toHaveText('Тест: подпись к рисунку');
+  // width=800 still fits a phone: the image scales down to the column.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const [imgBox, bodyBox] = [await img.boundingBox(), await page.locator('[data-article="body"]').boundingBox()];
+  expect(imgBox!.width).toBeLessThanOrEqual(bodyBox!.width + 0.5);
 });
 
 test('level badge rendered for guides', async ({ page }) => {
