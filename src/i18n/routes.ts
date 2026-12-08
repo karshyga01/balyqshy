@@ -16,7 +16,12 @@ export type RouteKey =
   | 'fish'
   /** «Что клюёт»: current month, and one month (slug = month slug in the language, see src/lib/fish/months.ts). */
   | 'biting'
-  | 'bitingMonth';
+  | 'bitingMonth'
+  /** Packing checklists (one page, four lists). */
+  | 'checklist'
+  /** Moon calendar: current month, and one month (slug = 'yyyy-mm', same in both languages). */
+  | 'moonCalendar'
+  | 'moonMonth';
 
 /** Article sections, named by their ru segment. */
 export type { ArticleSection };
@@ -39,6 +44,9 @@ const SEGMENT: Record<Lang, Record<Exclude<RouteKey, 'home' | 'article'>, string
     fish: 'ryby',
     biting: 'chto-klyuet',
     bitingMonth: 'chto-klyuet',
+    checklist: 'chek-list',
+    moonCalendar: 'lunnyj-kalendar',
+    moonMonth: 'lunnyj-kalendar',
   },
   kk: {
     bans: 'tyiym',
@@ -53,6 +61,9 @@ const SEGMENT: Record<Lang, Record<Exclude<RouteKey, 'home' | 'article'>, string
     fish: 'balyqtar',
     biting: 'ne-qabady',
     bitingMonth: 'ne-qabady',
+    checklist: 'tizim',
+    moonCalendar: 'ay-kuntizbesi',
+    moonMonth: 'ay-kuntizbesi',
   },
 };
 
@@ -63,12 +74,12 @@ export function sectionRoute(section: ArticleSection): 'rules' | 'guides' {
   return SECTION_ROUTE[section];
 }
 
-const NEEDS_SLUG: ReadonlySet<RouteKey> = new Set<RouteKey>(['ban', 'forecast', 'article', 'fish', 'bitingMonth']);
+const NEEDS_SLUG: ReadonlySet<RouteKey> = new Set<RouteKey>(['ban', 'forecast', 'article', 'fish', 'bitingMonth', 'moonMonth']);
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
  * Site-relative path with trailing slash.
- * - `ban`, `forecast`, `fish`, `bitingMonth`: need `slug` (the slug in `lang`).
+ * - `ban`, `forecast`, `fish`, `bitingMonth`, `moonMonth`: need `slug` (the slug in `lang`).
  * - `article`: needs `slug` and `section` ('pravila' | 'gaidy'); the kk section
  *   segment is translated (erezheler / nusqaulyqtar).
  * Throws on a missing or malformed slug so broken links fail the build.

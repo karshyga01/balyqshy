@@ -65,6 +65,16 @@ describe('localizedPath', () => {
     expect(() => localizedPath('bitingMonth', 'kk')).toThrow();
   });
 
+  test('tools: checklist and moon calendar', () => {
+    expect(localizedPath('checklist', 'ru')).toBe('/chek-list/');
+    expect(localizedPath('checklist', 'kk')).toBe('/kk/tizim/');
+    expect(localizedPath('moonCalendar', 'ru')).toBe('/lunnyj-kalendar/');
+    expect(localizedPath('moonCalendar', 'kk')).toBe('/kk/ay-kuntizbesi/');
+    expect(localizedPath('moonMonth', 'ru', '2027-01')).toBe('/lunnyj-kalendar/2027-01/');
+    expect(localizedPath('moonMonth', 'kk', '2027-01')).toBe('/kk/ay-kuntizbesi/2027-01/');
+    expect(() => localizedPath('moonMonth', 'ru')).toThrow();
+  });
+
   test('detail routes require a slug, article requires a section', () => {
     expect(() => localizedPath('ban', 'ru')).toThrow();
     expect(() => localizedPath('forecast', 'kk')).toThrow();

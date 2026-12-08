@@ -369,6 +369,72 @@ export const ru = {
   'home.biting.title': 'Что клюёт {monthIn}',
   'home.biting.more': 'Наживки и все рыбы',
 
+  'nav.checklist': 'Чек-лист сборов',
+  'nav.moon': 'Лунный календарь',
+
+  // Checklists. {done}, {total} — numbers of ticked and all items of a list.
+  'checklist.h1': 'Чек-лист рыбака: что взять на рыбалку',
+  'checklist.description':
+    'Что взять на рыбалку: списки для зимней рыбалки, на день летом, с ночёвкой и с детьми. Документы и безопасность, снасти, одежда, еда. Отмечайте галочки и распечатайте список.',
+  'checklist.lead':
+    'Четыре готовых списка вещей. Отмечайте, что уже собрали: галочки сохраняются в этом браузере. Любой список можно распечатать.',
+  'checklist.lists': 'Списки',
+  'checklist.bans': 'Перед выездом проверьте, нет ли запрета на водоёме:',
+  'checklist.bans.link': 'сроки запретов по областям',
+  'checklist.progress': 'Отмечено {done} из {total}',
+  'checklist.reset': 'Сбросить',
+  'checklist.print': 'Распечатать',
+  'checklist.list.winter': 'Зимняя рыбалка',
+  'checklist.list.summer': 'Летом на день',
+  'checklist.list.overnight': 'С ночёвкой',
+  'checklist.list.kids': 'С детьми',
+  'checklist.group.safety': 'Документы и безопасность',
+  'checklist.group.tackle': 'Снасти',
+  'checklist.group.clothes': 'Одежда',
+  'checklist.group.food': 'Еда и вода',
+  'checklist.group.other': 'Прочее',
+  'checklist.note.winter':
+    'Если лёд тоньше 25 см, Правила безопасности на водоёмах разрешают подлёдный лов только со спасательными средствами, поэтому спасалки, жилет, верёвка и палка нужны на каждом выезде. Алкоголь не берите: он не греет, а ускоряет переохлаждение.',
+  'checklist.note.overnight':
+    'Ночёвка на льду — не для первого выезда: выходить на лёд в тёмное время суток правила запрещают. Безопаснее ночевать на берегу.',
+  'checklist.note.kids': 'Детям на льду можно быть только вместе со взрослыми. Планируйте короткий выезд на пару часов.',
+  'checklist.guides': 'Подробнее в гайдах:',
+  // After a link to a Russian-only guide on a kk page.
+  'checklist.guides.ru': '(на русском)',
+
+  // Moon calendar. {month} — month.N; {year} — year; {years} — «2026–2027» or «2026»; {city} — city name;
+  // {value} — whole percent; {time} — 'HH:MM'.
+  'moon.h1.index': 'Лунный календарь рыбака {years}',
+  'moon.h1': 'Лунный календарь рыбака на {month} {year}',
+  'moon.title.index': 'Лунный календарь рыбака {years}, Казахстан',
+  'moon.title': 'Лунный календарь рыбака на {month} {year}, Казахстан',
+  'moon.description.index':
+    'Лунный календарь рыбака {years} для Казахстана: фаза луны и освещённость на каждый день, новолуние и полнолуние, восход и заход солнца в Астане и Алматы.',
+  'moon.description':
+    'Лунный календарь рыбака на {month} {year}: фаза луны и освещённость по дням, новолуние и полнолуние, восход и заход солнца в Астане и Алматы.',
+  'moon.note': 'Луна влияет на клёв слабо: давление, ветер и температура важнее. Календарь — ориентир, а ехать или нет, решайте по погоде:',
+  'moon.ice': 'Зимой планируйте выезд по световому дню: выходить на лёд в темноте правила запрещают.',
+  'moon.months': 'Месяцы',
+  'moon.month': '{month} {year}',
+  'moon.phases': 'Главные фазы',
+  'moon.caption':
+    'Фаза и освещённость луны — на полдень. Время восхода и захода солнца — казахстанское (UTC+5). Новолуние и полнолуние выделены.',
+  'moon.col.date': 'Дата',
+  'moon.col.moon': 'Луна',
+  'moon.col.sun': 'восход · заход',
+  'moon.lit': 'освещено {value}%',
+  'moon.at': 'в {time}',
+  'moon.today': 'сегодня',
+  'moon.sunrise': 'восход',
+  'moon.sunset': 'заход',
+  'weekday.short.0': 'вс',
+  'weekday.short.1': 'пн',
+  'weekday.short.2': 'вт',
+  'weekday.short.3': 'ср',
+  'weekday.short.4': 'чт',
+  'weekday.short.5': 'пт',
+  'weekday.short.6': 'сб',
+
   'cookie.text':
     'Мы используем cookies Яндекс Метрики, чтобы понимать, какие страницы полезны. Метрика включается только после вашего согласия.',
   'cookie.accept': 'Принять',
