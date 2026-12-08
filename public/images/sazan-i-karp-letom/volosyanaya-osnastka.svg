@@ -1,51 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#1f1f1f">
-  <!-- основная леска и грузило -->
-  <g fill="none" stroke="#2b2b2b" stroke-width="2">
-    <path d="M20 90h168"/>
-  </g>
-  <rect x="70" y="78" width="80" height="24" rx="12" fill="#555" stroke="#2b2b2b" stroke-width="2"/>
-  <circle cx="160" cy="90" r="5" fill="#fbf7ef" stroke="#2b2b2b" stroke-width="2"/>
-  <!-- вертлюжок -->
-  <g fill="none" stroke="#2b2b2b" stroke-width="2">
-    <ellipse cx="180" cy="90" rx="8" ry="5"/>
-    <ellipse cx="198" cy="90" rx="8" ry="5"/>
-  </g>
-  <!-- поводок к ушку крючка -->
-  <path d="M206 90H420" fill="none" stroke="#2b2b2b" stroke-width="2"/>
-  <!-- крючок -->
-  <circle cx="428" cy="90" r="7" fill="none" stroke="#2b2b2b" stroke-width="2.5"/>
-  <path d="M428 97V215a28 28 0 0 1-56 0v-38l8 10" fill="none" stroke="#2b2b2b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- витки безузлового узла -->
-  <g stroke="#2b2b2b" stroke-width="2">
-    <path d="M421 110l14 6M421 118l14 6M421 126l14 6M421 134l14 6M421 142l14 6M421 150l14 6"/>
-  </g>
-  <!-- волос -->
-  <path d="M435 160c18 20 28 45 34 70" fill="none" stroke="#2b2b2b" stroke-width="1.5" stroke-dasharray="5 3"/>
-  <!-- насадка: два зерна кукурузы -->
-  <g fill="#f2d16b" stroke="#2b2b2b" stroke-width="2">
-    <ellipse cx="472" cy="246" rx="13" ry="15"/>
-    <ellipse cx="476" cy="276" rx="13" ry="15"/>
-  </g>
-  <path d="M470 232l8 60" stroke="#2b2b2b" stroke-width="1.5"/>
-  <!-- стопор -->
-  <path d="M469 300h20" stroke="#2b2b2b" stroke-width="4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 550" width="300" height="550" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="17" fill="#1f1f1f">
+  <!-- Сверху вниз: основная леска, грузило, вертлюжок, поводок, крючок, волос с насадкой и стопор. -->
+  <g transform="translate(-30 0)">
+    <!-- выноски к подписям -->
+    <g fill="none" stroke="#8c8270" stroke-width="2">
+      <path d="M76 24H146"/>
+      <path d="M90 86H146"/>
+      <path d="M80 173H146"/>
+      <path d="M74 245H146"/>
+      <path d="M82 300H146"/>
+      <path d="M84 340H146"/>
+      <path d="M131 368H146"/>
+      <path d="M100 447H146"/>
+      <path d="M113 476H146"/>
+      <path d="M112 524H146"/>
+    </g>
 
-  <!-- подписи -->
-  <g font-size="13">
-    <text x="20" y="70">основная леска</text>
-    <text x="110" y="126" text-anchor="middle">грузило</text>
-    <text x="190" y="126" text-anchor="middle">вертлюжок</text>
-    <text x="313" y="80" text-anchor="middle">поводок</text>
-    <text x="448" y="94">ушко</text>
-    <text x="446" y="134">поводок намотан</text>
-    <text x="446" y="150">на цевьё</text>
-    <text x="362" y="182" text-anchor="end">жало крючка</text>
-    <text x="362" y="198" text-anchor="end">остаётся открытым</text>
-    <text x="474" y="196">«волос» —</text>
-    <text x="474" y="212">продолжение поводка</text>
-    <text x="500" y="262">насадка</text>
-    <text x="500" y="278">(кукуруза)</text>
-    <text x="500" y="306">стопор</text>
+    <!-- основная леска проходит через грузило к вертлюжку -->
+    <path d="M70 6V150" fill="none" stroke="#2b2b2b" stroke-width="2.5"/>
+    <path d="M70 46C78 46 85 78 86 97C87 112 80 120 70 120C60 120 53 112 54 97C55 78 62 46 70 46Z" fill="#5b5b5b" stroke="#2b2b2b" stroke-width="2.5"/>
+
+    <!-- вертлюжок -->
+    <g fill="none" stroke="#2b2b2b" stroke-width="3">
+      <ellipse cx="70" cy="156" rx="6" ry="8"/>
+      <ellipse cx="70" cy="190" rx="6" ry="8"/>
+    </g>
+    <rect x="63" y="163" width="14" height="20" rx="4" fill="#5b5b5b" stroke="#2b2b2b" stroke-width="2.5"/>
+
+    <!-- поводок к ушку и вдоль цевья -->
+    <g fill="none" stroke="#c2410c" stroke-width="2.5" stroke-linecap="round">
+      <path d="M70 198V292"/>
+      <path d="M77 312V386"/>
+    </g>
+
+    <!-- крючок: ушко, цевьё, изгиб, открытое жало -->
+    <g fill="none" stroke="#2b2b2b" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="70" cy="300" r="8.5" stroke-width="3.5"/>
+      <path d="M70 309V400A28 28 0 0 0 126 400V362" stroke-width="4"/>
+      <path d="M126 362L119 375" stroke-width="3"/>
+    </g>
+
+    <!-- волос: продолжение поводка, насадка ниже изгиба; светлая обводка: волос проходит перед изгибом -->
+    <path d="M77 386C80 406 96 424 96 452V522" fill="none" stroke="#fbf7ef" stroke-width="7"/>
+    <path d="M77 386C80 406 96 424 96 452V522" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- витки безузлового узла -->
+    <g stroke="#c2410c" stroke-width="3" stroke-linecap="round">
+      <path d="M62 316l17 6M62 325l17 6M62 334l17 6M62 343l17 6M62 352l17 6M62 361l17 6M62 370l17 6M62 379l17 6"/>
+    </g>
+
+    <g fill="#f2c94c" stroke="#2b2b2b" stroke-width="2.5">
+      <ellipse cx="96" cy="470" rx="16" ry="14"/>
+      <ellipse cx="96" cy="500" rx="16" ry="14"/>
+    </g>
+    <path d="M84 523H108" stroke="#2b2b2b" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- подписи -->
+    <g>
+      <text x="152" y="30">основная леска</text>
+      <text x="152" y="92">грузило</text>
+      <text x="152" y="115">или кормушка</text>
+      <text x="152" y="179">вертлюжок</text>
+      <text x="152" y="251">поводок</text>
+      <text x="152" y="306">крючок</text>
+      <text x="152" y="346">безузловой узел</text>
+      <text x="152" y="374">жало открыто</text>
+      <text x="152" y="453">волос</text>
+      <text x="152" y="482">насадка:</text>
+      <text x="152" y="505">2 зерна кукурузы</text>
+      <text x="152" y="530">стопор</text>
+    </g>
   </g>
-  <text x="320" y="330" text-anchor="middle" font-size="13">Насадка висит на волосе рядом с крючком: сазан втягивает её, и голое жало цепляет губу</text>
 </svg>
