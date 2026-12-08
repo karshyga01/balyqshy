@@ -391,7 +391,7 @@ items:
       - name: CE-318070 d60 см 1,4–2,3 м
         level: middle
         specs: треугольная голова 60 см, алюминиевая ручка от 1,45 до 2,3 м, капроновая сетка с ячейкой 5 мм, в сложенном виде 75 см
-        price: 4179
+        price: 4175
         stores:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/ce-318070-d60sm-1-4-2-3m-teleskopicheskii-103984408/
