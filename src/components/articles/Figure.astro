@@ -2,6 +2,8 @@
 // {% figure %} of article bodies (markdoc.config.mjs, src/lib/articles/figure.ts): a static drawing that
 // scales to the reading column. width/height reserve the space before the file loads (no layout shift).
 // Line drawings sit on a light panel so dark strokes read on the dark site. No JS, no animation.
+// On a phone a 640-wide drawing shrinks to about half, so its small labels get hard to read: the image
+// links to the file itself, which opens full size and can be zoomed (the link's name is the alt text).
 import type { FigureProps } from '../../lib/articles/figure';
 
 type Props = FigureProps;
@@ -10,13 +12,19 @@ const { src, alt, width, height, caption } = Astro.props;
 ---
 
 <figure class="figure" data-article="figure">
-  <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+  <a href={src} class="zoom">
+    <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+  </a>
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
 
 <style>
   .figure {
     margin-block: 1.6em;
+  }
+  .zoom {
+    display: block;
+    cursor: zoom-in;
   }
   img {
     display: block;

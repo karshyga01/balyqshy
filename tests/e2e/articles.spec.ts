@@ -102,6 +102,8 @@ test('{% figure %}: <figure> with a sized lazy <img> and a caption, inside the c
   await expect(img).toHaveAttribute('width', '800');
   await expect(img).toHaveAttribute('height', '450');
   await expect(img).toHaveAttribute('loading', 'lazy');
+  // On a phone the drawing's labels get small: a tap opens the file full size.
+  await expect(figure.locator('a')).toHaveAttribute('href', '/images/zimnyaya-rybalka-dlya-novichka/lunka.svg');
   await expect(figure.locator('figcaption')).toHaveText('Тест: подпись к рисунку');
   // width=800 still fits a phone: the image scales down to the column.
   await page.setViewportSize({ width: 390, height: 844 });

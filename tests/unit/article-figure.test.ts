@@ -1,4 +1,4 @@
-// {% figure %} in article bodies: the site renders it as <figure><img …></figure>, the admin's editor
+// {% figure %} in article bodies: the site renders it as <figure><a><img …></a></figure>, the admin's editor
 // knows the same tag (so a save keeps it), and every drawing a real article uses exists and is light.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -59,7 +59,7 @@ async function renderFigure(props: FigureProps): Promise<string> {
 }
 
 describe('{% figure %} on the site', () => {
-  test('the fixture guide renders <figure><img src alt width height lazy> with a caption', async () => {
+  test('the fixture guide renders <figure><a><img src alt width height lazy></a> with a caption', async () => {
     const source = readFileSync(FIXTURE, 'utf8');
     expect(errors(source, siteConfig)).toEqual([]);
     const figs = figuresOf(source);
@@ -73,7 +73,10 @@ describe('{% figure %} on the site', () => {
       },
     ]);
     const html = await renderFigure(figs[0]);
-    expect(html).toMatch(/<figure[^>]*>\s*<img[^>]*>\s*<figcaption[^>]*>Тест: подпись к рисунку<\/figcaption>\s*<\/figure>/);
+    // The image links to its own file: on a phone a tap opens the drawing full size.
+    expect(html).toMatch(
+      /<figure[^>]*>\s*<a href="\/images\/zimnyaya-rybalka-dlya-novichka\/lunka\.svg"[^>]*>\s*<img[^>]*>\s*<\/a>\s*<figcaption[^>]*>Тест: подпись к рисунку<\/figcaption>\s*<\/figure>/,
+    );
     const img = /<img[^>]*>/.exec(html)![0];
     expect(img).toContain('src="/images/zimnyaya-rybalka-dlya-novichka/lunka.svg"');
     expect(img).toContain('alt="Тест: схема лунки во льду"');
