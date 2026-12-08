@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520" width="360" height="520" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16.5" fill="#1f2937">
+  <!-- Поплавочная снасть на толстолобика: поплавок, леска, пружина с кормом в толще воды, крючки с пенопластом в облаке корма. -->
+
+  <!-- вода -->
+  <rect x="0" y="72" width="360" height="448" fill="#eef5f3"/>
+  <path d="M0 72C20 66 40 78 60 72S100 66 120 72S160 78 180 72S220 66 240 72S280 78 300 72S340 66 360 72" fill="none" stroke="#5b8a84" stroke-width="2.5"/>
+  <text x="240" y="58" fill="#5b8a84" font-size="15">поверхность</text>
+
+  <!-- облако корма -->
+  <g fill="#b08a5a">
+    <circle cx="70" cy="250" r="2.6"/><circle cx="58" cy="272" r="2.2"/><circle cx="48" cy="300" r="2.6"/>
+    <circle cx="62" cy="328" r="2.2"/><circle cx="80" cy="352" r="2.6"/><circle cx="104" cy="366" r="2.2"/>
+    <circle cx="132" cy="362" r="2.6"/><circle cx="156" cy="344" r="2.2"/><circle cx="168" cy="316" r="2.6"/>
+    <circle cx="166" cy="286" r="2.2"/><circle cx="154" cy="258" r="2.6"/><circle cx="138" cy="240" r="2.2"/>
+    <circle cx="90" cy="236" r="2.2"/><circle cx="40" cy="268" r="2"/><circle cx="34" cy="330" r="2"/>
+    <circle cx="180" cy="300" r="2"/><circle cx="182" cy="340" r="2"/><circle cx="132" cy="390" r="2"/>
+    <circle cx="76" cy="380" r="2"/><circle cx="52" cy="352" r="2"/><circle cx="150" cy="378" r="2"/>
+    <circle cx="100" cy="222" r="2"/><circle cx="126" cy="226" r="2"/><circle cx="174" cy="262" r="2"/>
+  </g>
+
+  <!-- поплавок -->
+  <path d="M110 22V48" stroke="#c2410c" stroke-width="5" stroke-linecap="round"/>
+  <path d="M110 46C124 46 132 70 132 84C132 100 122 110 110 110C98 110 88 100 88 84C88 70 96 46 110 46Z" fill="#f2c94c" stroke="#2b2b2b" stroke-width="2.5"/>
+  <path d="M90 76H130" stroke="#2b2b2b" stroke-width="2"/>
+
+  <!-- основная леска -->
+  <path d="M110 110V262" stroke="#1d3557" stroke-width="2.5"/>
+
+  <!-- поводки с крючками и пенопластом -->
+  <g fill="none" stroke="#c2410c" stroke-width="2.3" stroke-linecap="round">
+    <path d="M110 262C80 262 56 282 52 312"/>
+    <path d="M110 262C138 262 158 284 160 316"/>
+    <path d="M110 330V366"/>
+  </g>
+  <g fill="none" stroke="#2b2b2b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M52 312v14a7 7 0 0 0 14 0v-5"/>
+    <path d="M160 316v14a7 7 0 0 0 14 0v-5"/>
+    <path d="M110 366v14a7 7 0 0 0 14 0v-5"/>
+  </g>
+  <g fill="#ffffff" stroke="#2b2b2b" stroke-width="2">
+    <circle cx="52" cy="317" r="6"/>
+    <circle cx="160" cy="321" r="6"/>
+    <circle cx="110" cy="371" r="6"/>
+  </g>
+
+  <!-- пружина с кормом -->
+  <circle cx="110" cy="298" r="27" fill="#c9a36b" stroke="#7a5a2e" stroke-width="2.5"/>
+  <g fill="none" stroke="#44403c" stroke-width="2.6" stroke-linecap="round">
+    <path d="M110 262V334"/>
+    <path d="M90 278C100 284 120 284 130 278"/>
+    <path d="M85 292C98 299 122 299 135 292"/>
+    <path d="M85 306C98 313 122 313 135 306"/>
+    <path d="M90 320C100 326 120 326 130 320"/>
+  </g>
+
+  <!-- толстолобик -->
+  <g transform="translate(222 404)">
+    <path d="M0 22C14 2 56 -4 92 8C104 12 110 18 116 22C110 26 104 32 92 36C56 48 14 42 0 22Z" fill="#cfd8dc" stroke="#37474f" stroke-width="2.5"/>
+    <path d="M114 22L136 4V40Z" fill="#cfd8dc" stroke="#37474f" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="13" cy="27" r="3.2" fill="#37474f"/>
+    <path d="M28 10C33 18 33 30 28 38" fill="none" stroke="#37474f" stroke-width="2"/>
+    <path d="M0 22H-6" stroke="#37474f" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <g fill="#b08a5a"><circle cx="206" cy="424" r="2"/><circle cx="196" cy="418" r="2"/><circle cx="194" cy="432" r="2"/></g>
+
+  <!-- выноски -->
+  <g fill="none" stroke="#8c8270" stroke-width="1.8">
+    <path d="M136 92H196"/>
+    <path d="M114 180H196"/>
+    <path d="M139 282H196"/>
+    <path d="M182 240H196"/>
+    <path d="M180 330H196"/>
+  </g>
+
+  <!-- подписи -->
+  <text x="202" y="98">поплавок</text>
+  <text x="202" y="186">основная леска</text>
+  <text x="202" y="246">облако корма</text>
+  <text x="202" y="288">пружина с кормом</text>
+  <text x="202" y="324">крючки</text>
+  <text x="202" y="344">с пенопластом</text>
+  <text x="202" y="364">на коротких</text>
+  <text x="202" y="384">поводках</text>
+  <text x="16" y="476">Толстолобик заходит в облако</text>
+  <text x="16" y="498">и вместе с водой засасывает крючок</text>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640" width="360" height="640" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="17" fill="#1f2a33">
+  <!-- вода подо льдом -->
+  <rect x="0" y="236" width="360" height="352" fill="#e3eff5"/>
+  <!-- лёд с лункой -->
+  <path d="M0 200 H92 V236 H0 Z M128 200 H360 V236 H128 Z" fill="#f4f9fc" stroke="#4a7a96" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="92" y="200" width="36" height="36" fill="#e3eff5"/>
+  <!-- дно -->
+  <path d="M0 586 Q30 578 60 586 T120 586 T180 586 T240 586 T300 586 T360 586 V640 H0 Z" fill="#e2d3b5" stroke="#7a5c38" stroke-width="3"/>
+
+  <!-- площадка, закрывающая лунку -->
+  <rect x="58" y="190" width="104" height="10" rx="4" fill="#9fb3c2" stroke="#1f2a33" stroke-width="2.5"/>
+  <!-- стойка -->
+  <line x1="110" y1="122" x2="110" y2="214" stroke="#1f2a33" stroke-width="5" stroke-linecap="round"/>
+  <!-- катушка с леской -->
+  <circle cx="110" cy="146" r="20" fill="#f6f4ee" stroke="#1f2a33" stroke-width="3"/>
+  <circle cx="110" cy="146" r="11" fill="none" stroke="#4b6584" stroke-width="5"/>
+  <circle cx="110" cy="146" r="3" fill="#1f2a33"/>
+
+  <!-- пружина флажка и поднятый флажок -->
+  <path d="M110 186 Q120 120 64 40" fill="none" stroke="#1f2a33" stroke-width="3" stroke-linecap="round"/>
+  <path d="M64 40 L30 30 L36 56 L66 52 Z" fill="#d9480f" stroke="#1f2a33" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- леска с катушки в лунку -->
+  <path d="M121 154 L111 214 L111 470" fill="none" stroke="#1f2a33" stroke-width="2.5"/>
+  <!-- грузило -->
+  <ellipse cx="111" cy="476" rx="6" ry="11" fill="#4b4f54" stroke="#1f2a33" stroke-width="2.5"/>
+  <!-- поводок (металл) -->
+  <line x1="111" y1="488" x2="111" y2="532" stroke="#7d8a94" stroke-width="4" stroke-linecap="round"/>
+  <!-- живец -->
+  <path d="M84 548 Q111 530 140 546 L156 536 L154 560 L140 552 Q111 566 84 548 Z" fill="#c9d3da" stroke="#1f2a33" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="93" cy="546" r="2.5" fill="#1f2a33"/>
+  <!-- двойник у спинного плавника -->
+  <path d="M111 532 V542 M111 542 q-9 2 -8 10 M111 542 q9 2 8 10" fill="none" stroke="#1f2a33" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- выноски -->
+  <g stroke="#5b6770" stroke-width="2.5" stroke-linecap="round">
+    <line x1="72" y1="46" x2="176" y2="46"/>
+    <line x1="132" y1="140" x2="176" y2="132"/>
+    <line x1="164" y1="193" x2="176" y2="182"/>
+    <line x1="140" y1="226" x2="176" y2="252"/>
+    <line x1="116" y1="350" x2="176" y2="350"/>
+    <line x1="119" y1="476" x2="176" y2="476"/>
+    <line x1="116" y1="510" x2="176" y2="510"/>
+    <line x1="158" y1="548" x2="176" y2="548"/>
+  </g>
+  <text x="182" y="42">флажок: поднят —</text>
+  <text x="182" y="62">значит, поклёвка</text>
+  <text x="182" y="124">катушка</text>
+  <text x="182" y="144">с леской</text>
+  <text x="182" y="172">площадка</text>
+  <text x="182" y="192">закрывает лунку</text>
+  <text x="182" y="258">лёд</text>
+  <text x="182" y="355">основная леска</text>
+  <text x="182" y="481">грузило</text>
+  <text x="182" y="515">поводок</text>
+  <text x="182" y="545">двойник</text>
+  <text x="182" y="565">с живцом</text>
+  <text x="182" y="620">дно</text>
+</svg>
