@@ -1,0 +1,515 @@
+title:
+  ru: 'Спиннинг для новичка: что купить'
+  kk: 'Спиннинг: не сатып алу керек'
+description: 'Что купить для первого спиннинга: удилище, катушка, шнур или леска, поводки, застёжки, приманки и инструмент. На что смотреть и примеры моделей разного бюджета.'
+intro:
+  ru: >-
+    Первый спиннинг собирают из нескольких частей: удилище, катушка, шнур или леска, поводки и застёжки,
+    небольшой набор приманок, коробка и пара инструментов. По каждой позиции ниже написано, на что смотреть
+    при покупке и какие ошибки делают новички, а также приведены примеры моделей разного бюджета. Модели —
+    ориентир, а не рекомендация конкретного бренда или магазина: подойдёт любая вещь с теми же
+    характеристиками.
+
+
+    Цифры совпадают с гайдом «Спиннинг для новичка»: удилище около 2,4 м с тестом 5–25 или 10–30 г, катушка
+    размера 2500–3000, шнур 0,10–0,14 мм или леска 0,22–0,28 мм. Как связать шнур с поводком и застёжкой,
+    смотрите в гайде «Рыболовные узлы».
+guides:
+  - spinning-dlya-novichka
+  - rybolovnye-uzly
+items:
+  - id: udilishche
+    name:
+      ru: Удилище
+      kk: Қармақсап
+    lookFor: >-
+      Длина: для ловли с берега удобно около 2,4 м, с лодки хватает 1,8–2,1 м. Тест — вес приманок, который
+      написан на бланке у рукоятки. Для первого спиннинга берите тест около 5–25 или 10–30 г, близкие
+      варианты вроде 7–28 или 7–30 г тоже подходят: с ними можно ловить и на вертушки, и на колебалки, и на
+      джиг на небольшой глубине. Строй быстрый или средне-быстрый: вершинка хорошо передаёт касание дна и
+      поклёвку. Штекерное удилище из двух частей обычно легче и чувствительнее телескопа. В магазине
+      соберите удилище с катушкой: связка не должна сильно тянуть кисть вперёд.
+    mistakes: >-
+      Брать дешёвый телескоп с тестом 40–80 г или больше: он тяжёлый, не чувствует лёгкие приманки и не
+      подходит ни для окуня, ни для джига. Покупать ультралайт как единственное удилище: против щуки и судака
+      на течении он слаб.
+    options:
+      - name: Maximus Resident MSRE24M 2.4 м 7-30 г
+        level: econom
+        specs: 2,4 м, тест 7–30 г, быстрый строй, штекерное из двух частей, графит, рукоятка EVA, чехол в комплекте
+        price: 17711
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/maximus-resident-msre24m-7-30g-2-4m-113638635/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: Daiwa Crossfire CS 762MHS 2.29 м 7-32 г
+        level: middle
+        specs: 2,29 м, тест 7–32 г, строй быстрый или средне-быстрый, штекерное из двух частей, углеволокно, вес 152 г
+        price: 31790
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/daiwa-crossfire-cs-762mhs-2-29m-7-32g-spinningovoe-udilische-spinningovoe-2-29-m-143511370/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+  - id: katushka
+    name:
+      ru: Катушка
+      kk: Катушка
+    lookFor: >-
+      Нужна безынерционная катушка. К удилищу около 2,4 м подходит размер 2500–3000 по обозначению
+      большинства производителей, 2000 — к лёгким коротким удилищам. Алюминиевая шпуля прочнее пластиковой.
+      Ручку должно быть можно переставить на левую сторону: правша держит удилище правой рукой. Шпулю заполняйте так, чтобы до края оставалось 1–2 мм. Перед покупкой покрутите ручку: ход
+      должен быть плавным, без люфта и хруста.
+    mistakes: >-
+      Брать катушку 4000 и больше к лёгкому удилищу: связка тяжёлая, рука быстро устаёт. Ловить с
+      перетянутым фрикционом: крупная рыба рвёт шнур на первом рывке. Настройте фрикцион дома, как описано
+      в гайде.
+    options:
+      - name: Shimano 19 Sienna 2500 FG
+        level: econom
+        specs: размер 2500, передний фрикцион, 3+1 подшипника, алюминиевая шпуля, передаточное число 5,0, вес 250 г
+        price: 21590
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/shimano-19-sienna-2500-fg-100083813/
+        sources:
+          - title: Shimano — страница серии Sienna FG
+            url: https://fish.shimano.com/en-GB/product/reels/spinning/frontdrag/a0710000020emhkaaw.html
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: Daiwa 21 Legalis CS LT 2500
+        level: middle
+        specs: размер 2500, серия LT, корпус и шпуля из алюминия по данным продавца, ручку можно поставить слева
+        price: 41998
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/daiwa-21-legalis-cs-lt-2500-105472867/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: Shimano Nasci FC 2500
+        level: upper
+        specs: размер 2500, 5+1 подшипников, алюминиевая шпуля, передаточное число 5,0, вес 240 г
+        price: 63000
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/shimano-nasci-fc-2500-107019792/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+  - id: shnur-ili-leska
+    name:
+      ru: Шнур или леска
+      kk: Шнур немесе қармақ жібі
+    lookFor: >-
+      Плетёный шнур 0,10–0,14 мм почти не тянется: через него чувствуется дно и лёгкая поклёвка, поэтому для
+      джига он почти обязателен. Монофильная леска 0,22–0,28 мм растягивается и смягчает рывки рыбы, с ней
+      проще начать на вертушках и воблерах. Намотки 100–150 м хватает на заброс и на запас после обрывов.
+      Четырёхжильный шнур дешевле, восьмижильный глаже и тише идёт через кольца. Яркий или многоцветный шнур
+      легче увидеть, когда он провисает на паузе джиговой проводки.
+    mistakes: >-
+      Мотать шнур прямо на голую шпулю: он может проскальзывать. Сначала намотайте несколько витков лески или
+      наклейте полоску изоленты. Брать слишком толстый шнур: он хуже летит и сильнее парусит на ветру.
+    options:
+      - name: Sufix DS1 0.25 мм 100 м
+        level: econom
+        specs: монофильная леска, 0,25 мм, 100 м, разрывная нагрузка 5,1 кг по данным продавца
+        price: 2150
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/leska-sufix-monofil-naja-ds1uk025024a9u-0-25-mm-prozrachnyi-135603569/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: YGK X-Braid Braid Cord X4 0.128 мм 150 м
+        level: middle
+        specs: плетёный шнур из 4 жил, 0,128 мм, 150 м, разрывная нагрузка 5,4 кг по данным продавца
+        price: 6260
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/leska-ygk-pletenaja-braid-cord-x4-150m-0-128-mm-zelenyi-100758844/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: 'YGK X-Braid Super Jigman X4 #0.8 0.14 мм 200 м'
+        level: upper
+        specs: плетёный шнур из 4 жил, 0,14 мм, 200 м, многоцветный, разрывная нагрузка 6,4 кг по данным продавца
+        price: 16030
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/leska-ygk-pletenaja-x-braid-super-jigman-x4-0-8-14lb-200m-0-14-mm-mul-tikolor-139029253/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+  - id: povodok
+    name:
+      ru: Поводок
+      kk: Поводок
+    lookFor: >-
+      Поводок длиной 20–40 см ставят между шнуром и приманкой. Там, где водится щука, нужен металлический
+      поводок — стальной тросик или титан: зубы щуки легко перерезают леску и шнур. На окуня, судака и жереха
+      там, где щуки нет, ставят флюорокарбоновый поводок: он малозаметен в воде и защищает конец шнура от
+      истирания о дно. Готовые стальные поводки с вертлюжком и застёжкой проще для начала. Флюорокарбон
+      продают катушкой, поводки из него вяжут сами.
+    mistakes: >-
+      Ловить без металлического поводка там, где есть щука: она срезает приманку, и вы теряете и рыбу, и
+      блесну. Ставить толстый длинный стальной поводок к маленькой вертушке: приманка хуже играет.
+    options:
+      - name: TAIFUN Поводки стальные с вертлюгом и застежкой, 20 шт.
+        level: econom
+        specs: набор из 20 стальных поводков длиной 20 см, тросик в нейлоновой оплётке, с вертлюжком и застёжкой
+        price: 890
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/taifun-taifun-povodki-dlja-rybalki-stal-nye-s-vertljugom-i-zastezhkoi-20-sht-0-35-zelenyi-seryi-171605212/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: Sunline Siglon FC SIGFC30C 0.35 мм 30 м
+        level: middle
+        specs: флюорокарбон для поводков, 0,35 мм, 30 м, разрывная нагрузка 8 кг по данным продавца
+        price: 6200
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/sunline-fljuorokarbonovaja-leska-sigfc30c-0-35-mm-prozrachnyi-101914310/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+  - id: zastezhki
+    name:
+      ru: Застёжки
+      kk: Застёжкалар
+    lookFor: >-
+      Застёжка позволяет сменить приманку за секунды, а застёжка с вертлюжком ещё и не даёт вертушке
+      перекрутить шнур. Для спиннинга с приманками до 20–30 г хватает небольших застёжек: крупные утяжеляют
+      лёгкую приманку и портят её игру. Застёжка должна надёжно защёлкиваться и не раскрываться от рывка.
+      Берите сразу упаковку: застёжки теряются и разгибаются на зацепах.
+    mistakes: >-
+      Ставить к лёгкой вертушке большую карповую или сомовью застёжку: приманка хуже играет, а рыба видит
+      крупное железо.
+    options:
+      - name: Taifun Rolling Swivel with Nice Snap, р. 10, 12 кг (10 шт.)
+        level: econom
+        specs: вертлюжок с застёжкой, размер 10, нагрузка 12 кг по данным продавца, 10 штук в упаковке
+        price: 634
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/vertljug-s-karabinom-taifun-taifun-vertljug-s-zastezhkoi-rolling-swivel-with-nice-snap-tsv-bn-r-10-test-12-kg-up-10-sht--143139619/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: Owner 52482-06
+        level: middle
+        specs: застёжка с вертлюжком, размер 6, сталь, нагрузка 9 кг по данным продавца, 9 штук в упаковке
+        price: 1570
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/zastezhka-owner-52482-06-132913557/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: 'Decoy SN-2 V Snap #1'
+        level: upper
+        specs: застёжка без вертлюжка из пружинной стали, размер 1, 13 штук в упаковке; для приманок, которые не вращаются, — джига, воблеров, колебалок
+        price: 1800
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/zastezhka-decoy-sn-2-v-snap-1-169697987/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+  - id: vertushki
+    name:
+      ru: Вертушки
+      kk: Айналмалы блесналар
+    lookFor: >-
+      Вертушка — самая простая приманка: забросили и равномерно подматываете. Для окуня берут небольшие
+      вертушки с лепестком размеров 1–2, для щуки и жереха — 3–4. Хорошая вертушка начинает вращаться даже
+      при медленной проводке, это чувствуется рукой как лёгкое сопротивление. Для начала хватит 5–7 штук
+      разного размера: серебристые и медные для прозрачной воды, яркие для мутной. Вертушку ставят через
+      застёжку с вертлюжком, иначе шнур перекрутится.
+    mistakes: >-
+      Вести вертушку слишком быстро: она выскакивает к поверхности. Покупать сразу десятки одинаковых:
+      сначала узнайте, на что ловится в вашем водоёме.
+    options:
+      - name: Mepps Aglia Decoree 2
+        level: econom
+        specs: вращающаяся блесна, лепесток размера 2, вес 4,5 г, тройной крючок; для окуня
+        price: 1320
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/blesna-mepps-aglia-decoree-2-1-sht-zolotistyi-krasnyi-100936912/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: Blue Fox Vibrax BFF3
+        level: middle
+        specs: вращающаяся блесна, размер 3, вес 8 г, тройной крючок; для щуки и жереха
+        price: 3500
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/blesna-blue-fox-blue-fox-vibrax-bff3-gfr-1-sht-9-5-mm-zolotoi-oranzhevyi-176950434/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+  - id: kolebalki
+    name:
+      ru: Колебалки
+      kk: Тербелмелі блесналар
+    lookFor: >-
+      Колебалка — изогнутая металлическая пластина, которая при проводке раскачивается из стороны в сторону.
+      Она тяжёлая и летит далеко, поэтому хороша для щуки у травы и для жереха. К удилищу с тестом 5–25 или
+      10–30 г подходят колебалки 10–20 г. На жереха ловят узкой тяжёлой блесной типа кастмастера, которую ведут
+      быстро у самой поверхности. Проверьте, что тройник острый, а заводное кольцо не разгибается рукой.
+    mistakes: >-
+      Брать колебалку тяжелее верхней цифры теста удилища: при резком забросе удилище может сломаться.
+    options:
+      - name: Onlitop Кастмастер Kast-13 13 г
+        level: econom
+        specs: колеблющаяся блесна типа кастмастер, 13 г, сталь, тройной крючок
+        price: 599
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/blesna-onlitop-kastmaster-kast-13-13g-1-sht-141811147/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: Mepps Syclops №2 17 г
+        level: middle
+        specs: колеблющаяся блесна, размер 2, вес 17 г, тройной крючок
+        price: 3260
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/blesna-mepps-syclops-2-blister-fluo-chartreuse-17g-1-sht-171167471/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+  - id: dzhig-golovki
+    name:
+      ru: Джиг-головки
+      kk: Джиг-бастар
+    lookFor: >-
+      Джиг-головка — крючок с напаянным грузом, на который надевают силиконовую приманку. Для начала возьмите
+      головки 5–15 г: чем глубже и сильнее течение, тем тяжелее груз. Вес подбирают так, чтобы приманка
+      падала на дно 2–3 секунды. Крючок должен быть острым и подходить по длине к приманке: жало выходит из
+      спины примерно в середине её тела или чуть ближе к хвосту.
+    mistakes: >-
+      Брать одну головку на все случаи: на течении лёгкая не достаёт дна, а на мелководье тяжёлая цепляет.
+      Возьмите два-три веса.
+    options:
+      - name: Lucky John LJMJ01-0070 7 г
+        level: econom
+        specs: джиг-головка-шарик 7 г, крючок размера 1, свинец, продаётся поштучно
+        price: 350
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/drobinka-lucky-john-ljmj01-0070-7-g-136196253/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: Рыболовная империя Джиг-головки Aberdeen 1/0 12 г (5 шт.)
+        level: middle
+        specs: джиг-головки 12 г, крючок 1/0 типа Aberdeen с бородкой, 5 штук в упаковке
+        price: 4125
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/krjuchok-dlja-rybalki-rybolovnaja-imperija-dzhig-golovki-aberdeen-1-0-90grad-12gr-5sht-dzhigovyi-serebristyi-5-sht-177314566/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+  - id: silikon
+    name:
+      ru: Силиконовые приманки
+      kk: Силикон жемдер
+    lookFor: >-
+      Виброхвосты и твистеры длиной 5–8 см — главная приманка для джига на судака и окуня, щука их тоже берёт.
+      Для начала хватит 10–15 штук двух-трёх цветов: естественных, под рыбку, и ярких для мутной воды.
+      Силикон с ароматизатором («съедобная резина») мягче и быстрее рвётся, зато рыба дольше держит его во
+      рту. Храните приманки в родных пакетах, чтобы они не слипались и не теряли форму.
+    mistakes: >-
+      Брать слишком крупный силикон на окуня: 10–12 см подходит для щуки и крупного судака, а окуню удобнее
+      приманки около 5–7 см.
+    options:
+      - name: Lucky John Tioga 140103 (7 шт.)
+        level: econom
+        specs: виброхвост 74 мм, 7 штук в упаковке
+        price: 1410
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/mjagkaja-primanka-lucky-john-tioga-140103-7-sht-101845522/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: Keitech Easy Shiner 3" (10 шт.)
+        level: middle
+        specs: виброхвост 75 мм, вес 2,2 г, съедобная резина, 10 штук в упаковке
+        price: 3470
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/mjagkaja-primanka-keitech-easy-shiner-3-10-sht-102178689/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+  - id: voblery
+    name:
+      ru: Воблеры
+      kk: Воблерлер
+    lookFor: >-
+      Для начала хватит двух-трёх небольших воблеров-минноу 5–7 см, похожих на малька. Проще всего начать с
+      плавающего (F): он всплывает на паузе, его удобно вести над травой, и он реже цепляет дно. Суспендер (SP) на паузе зависает на месте, он хорош для рывковой
+      проводки. Глубина хода обычно написана на упаковке: с берега на мелководье подходят воблеры до 1–1,5 м.
+      Вес воблера должен попадать в тест удилища, а лёгкие воблеры летят недалеко.
+    mistakes: >-
+      Брать глубоководный воблер для мелкого места: он цепляет дно и траву, и его легко потерять.
+    options:
+      - name: Yo-Zuri Hardcore Minnow Flat 70SP
+        level: econom
+        specs: минноу 70 мм, суспендер, вес 5,5 г, заглубление около 1 м
+        price: 5970
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/vobler-yo-zuri-hardcore-minnow-flat-70sp-1-sht-70-mm-golden-shiner-177469042/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: ZipBaits Rigge 70 SP
+        level: middle
+        specs: минноу 70 мм, суспендер, вес 5 г
+        price: 9420
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/vobler-zipbaits-rigge-70-sp-1595-01-31-1-sht-70-mm-996-shining-chart-139436019/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+  - id: korobka
+    name:
+      ru: Коробка для приманок
+      kk: Жем қорабы
+    lookFor: >-
+      Коробка с прозрачной крышкой и ячейками позволяет разложить приманки по видам и сразу видеть нужную.
+      Удобно, когда перегородки можно переставлять под размер воблеров. Для стартового набора хватит одной
+      средней коробки или двух маленьких: одной для блёсен, другой для головок и мелочи. Замок должен держать
+      крышку закрытой, даже если коробка упадёт.
+    mistakes: >-
+      Ссыпать все приманки в одно отделение: тройники цепляются друг за друга. Убирать мокрые приманки в
+      закрытую коробку: крючки ржавеют, поэтому после рыбалки коробку открывают и сушат.
+    options:
+      - name: Meiho SFC Lure Case M
+        level: econom
+        specs: маленькая коробка 16,1 × 9,1 × 3,1 см, прозрачная, на замке
+        price: 1400
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/korobka-dlja-primanok-meiho-meiho-sfc-lure-case-m-prozrachnyi-100796844/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: Meiho Versus VS-3020ND-C
+        level: middle
+        specs: коробка 255 × 190 × 40 мм, 16 перегородок
+        price: 4910
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/meiho-versus-vs-3020nd-c-100514329/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: Meiho L-3L
+        level: upper
+        specs: коробка 27,5 × 13,1 × 4,5 см, прозрачная, на замке, 6 отделений, ячейки можно перенастроить
+        price: 7522
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/korobka-dlja-primanok-meiho-l-3l-prozrachnyi-101239960/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+  - id: ekstraktor-i-zevnik
+    name:
+      ru: Экстрактор и зевник
+      kk: Экстрактор және зевник
+    lookFor: >-
+      Экстрактор — инструмент, которым вынимают крючок из пасти, не засовывая туда пальцы. Для щуки удобнее
+      длинный зажим или щипцы, которыми можно достать глубоко сидящий тройник. Зевник держит пасть открытой,
+      пока вы снимаете приманку. Выбирайте модели из нержавеющей стали: обычная сталь быстро ржавеет. Если
+      отпускаете рыбу, снимайте крючок быстро и не держите её долго на воздухе.
+    mistakes: >-
+      Вынимать тройник из пасти щуки пальцами: зубы и крючки легко ранят руку.
+    options:
+      - name: Taifun экстрактор для рыболовных крючков
+        level: econom
+        specs: простой экстрактор из стали с пластиковой ручкой
+        price: 230
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/ekstraktor-taifun-ekstraktor-taifun-dlja-rybolovnyh-krjuchkov-150903833/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: Рыболовный зажим (корнцанг) 16 см
+        level: middle
+        specs: зажим-экстрактор длиной 16 см для глубоко засевших крючков
+        price: 1500
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/ekstraktor-30030903-rybolovnyi-zazhim-korntsang-dlja-izvlechenija-krjuchkov-16sm--185811669/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: Набор рыболовных инструментов 3 в 1 (экстрактор, зевник, страховочный трос)
+        level: upper
+        specs: экстрактор, зевник для щуки и страховочный шнур с карабинами в одном наборе
+        price: 4945
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/rybolovnyi-nabor-rybolovnyh-instrumentov-3-v-1-ekstraktor-dlja-krjuchkov-zevnik-dlja-schuki-strahovochnyi-tros-s-karabinami-189198348/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+  - id: kusachki
+    name:
+      ru: Кусачки и плоскогубцы
+      kk: Кескіш пен қысқаш
+    lookFor: >-
+      Плетёный шнур плохо режется обычными ножницами и почти не режется ногтями, поэтому нужны острые
+      кусачки или рыболовные плоскогубцы со встроенными кусачками. Плоскогубцы с длинными узкими губками
+      помогают вынуть крючок, разжать заводное кольцо и заменить тройник. Инструмент из нержавеющей стали или
+      алюминия не ржавеет после воды. Удобно, когда он висит на шнурке-ретривере или в чехле на поясе.
+    mistakes: >-
+      Перекусывать шнур зубами: он режет губы и портит эмаль. Оставлять инструмент мокрым в сумке: обычная
+      сталь быстро ржавеет.
+    options:
+      - name: Рыболовные плоскогубцы pp111
+        level: econom
+        specs: простые рыболовные плоскогубцы длиной 12,4 см
+        price: 749
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/schiptsy-pp111-109909321/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: Samolla SAM-23-4 (5 в 1)
+        level: middle
+        specs: многофункциональные рыболовные плоскогубцы с ножницами для шнура, 12,5 см, 150 г, без чехла
+        price: 2158
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/ploskogubtsy-rybolovnye-mnogofunktsional-nye-5-v-1-samolla-sam-23-4-162468244/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
+      - name: Grows Culture Aluminium Fishing Pliers 6"
+        level: upper
+        specs: алюминиевые плоскогубцы с кусачками, 15 см, 95 г
+        price: 9000
+        stores:
+          - store: Kaspi.kz
+            url: https://kaspi.kz/shop/p/ploskogubtsy-grows-culture-ploskogubtsy-rybolovnye-grows-culture-aluminium-fishing-pliers-6-blue-15sm-157175794/
+        sources: []
+        verification: draft
+        checkedAt: '2026-12-08'
