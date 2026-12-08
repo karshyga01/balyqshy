@@ -137,6 +137,7 @@ export const ru = {
     'Прогноз клёва на 5 дней для 20 городов Казахстана: оценка от 1 до 5, давление, ветер и луна по данным MET Norway.',
   'forecast.index.lead': 'Выберите город. Рядом — оценка клёва на сегодня.',
   'forecast.index.noData': 'нет прогноза',
+  'forecast.index.howTo': 'Как читать прогноз клёва: что он учитывает и чего не знает',
   'forecast.score': '{day}: {stars} из 5',
   'forecast.when.today': 'Сегодня',
   'forecast.when.tomorrow': 'Завтра',
@@ -533,6 +534,8 @@ export const ru = {
   'article.topic.zima': 'Зима',
   'article.topic.leto-osen': 'Лето и осень',
   'article.topic.snasti': 'Снасти и узлы',
+  'article.topic.nazhivki-ulov': 'Наживки, прикормка и улов',
+  'article.topic.poleznoe': 'Полезное',
   'article.topic.other': 'Другие гайды',
   'article.topics': 'Разделы',
 

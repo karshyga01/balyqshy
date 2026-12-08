@@ -234,6 +234,15 @@ test.describe('Open Graph', () => {
     expect(res.headers()['content-type']).toBe('image/png');
     expect((await res.body()).readUInt32BE(16)).toBeGreaterThanOrEqual(112);
   });
+
+  test('/favicon.ico exists: an ICO with a 32 px PNG of the site icon', async ({ request }) => {
+    const res = await request.get('/favicon.ico');
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type']).toMatch(/^image\/(x-icon|vnd\.microsoft\.icon)/);
+    const body = await res.body();
+    expect([body.readUInt16LE(0), body.readUInt16LE(2), body.readUInt16LE(4)]).toEqual([0, 1, 1]);
+    expect(body.subarray(23, 26).toString('latin1')).toBe('PNG');
+  });
 });
 
 test.describe('legal pages', () => {

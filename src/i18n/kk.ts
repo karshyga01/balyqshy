@@ -124,6 +124,7 @@ export const kk: Dict = {
     'Қазақстанның 20 қаласына 5 күнге балықтың қабу болжамы: 1-ден 5-ке дейінгі баға, қысым, жел және ай — MET Norway деректері бойынша.',
   'forecast.index.lead': 'Қаланы таңдаңыз. Қасында — бүгінгі қабу бағасы.',
   'forecast.index.noData': 'болжам жоқ',
+  'forecast.index.howTo': 'Қабу болжамын қалай оқу керек',
   'forecast.score': '{day}: 5-тен {stars}',
   'forecast.when.today': 'Бүгін',
   'forecast.when.tomorrow': 'Ертең',
@@ -509,6 +510,8 @@ export const kk: Dict = {
   'article.topic.zima': 'Қыс',
   'article.topic.leto-osen': 'Жаз бен күз',
   'article.topic.snasti': 'Құралдар мен түйіндер',
+  'article.topic.nazhivki-ulov': 'Жем мен олжа',
+  'article.topic.poleznoe': 'Пайдалы',
   'article.topic.other': 'Басқа нұсқаулықтар',
   'article.topics': 'Бөлімдер',
 

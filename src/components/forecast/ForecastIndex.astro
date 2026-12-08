@@ -1,8 +1,11 @@
 ---
 // List of the forecast cities with today's bite score (shared by /klev/ and /kk/qabu/). Static, no client JS.
 // Late in the evening today has no forecast any more: the first day is shown instead, marked «Завтра».
+// Under the list: a link to the guide on reading the forecast, when it is published in this language.
 import { t, type DictKey } from '../../i18n';
 import { localizedPath } from '../../i18n/routes';
+import { articlePath } from '../../lib/articles/links';
+import { loadSection } from '../../lib/articles/load';
 import { todayInKz } from '../../lib/dates';
 import { headlineDay } from '../../lib/forecast/compute';
 import { forecastNow, loadCityForecast } from '../../lib/forecast/load';
@@ -44,6 +47,7 @@ const crumbs: Crumb[] = [
   { name: t(lang, 'nav.forecast'), path: paths[lang] },
 ];
 const title = t(lang, 'forecast.index.h1');
+const howTo = (await loadSection('gaidy', lang)).find((a) => a.translationKey === 'kak-chitat-prognoz-kleva');
 ---
 
 <Base
@@ -76,6 +80,15 @@ const title = t(lang, 'forecast.index.h1');
       }
     </ul>
     <p class="note">{t(lang, 'forecast.note')}</p>
+    {
+      howTo && (
+        <p class="more">
+          <a href={articlePath(howTo)} data-forecast-howto>
+            {t(lang, 'forecast.index.howTo')}
+          </a>
+        </p>
+      )
+    }
   </div>
 </Base>
 
@@ -127,6 +140,10 @@ const title = t(lang, 'forecast.index.h1');
   .note {
     margin-top: 16px;
     color: var(--sand);
+    font-size: var(--text-15);
+  }
+  .more {
+    margin-top: 8px;
     font-size: var(--text-15);
   }
   @media (min-width: 900px) {

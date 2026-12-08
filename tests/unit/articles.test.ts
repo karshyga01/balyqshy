@@ -16,6 +16,7 @@ import { groupByTopic, guidesAboutFish } from '../../src/lib/articles/guides';
 import { officialSource } from '../../src/lib/articles/sources';
 import { articleDataSchema } from '../../src/lib/schemas';
 import { DATA_ROOT } from './data-root';
+import { GUIDE_TOPICS, type GuideTopic } from '../../src/lib/types';
 
 const ROOT = join(import.meta.dirname, '../..');
 
@@ -274,7 +275,7 @@ describe('guidesAboutFish', () => {
 });
 
 describe('groupByTopic', () => {
-  const item = (slug: string, topic?: 'zima' | 'leto-osen' | 'snasti') => ({ slug, topic });
+  const item = (slug: string, topic?: GuideTopic) => ({ slug, topic });
   const groups = (items: ReturnType<typeof item>[]) =>
     groupByTopic(items, (i) => i.topic).map((g) => [g.topic, g.items.map((i) => i.slug)]);
 
@@ -283,6 +284,19 @@ describe('groupByTopic', () => {
       ['zima', ['c', 'e']],
       ['snasti', ['a', 'd']],
       [null, ['b']],
+    ]);
+  });
+
+  test('all five topics in index order: zima, leto-osen, snasti, nazhivki-ulov, poleznoe', () => {
+    expect(GUIDE_TOPICS).toEqual(['zima', 'leto-osen', 'snasti', 'nazhivki-ulov', 'poleznoe']);
+    expect(
+      groups([item('a', 'poleznoe'), item('b', 'nazhivki-ulov'), item('c', 'leto-osen'), item('d', 'snasti'), item('e')]),
+    ).toEqual([
+      ['leto-osen', ['c']],
+      ['snasti', ['d']],
+      ['nazhivki-ulov', ['b']],
+      ['poleznoe', ['a']],
+      [null, ['e']],
     ]);
   });
 

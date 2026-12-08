@@ -303,6 +303,8 @@ function articles(lang: 'ru' | 'kk') {
           { label: 'Зима', value: 'zima' },
           { label: 'Лето и осень', value: 'leto-osen' },
           { label: 'Снасти и узлы', value: 'snasti' },
+          { label: 'Наживки, прикормка и улов', value: 'nazhivki-ulov' },
+          { label: 'Полезное', value: 'poleznoe' },
         ],
       }),
       status: fields.select({

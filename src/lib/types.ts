@@ -93,8 +93,11 @@ export type BanStatus =
 export type ArticleSection = 'pravila' | 'gaidy';
 /** Guide level: beginner, hobbyist, tricks («новичок», «любитель», «фишки»). */
 export type ArticleLevel = 'novichok' | 'lyubitel' | 'fishki';
-/** Groups of the guides index (/gaidy/), in display order: winter, summer and autumn, tackle and knots. */
-export const GUIDE_TOPICS = ['zima', 'leto-osen', 'snasti'] as const;
+/**
+ * Groups of the guides index (/gaidy/), in display order: winter, summer and autumn, tackle and knots, baits
+ * with groundbait and the catch, useful reference (forecast, glossary).
+ */
+export const GUIDE_TOPICS = ['zima', 'leto-osen', 'snasti', 'nazhivki-ulov', 'poleznoe'] as const;
 export type GuideTopic = (typeof GUIDE_TOPICS)[number];
 /** Only 'published' articles are ever built or linked. */
 export type ArticleStatus = 'draft' | 'published';
