@@ -17,7 +17,7 @@ test('/mesta/: only cities with 3+ places, grouped by region', async ({ page }) 
 
 test('/mesta/karaganda/: sections, caution, prices only when verified, map and related links', async ({ page }) => {
   await page.goto('/mesta/karaganda/');
-  await expect(page.locator('h1')).toHaveText('Рыбалка в Караганде: места, платники и базы');
+  await expect(page.locator('h1')).toHaveText('Рыбалка в Караганде: бесплатные места, платные водоёмы и базы отдыха');
   await expect(page.locator('[data-places-kind]')).toHaveCount(3);
 
   const free = page.locator('[data-place="test-free"]');
@@ -74,7 +74,7 @@ test('a city with fewer than 3 places has no page, nor a city without places', a
 test('/kk/orindar/qaragandy/: Kazakh template, RU texts linked, prices still hidden', async ({ page }) => {
   await page.goto('/kk/orindar/qaragandy/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'kk');
-  await expect(page.locator('h1')).toHaveText('Қарағандыда балық аулау: орындар, ақылы тоғандар және базалар');
+  await expect(page.locator('h1')).toHaveText('Қарағандыда балық аулау: тегін орындар, ақылы су айдындары және демалыс базалары');
   await expect(page.locator('[data-places-ru-only] a')).toHaveAttribute('href', '/mesta/karaganda/');
   await expect(page.locator('[data-place="test-free"] h3')).toHaveText('Тестілік тегін орын');
   await expect(page.locator('[data-place="test-paid-draft"] h3')).toHaveAttribute('lang', 'ru');

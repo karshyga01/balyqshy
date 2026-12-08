@@ -5,6 +5,7 @@ import { describe, expect, test } from 'vitest';
 import PlacesCityPage from '../../src/components/places/PlacesCityPage.astro';
 import PlacesIndex from '../../src/components/places/PlacesIndex.astro';
 import type { PlaceCity } from '../../src/lib/places/load';
+import { joinList, placesDescription, placesTitle } from '../../src/lib/places/meta';
 import { distanceKm, priceOrContactIn, wordCount } from '../../src/lib/places/text';
 import {
   contactLinks,
@@ -227,11 +228,39 @@ const fish = new Map<string, Fish>(
 const waterbodies = new Map<string, Waterbody>([['nura', { id: 'nura', name: { ru: 'Река Нура', kk: 'Нұра өзені' } }]]);
 const data: PlaceCity = { city, region, intro: { ru: words(160) }, places: [free, paid, { ...verified, fish: ['okun'] }] };
 
+describe('title and description name only what the city has', () => {
+  const name = (id: string) => ({ okun: 'Окунь', karas: 'Карась' })[id] ?? id;
+  test('joinList', () => {
+    expect(joinList('ru', ['a'])).toBe('a');
+    expect(joinList('ru', ['a', 'b', 'c'])).toBe('a, b и c');
+    expect(joinList('kk', ['a', 'b'])).toBe('a және b');
+  });
+  test('free places only: no paid ponds or bases promised', () => {
+    expect(placesTitle('ru', 'в Атырау', [free, free])).toBe('Рыбалка в Атырау: бесплатные места');
+    expect(placesTitle('kk', 'Атырауда', [free])).toBe('Атырауда балық аулау: тегін орындар');
+    const d = placesDescription('ru', 'в Атырау', [free], name);
+    expect(d).toBe('Где порыбачить в Атырау: бесплатные места. Рыба: окунь. Есть зимняя рыбалка.');
+    expect(d).not.toMatch(/(?<!бес)плат|баз|домик|ночёвк/);
+  });
+  test('all kinds, fish and features of the city', () => {
+    const all = [free, paid, verified];
+    expect(placesTitle('ru', 'в Караганде', all)).toBe('Рыбалка в Караганде: бесплатные места, платные водоёмы и базы отдыха');
+    expect(placesTitle('ru', 'в Туркестане', [paid])).toBe('Рыбалка в Туркестане: платные водоёмы');
+    const d = placesDescription('ru', 'в Караганде', all, name);
+    expect(d).toBe(
+      'Где порыбачить в Караганде: бесплатные места, платные водоёмы и базы отдыха. Рыба: окунь, карась. Есть домики, ночёвка и зимняя рыбалка.',
+    );
+    const kk = placesDescription('kk', 'Қарағандыда', all, name);
+    expect(kk).toMatch(/\. Үйшіктер, түнеу және қысқы балық аулау бар\.$/);
+    expect(kk).not.toMatch(/\{\w+\}/);
+  });
+});
+
 describe('PlacesCityPage', () => {
   test('ru: price and contacts of the verified place only; «уточняются» for the draft one', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(PlacesCityPage, { props: { lang: 'ru', data, fish, waterbodies } });
-    expect(html).toMatch(/<h1[^>]*>Рыбалка в Караганде: места, платники и базы<\/h1>/);
+    expect(html).toMatch(/<h1[^>]*>Рыбалка в Караганде: бесплатные места, платные водоёмы и базы отдыха<\/h1>/);
 
     const card = (id: string) => {
       const start = html.indexOf(`data-place="${id}"`);
@@ -266,7 +295,7 @@ describe('PlacesCityPage', () => {
   test('kk: template with data, RU texts linked; prices still hidden until verified', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(PlacesCityPage, { props: { lang: 'kk', data, fish, waterbodies } });
-    expect(html).toContain('Қарағандыда балық аулау: орындар, ақылы тоғандар және базалар');
+    expect(html).toContain('Қарағандыда балық аулау: тегін орындар, ақылы су айдындары және демалыс базалары');
     expect(html).toContain('data-places-ru-only');
     expect(html).toContain('href="/mesta/karaganda/#place-prud"');
     expect(html).toContain('Бағасы мен байланысы нақтылануда');

@@ -10,6 +10,7 @@ import { BUILD_DAY, loadBanRegions } from '../bans/load';
 import { loadFishes } from '../fish/load';
 import { calendarMonths, calendarYears } from '../moon/calendar';
 import { loadPlaces } from '../places/load';
+import { placesTitle } from '../places/meta';
 import { LANGS, type Lang } from '../types';
 import type { OgCard } from './render';
 
@@ -37,12 +38,12 @@ export async function ogPages(): Promise<OgPage[]> {
       { path: localizedPath('moonCalendar', lang), lang, kicker: t(lang, 'nav.moon'), title: t(lang, 'moon.h1.index', { years: moonYears }) },
     );
     pages.push({ path: localizedPath('places', lang), lang, kicker: t(lang, 'nav.places'), title: t(lang, 'places.index.h1') });
-    for (const { city } of (await loadPlaces(lang)).cities) {
+    for (const { city, places } of (await loadPlaces(lang)).cities) {
       pages.push({
         path: localizedPath('placesCity', lang, city.slug[lang]),
         lang,
         kicker: t(lang, 'nav.places'),
-        title: t(lang, 'places.h1', { where: city.nameIn[lang] }),
+        title: placesTitle(lang, city.nameIn[lang], places),
       });
     }
     for (const fish of await loadFishes()) {

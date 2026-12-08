@@ -12,6 +12,7 @@ import { formatDate } from '../../lib/bans/view';
 import { paragraphs } from '../../lib/fish/view';
 import { breadcrumbList, type Crumb } from '../../lib/jsonld';
 import type { PlaceCity } from '../../lib/places/load';
+import { placesDescription, placesTitle } from '../../lib/places/meta';
 import { featuresOf, fishOf, mapLinks, placeDetails, placesByKind } from '../../lib/places/view';
 import type { Fish, Lang, Waterbody } from '../../lib/types';
 import Base from '../../layouts/Base.astro';
@@ -36,9 +37,10 @@ const crumbs: Crumb[] = [
   { name: t(lang, 'nav.places'), path: localizedPath('places', lang) },
   { name: city.name[lang], path: paths[lang] },
 ];
-const title = t(lang, 'places.h1', { where });
+const title = placesTitle(lang, where, places);
 
 const fishName = (id: string) => fish.get(id)?.name[lang] ?? id;
+const description = placesDescription(lang, where, places, fishName);
 const sections = placesByKind(places).map((g) => ({
   kind: g.kind,
   places: g.places.map((p) => ({
@@ -68,7 +70,7 @@ const ruText = lang === 'kk' ? 'ru' : undefined;
 <Base
   lang={lang}
   title={title}
-  description={t(lang, 'places.description', { where })}
+  description={description}
   alternates={paths}
   langSwitch={paths}
   jsonLd={[breadcrumbList(crumbs, Astro.site ?? new URL('https://balyqshy.com'))]}
@@ -97,7 +99,7 @@ const ruText = lang === 'kk' ? 'ru' : undefined;
           <p data-places-ru-only>
             {ruOnlyBefore}
             <a href={paths.ru} hreflang="ru" lang="ru">
-              {t('ru', 'places.h1', { where: city.nameIn.ru })}
+              {placesTitle('ru', city.nameIn.ru, places)}
             </a>
             {ruOnlyAfter}
           </p>

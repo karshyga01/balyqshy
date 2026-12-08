@@ -471,9 +471,19 @@ export const ru = {
     'Выберите город. Бесплатные места описаны по открытым источникам; цены и контакты платных прудов и баз мы показываем только после проверки.',
   'places.index.count': 'Мест: {count}',
   'places.index.empty': 'Каталог мест скоро появится. А пока посмотрите сроки запретов и прогноз клёва.',
-  'places.h1': 'Рыбалка {where}: места, платники и базы',
-  'places.description':
-    'Где порыбачить {where}: бесплатные водоёмы, платная рыбалка и базы отдыха — какая рыба, домики, ночёвка, зимняя рыбалка.',
+  // {kinds}: the kinds the city has (places.h1.free/paid/base joined with places.and), so a city without paid
+  // ponds or bases is not promised them (src/lib/places/meta.ts).
+  'places.h1': 'Рыбалка {where}: {kinds}',
+  'places.h1.free': 'бесплатные места',
+  'places.h1.paid': 'платные водоёмы',
+  'places.h1.base': 'базы отдыха',
+  'places.and': 'и',
+  // {fish}: up to 4 fish of the city's places; {extra}: places.description.extra, or nothing.
+  'places.description': 'Где порыбачить {where}: {kinds}. Рыба: {fish}.{extra}',
+  'places.description.extra': ' Есть {list}.',
+  'places.description.domiki': 'домики',
+  'places.description.nochevka': 'ночёвка',
+  'places.description.zimoy': 'зимняя рыбалка',
   'places.kind.free': 'Бесплатные места',
   'places.kind.paid': 'Платная рыбалка',
   'places.kind.base': 'Базы отдыха с рыбалкой',
