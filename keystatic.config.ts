@@ -16,6 +16,15 @@ import { BAIT_IDS, FISH_GROUPS } from './src/lib/fish/vocab';
 import { CONTACT_KEYS, DESCRIPTION_WORDS, INTRO_WORDS, PLACE_FEATURES, PLACE_KINDS } from './src/lib/places/vocab';
 import { BASIN_IDS, MIN_FISH_DESCRIPTION } from './src/lib/schemas';
 import {
+  LOOK_FOR_WORDS,
+  MISTAKES_WORDS,
+  OPTIONS_PER_ITEM,
+  PRICE_TENGE,
+  SET_DESCRIPTION_CHARS,
+  SET_INTRO_WORDS,
+  TACKLE_LEVELS,
+} from './src/lib/tackle/vocab';
+import {
   fileName,
   httpsUrl,
   idList,
@@ -66,6 +75,19 @@ const fishList = Object.entries(fishFiles)
     name: (parseYaml(raw) as { name: { ru: string } }).name.ru,
   }))
   .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+
+/**
+ * RU guides (section gaidy), sorted by title: file name (slug) → title. A tackle set names the guides it belongs
+ * to. A guide added in the admin appears here after the next deploy.
+ */
+const articleFiles = import.meta.glob<string>('./src/content/articles/ru/*.mdoc', { query: '?raw', import: 'default', eager: true });
+const guideList = Object.entries(articleFiles)
+  .map(([path, raw]) => {
+    const front = (parseYaml(/^---\r?\n([^]*?)\r?\n---/.exec(raw)?.[1] ?? '') ?? {}) as { title?: string; section?: string };
+    return { id: path.split('/').pop()!.replace(/\.mdoc$/, ''), title: front.title ?? '', section: front.section };
+  })
+  .filter((a) => a.section === 'gaidy')
+  .sort((a, b) => a.title.localeCompare(b.title, 'ru'));
 
 // ---------------------------------------------------------------------------------------------
 // Collections
@@ -551,6 +573,138 @@ const places = collection({
   },
 });
 
+const TACKLE_LEVEL_LABELS: Record<(typeof TACKLE_LEVELS)[number], string> = {
+  econom: 'Эконом',
+  middle: 'Средний бюджет',
+  upper: 'Выше среднего',
+};
+
+// Tackle sets /snasti/ (spec 2026-12-08, «Партия В — решения»): one file per set. What to look for, mistakes and
+// the models (name, budget, specs) are published at once; price, store links and sources of a model appear on the
+// site only after «Проверено владельцем: Да» on that model.
+const tackle = collection({
+  label: 'Снасти',
+  path: 'src/data/tackle/*',
+  format: 'yaml',
+  slugField: 'file',
+  // Field order follows the files.
+  schema: {
+    title: l10n({ label: 'Название подборки', description: 'Заголовок страницы. Казахский — коротко.' }),
+    description: fields.text({
+      label: 'Описание для поиска',
+      description: `Одно-два предложения, ${SET_DESCRIPTION_CHARS.min}–${SET_DESCRIPTION_CHARS.max} знаков, их показывают Google и Яндекс. Без цен.`,
+      multiline: true,
+      validation: { isRequired: true },
+    }),
+    intro: fields.object(
+      {
+        ru: fields.text({ label: 'Русский', multiline: true, validation: { isRequired: true } }),
+        kk: optionalText({ label: 'Қазақша (необязательно)', multiline: true }),
+      },
+      {
+        label: 'Вступление',
+        description: `Русский — от ${SET_INTRO_WORDS.min} до ${SET_INTRO_WORDS.max} слов. Без цен и ссылок. Без казахского текста KZ-страница даст ссылку на русский.`,
+      },
+    ),
+    guides: multiList({
+      label: 'Гайды подборки',
+      description: 'Хотя бы один. Гайд покажет блок «Что купить» со ссылкой на подборку.',
+      options: guideList.map((g) => ({ label: g.title, value: g.id })),
+    }),
+    items: fields.array(
+      fields.object({
+        id: fields.text({
+          label: 'Код пункта',
+          description: 'Латиницей через дефис, например katushka. Ссылка на пункт: …#item-<код>. ' + TECH,
+          validation: { isRequired: true, pattern: slugPattern },
+        }),
+        name: l10n({ label: 'Что купить', description: 'Коротко: «Удилище», «Катушка», «Леска».' }),
+        lookFor: fields.text({
+          label: 'Что искать',
+          description: `Характеристики и почему, ${LOOK_FOR_WORDS.min}–${LOOK_FOR_WORDS.max} слов. Видно на сайте сразу, поэтому без цен, ссылок и слов «лучший».`,
+          multiline: true,
+          validation: { isRequired: true },
+        }),
+        mistakes: optionalText({
+          label: 'Частые ошибки (необязательно)',
+          description: `${MISTAKES_WORDS.min}–${MISTAKES_WORDS.max} слов.`,
+          multiline: true,
+        }),
+        options: fields.array(
+          fields.object({
+            name: fields.text({
+              label: 'Модель',
+              description: 'Точное название, как в магазине, например «Shimano FX 2500 FC». Видно на сайте сразу.',
+              validation: { isRequired: true },
+            }),
+            level: fields.select({
+              label: 'Бюджет',
+              options: TACKLE_LEVELS.map((l) => ({ label: TACKLE_LEVEL_LABELS[l], value: l })),
+              defaultValue: 'econom',
+            }),
+            specs: fields.text({
+              label: 'Характеристики',
+              description: 'Коротко: «2,4 м, тест 5–25 г, углепластик». Видно на сайте сразу.',
+              multiline: true,
+              validation: { isRequired: true },
+            }),
+            price: fields.integer({
+              label: 'Цена, ₸',
+              description: `Только число, без пробелов и ₸, например 12990. Видна на сайте только после проверки. ${PRICE_TENGE.min}–${PRICE_TENGE.max}.`,
+              validation: { min: PRICE_TENGE.min, max: PRICE_TENGE.max },
+            }),
+            stores: fields.array(
+              fields.object({
+                store: fields.text({ label: 'Магазин', description: 'Например «Kaspi.kz».', validation: { isRequired: true } }),
+                url: httpsUrl({ label: 'Ссылка на товар', description: 'Нажмите «Открыть» и сверьте название модели и цену.' }),
+              }),
+              {
+                label: 'Магазины',
+                description: 'Хотя бы один. Видны на сайте только после проверки, с пометкой nofollow.',
+                itemLabel: (props) => props.fields.store.value || 'Магазин',
+              },
+            ),
+            sources: fields.array(
+              fields.object({
+                title: fields.text({ label: 'Название источника', multiline: true, validation: { isRequired: true } }),
+                url: httpsUrl({ label: 'Ссылка' }),
+              }),
+              {
+                label: 'Источники характеристик (необязательно)',
+                description: 'Страница производителя или каталога. Видны после проверки.',
+                itemLabel: (props) => props.fields.title.value || 'Источник',
+              },
+            ),
+            verification: fields.select({
+              label: 'Проверено владельцем',
+              description:
+                '«Да» — когда вы открыли ссылки на магазины, модель там продаётся и цена совпадает. Пока «Нет», сайт пишет «Цены и магазины уточняются».',
+              options: [
+                { label: 'Нет — черновик', value: 'draft' },
+                { label: 'Да — проверено', value: 'verified' },
+              ],
+              defaultValue: 'draft',
+            }),
+            checkedAt: isoDate({ label: 'Дата проверки', description: 'Когда сверяли цену. При отметке «Да» поставьте сегодняшнюю.', defaultToday: true }),
+          }),
+          {
+            label: 'Примеры моделей',
+            description: `${OPTIONS_PER_ITEM.min}–${OPTIONS_PER_ITEM.max} модели, у каждой свой бюджет, по порядку: эконом, средний, выше среднего.`,
+            itemLabel: (props) =>
+              `${props.fields.name.value || 'Без названия'} — ${props.fields.verification.value === 'verified' ? 'проверено' : 'черновик'}`,
+          },
+        ),
+      }),
+      {
+        label: 'Пункты подборки',
+        description: 'Пустой список — страницы подборки не будет.',
+        itemLabel: (props) => props.fields.name.fields.ru.value || 'Пункт',
+      },
+    ),
+    file: fileName({ label: 'Имя файла', description: 'Адрес страницы /snasti/<имя>/, например spinning. ' + TECH }),
+  },
+});
+
 // ---------------------------------------------------------------------------------------------
 // Singletons
 
@@ -572,11 +726,11 @@ export default config({
   ui: {
     brand: { name: 'Балықшы' },
     navigation: {
-      'Проверка данных': ['bans', 'places'],
+      'Проверка данных': ['bans', 'places', 'tackle'],
       Статьи: ['articlesRu', 'articlesKk'],
       Справочники: ['fish', 'cities', 'waterbodies', 'regions'],
     },
   },
-  collections: { bans, places, cities, regions, fish, articlesRu: articles('ru'), articlesKk: articles('kk') },
+  collections: { bans, places, tackle, cities, regions, fish, articlesRu: articles('ru'), articlesKk: articles('kk') },
   singletons: { waterbodies: waterbodiesSingleton },
 });

@@ -1,5 +1,6 @@
 import type { BaitId, FishGroup, FishSeason } from './fish/vocab';
 import type { PlaceFeature, PlaceKind, PlaceVerification } from './places/vocab';
+import type { TackleLevel, TackleVerification } from './tackle/vocab';
 export type Lang = 'ru' | 'kk';
 export const LANGS: readonly Lang[] = ['ru', 'kk'];
 
@@ -227,4 +228,62 @@ export interface PlacesFile {
   /** Fishing around the city, RU required; without kk the KZ page links to the RU text. */
   intro: { ru: string; kk?: string };
   places: Place[];
+}
+
+/** A store page where an example product is sold (https). Shown only after the owner's verification. */
+export interface TackleStore {
+  /** Store name as the buyer knows it, e.g. «Kaspi.kz». */
+  store: string;
+  url: string;
+}
+
+/** A source of a product's specs (manufacturer page, catalogue). Shown only after verification, like stores. */
+export interface TackleSource {
+  title: string;
+  url: string;
+}
+
+/**
+ * One example product of a tackle item. Name, level and specs are published at once; price, stores and
+ * sources reach the page only when `verification` is 'verified' (src/lib/tackle/view.ts optionDetails).
+ */
+export interface TackleOption {
+  /** Exact model as sold, e.g. «Shimano FX 2500 FC». */
+  name: string;
+  level: TackleLevel;
+  /** Key specs, RU, short: «2,4 м, тест 5–25 г, углепластик». */
+  specs: string;
+  /** Typical price in tenge at `checkedAt`; required once verified. */
+  price?: number;
+  stores: TackleStore[];
+  sources: TackleSource[];
+  verification: TackleVerification;
+  /** Last check of price and stores (by research or by the owner). */
+  checkedAt: ISODate;
+}
+
+/** One thing to buy (rod, reel, line…) with what to look for and 2–3 example products. */
+export interface TackleItem {
+  /** Slug, unique within the set; the anchor of the item on the set page. */
+  id: string;
+  /** Category name, short: «Удилище» / «Қармақсап». */
+  name: L10n;
+  /** What to look for and why, RU (published at once). */
+  lookFor: string;
+  /** Typical mistakes, RU. */
+  mistakes?: string;
+  options: TackleOption[];
+}
+
+/** One tackle set for beginners. Data: src/data/tackle/<setId>.yaml (file name = set id = page slug). */
+export interface TackleSet {
+  /** Page title and H1; KZ short. */
+  title: L10n;
+  /** Meta description, RU (the KZ page builds its own from the item names). */
+  description: string;
+  /** RU required; without kk the KZ page links to the RU text. */
+  intro: { ru: string; kk?: string };
+  /** Slugs of RU guides (src/content/articles/ru/<slug>.mdoc, section gaidy) this set belongs to. */
+  guides: string[];
+  items: TackleItem[];
 }

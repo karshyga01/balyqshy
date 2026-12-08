@@ -1,0 +1,163 @@
+---
+// Tackle sets index (shared by /snasti/ and /kk/quraldar/): every set with at least one item, with its item
+// names. With no set the page is noindex (and so out of the sitemap).
+import { t } from '../../i18n';
+import { localizedPath } from '../../i18n/routes';
+import { breadcrumbList, type Crumb } from '../../lib/jsonld';
+import type { TackleEntry } from '../../lib/tackle/load';
+import { hasPage } from '../../lib/tackle/view';
+import type { Lang } from '../../lib/types';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import Icon from '../Icon.astro';
+
+interface Props {
+  lang: Lang;
+  /** Sets sorted by title in `lang`. */
+  sets: TackleEntry[];
+}
+
+const { lang, sets } = Astro.props;
+const cards = sets
+  .filter((s) => hasPage(s.set))
+  .map((s) => ({
+    id: s.id,
+    title: s.set.title[lang],
+    href: localizedPath('tackleSet', lang, s.id),
+    count: t(lang, 'tackle.index.count', { count: s.set.items.length }),
+    items: s.set.items.map((i) => i.name[lang]).join(' · '),
+  }));
+
+const paths = { ru: localizedPath('tackle', 'ru'), kk: localizedPath('tackle', 'kk') };
+const crumbs: Crumb[] = [
+  { name: t(lang, 'crumbs.home'), path: localizedPath('home', lang) },
+  { name: t(lang, 'nav.tackle'), path: paths[lang] },
+];
+const title = t(lang, 'tackle.index.h1');
+const empty = cards.length === 0;
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={t(lang, 'tackle.index.description')}
+  alternates={paths}
+  langSwitch={paths}
+  noindex={empty}
+  jsonLd={[breadcrumbList(crumbs, Astro.site ?? new URL('https://balyqshy.com'))]}
+>
+  <Breadcrumbs lang={lang} crumbs={crumbs} />
+  <div class="wrap">
+    <h1>{title}</h1>
+    <p class="lead">{t(lang, 'tackle.index.lead')}</p>
+    {
+      empty ? (
+        <p class="empty" data-tackle-empty>
+          {t(lang, 'tackle.index.empty')}
+        </p>
+      ) : (
+        <ul class="cards" data-tackle-sets>
+          {cards.map((c) => (
+            <li>
+              <a href={c.href} data-tackle-set-link={c.id}>
+                <Icon name="fish" />
+                <span class="txt">
+                  <span class="name">{c.title}</span>
+                  <span class="count">{c.count}</span>
+                  <span class="items">{c.items}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <p class="links">
+      <a class="btn btn-ghost" href={localizedPath('guides', lang)}>{t(lang, 'nav.guides')}</a>
+      <a class="btn btn-ghost" href={localizedPath('checklist', lang)}>{t(lang, 'tackle.checklist')}</a>
+    </p>
+    <p class="note" data-tackle-disclosure>{t(lang, 'tackle.disclosure')}</p>
+  </div>
+</Base>
+
+<style>
+  h1 {
+    max-width: 24ch;
+    margin-top: 14px;
+    font-size: var(--text-34);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.08;
+  }
+  .lead,
+  .empty {
+    max-width: 60ch;
+    margin-top: 12px;
+    color: var(--muted);
+  }
+  .cards {
+    display: grid;
+    gap: 8px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cards a {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    height: 100%;
+    padding: 14px 16px;
+    border-radius: var(--r-l);
+    background: var(--water);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .cards a:hover {
+    background: var(--water-2);
+  }
+  .cards :global(.ico) {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin-top: 1px;
+    color: var(--sun-2);
+  }
+  .txt {
+    display: grid;
+    gap: 2px;
+  }
+  .name {
+    font-size: var(--text-17);
+    font-weight: 600;
+  }
+  .count {
+    color: var(--sand);
+    font-size: var(--text-15);
+  }
+  .items {
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 32px;
+  }
+  .note {
+    max-width: 60ch;
+    margin-top: 24px;
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  @media (min-width: 600px) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 900px) {
+    h1 {
+      font-size: var(--text-48);
+    }
+  }
+</style>

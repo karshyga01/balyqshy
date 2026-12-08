@@ -12,8 +12,20 @@ import {
   PLACE_KINDS,
   PLACE_VERIFICATION,
 } from './places/vocab';
+import { tackleLeakIn } from './tackle/text';
+import {
+  LOOK_FOR_WORDS,
+  MISTAKES_WORDS,
+  OPTIONS_PER_ITEM,
+  PRICE_TENGE,
+  SET_DESCRIPTION_CHARS,
+  SET_INTRO_WORDS,
+  SPECS_WORDS,
+  TACKLE_LEVELS,
+  TACKLE_VERIFICATION,
+} from './tackle/vocab';
 import { GUIDE_TOPICS } from './types';
-import type { ArticleMeta, BanRecord, City, Fish, PlacesFile, Region, Waterbody } from './types';
+import type { ArticleMeta, BanRecord, City, Fish, PlacesFile, Region, TackleSet, Waterbody } from './types';
 
 /** Official fisheries basins of Kazakhstan, stored as stable latin ids. */
 export const BASIN_IDS = [
@@ -366,6 +378,137 @@ export const placesFileSchema = z
     });
   });
 
+const LEVEL_RU: Record<(typeof TACKLE_LEVELS)[number], string> = { econom: 'эконом', middle: 'средний', upper: 'выше среднего' };
+
+/** Word-count issue of a text, or nothing. */
+function wordsIssue(ctx: z.RefinementCtx, path: (string | number)[], what: string, text: string, limits: { min: number; max: number }) {
+  const n = wordCount(text);
+  if (n < limits.min || n > limits.max) {
+    ctx.addIssue({ code: 'custom', path, message: `${what} — от ${limits.min} до ${limits.max} слов (сейчас ${n})` });
+  }
+}
+
+/** Published-at-once text with a price, a phone, a link or a «лучший» ranking. */
+function leakIssue(ctx: z.RefinementCtx, path: (string | number)[], text: string | undefined) {
+  const leak = text === undefined ? undefined : tackleLeakIn(text);
+  if (leak) {
+    ctx.addIssue({
+      code: 'custom',
+      path,
+      message: `в тексте есть ${leak} — цены и ссылки на магазины пишите только в поля «Цена» и «Магазины» (их покажут после проверки), без оценок «лучший»`,
+    });
+  }
+}
+
+const tackleOptionSchema = z.strictObject({
+  name: text,
+  level: z.enum(TACKLE_LEVELS),
+  specs: text,
+  price: z
+    .number()
+    .int('цена — целое число тенге, без пробелов и знака ₸')
+    .min(PRICE_TENGE.min)
+    .max(PRICE_TENGE.max)
+    .optional(),
+  stores: z.array(z.strictObject({ store: text, url: httpsUrl })).min(1, 'нужна хотя бы одна ссылка на магазин — по ней владелец проверяет цену'),
+  sources: z.array(z.strictObject({ title: text, url: httpsUrl })),
+  verification: z.enum(TACKLE_VERIFICATION),
+  checkedAt: isoDate,
+});
+
+const tackleItemSchema = z.strictObject({
+  id: slug,
+  name: l10n,
+  lookFor: text,
+  mistakes: text.optional(),
+  options: z.array(tackleOptionSchema),
+});
+
+/**
+ * One tackle set for beginners (src/data/tackle/<setId>.yaml; file name = set id = page slug in both languages).
+ * Spec 2026-12-08 «Партия В — решения»: what to look for, mistakes and the example models (name, level, specs) are
+ * published at once; price, store links and sources only after the owner marks the option verified. Guide slugs
+ * are cross-file references checked in tests/unit/tackle-data.test.ts and by the page loader. Messages are in
+ * Russian: the owner edits sets in the admin («Снасти») and research agents run the data test.
+ */
+export const tackleSetSchema = z
+  .strictObject({
+    title: l10n,
+    description: text,
+    intro: z.strictObject({ ru: text, kk: text.optional() }),
+    guides: z.array(slug).min(1, 'укажите хотя бы один гайд, к которому относится подборка'),
+    items: z.array(tackleItemSchema),
+  })
+  .superRefine((set, ctx) => {
+    const d = set.description.length;
+    if (d < SET_DESCRIPTION_CHARS.min || d > SET_DESCRIPTION_CHARS.max) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['description'],
+        message: `описание для поиска — от ${SET_DESCRIPTION_CHARS.min} до ${SET_DESCRIPTION_CHARS.max} знаков (сейчас ${d})`,
+      });
+    }
+    wordsIssue(ctx, ['intro', 'ru'], 'вступление', set.intro.ru, SET_INTRO_WORDS);
+    leakIssue(ctx, ['title', 'ru'], set.title.ru);
+    leakIssue(ctx, ['title', 'kk'], set.title.kk);
+    leakIssue(ctx, ['description'], set.description);
+    leakIssue(ctx, ['intro', 'ru'], set.intro.ru);
+    leakIssue(ctx, ['intro', 'kk'], set.intro.kk);
+    if (new Set(set.guides).size !== set.guides.length) {
+      ctx.addIssue({ code: 'custom', path: ['guides'], message: 'гайд указан дважды' });
+    }
+    const ids = new Set<string>();
+    set.items.forEach((item, i) => {
+      const at = ['items', i];
+      if (ids.has(item.id)) ctx.addIssue({ code: 'custom', path: [...at, 'id'], message: `код пункта «${item.id}» повторяется` });
+      ids.add(item.id);
+      leakIssue(ctx, [...at, 'name', 'ru'], item.name.ru);
+      leakIssue(ctx, [...at, 'name', 'kk'], item.name.kk);
+      wordsIssue(ctx, [...at, 'lookFor'], '«что искать»', item.lookFor, LOOK_FOR_WORDS);
+      leakIssue(ctx, [...at, 'lookFor'], item.lookFor);
+      if (item.mistakes !== undefined) {
+        wordsIssue(ctx, [...at, 'mistakes'], '«частые ошибки»', item.mistakes, MISTAKES_WORDS);
+        leakIssue(ctx, [...at, 'mistakes'], item.mistakes);
+      }
+      const n = item.options.length;
+      if (n < OPTIONS_PER_ITEM.min || n > OPTIONS_PER_ITEM.max) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [...at, 'options'],
+          message: `у пункта ${OPTIONS_PER_ITEM.min}–${OPTIONS_PER_ITEM.max} варианта разного бюджета (сейчас ${n})`,
+        });
+      }
+      const levels = item.options.map((o) => o.level);
+      if (new Set(levels).size !== levels.length) {
+        ctx.addIssue({ code: 'custom', path: [...at, 'options'], message: 'два варианта одного бюджета — у каждого варианта свой уровень' });
+      }
+      const ordered = [...levels].sort((a, b) => TACKLE_LEVELS.indexOf(a) - TACKLE_LEVELS.indexOf(b));
+      if (levels.join() !== ordered.join()) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [...at, 'options'],
+          message: `варианты по порядку бюджета: ${TACKLE_LEVELS.map((l) => LEVEL_RU[l]).join(', ')}`,
+        });
+      }
+      const names = new Set<string>();
+      item.options.forEach((o, j) => {
+        const op = [...at, 'options', j];
+        if (names.has(o.name)) ctx.addIssue({ code: 'custom', path: [...op, 'name'], message: `модель «${o.name}» указана дважды` });
+        names.add(o.name);
+        leakIssue(ctx, [...op, 'name'], o.name);
+        leakIssue(ctx, [...op, 'specs'], o.specs);
+        wordsIssue(ctx, [...op, 'specs'], 'характеристики', o.specs, SPECS_WORDS);
+        if (o.verification === 'verified' && o.price === undefined) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [...op, 'price'],
+            message: 'вариант с отметкой «Проверено владельцем: Да» должен иметь цену',
+          });
+        }
+      });
+    });
+  });
+
 export type RegionData = z.infer<typeof regionDataSchema>;
 export type CityData = z.infer<typeof cityDataSchema>;
 export type BanRecordData = z.infer<typeof banRecordSchema>;
@@ -373,6 +516,7 @@ export type WaterbodyData = z.infer<typeof waterbodyDataSchema>;
 export type ArticleData = z.infer<typeof articleDataSchema>;
 export type FishData = z.infer<typeof fishDataSchema>;
 export type PlacesFileData = z.infer<typeof placesFileSchema>;
+export type TackleSetData = z.infer<typeof tackleSetSchema>;
 
 // Compile-time guarantee that the schemas and the shared interfaces stay in sync.
 // (Region.basins is the wider string[]; the schema narrows it to BasinId[].)
@@ -390,4 +534,5 @@ const fishFits: Assignable<WithId<FishData>, Fish> = true;
 const fishKeys: Exact<keyof WithId<FishData>, keyof Fish> = true;
 const fishMatches: Exact<Omit<WithId<FishData>, 'basins'>, Omit<Fish, 'basins'>> = true;
 const placesMatches: Exact<PlacesFileData, PlacesFile> = true;
-void [regionFits, regionKeys, cityMatches, banMatches, waterbodyMatches, articleMatches, fishFits, fishKeys, fishMatches, placesMatches];
+const tackleMatches: Exact<TackleSetData, TackleSet> = true;
+void [regionFits, regionKeys, cityMatches, banMatches, waterbodyMatches, articleMatches, fishFits, fishKeys, fishMatches, placesMatches, tackleMatches];

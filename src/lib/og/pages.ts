@@ -1,5 +1,5 @@
 // Pages that get their own Open Graph card (spec §6.7: links shared in WhatsApp/Telegram unfold into a
-// card): home, section indexes, ban pages, forecast pages, fish pages, places pages, tools and published articles, in ru and kk. The text
+// card): home, section indexes, ban pages, forecast pages, fish pages, places pages, tackle sets, tools and published articles, in ru and kk. The text
 // is the page's own heading (same i18n keys as the page). Other pages (privacy, contacts, 404) use the
 // home card of their language (see Base.astro).
 import { t } from '../../i18n';
@@ -11,6 +11,7 @@ import { loadFishes } from '../fish/load';
 import { calendarMonths, calendarYears } from '../moon/calendar';
 import { loadPlaces } from '../places/load';
 import { placesTitle } from '../places/meta';
+import { loadTackle } from '../tackle/load';
 import { LANGS, type Lang } from '../types';
 import type { OgCard } from './render';
 
@@ -45,6 +46,10 @@ export async function ogPages(): Promise<OgPage[]> {
         kicker: t(lang, 'nav.places'),
         title: placesTitle(lang, city.nameIn[lang], places),
       });
+    }
+    pages.push({ path: localizedPath('tackle', lang), lang, kicker: t(lang, 'nav.tackle'), title: t(lang, 'tackle.index.h1') });
+    for (const { id, set } of await loadTackle(lang)) {
+      pages.push({ path: localizedPath('tackleSet', lang, id), lang, kicker: t(lang, 'nav.tackle'), title: set.title[lang] });
     }
     for (const fish of await loadFishes()) {
       const name = fish.name[lang];

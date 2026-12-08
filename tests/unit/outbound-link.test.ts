@@ -16,6 +16,13 @@ describe('OutboundLink', () => {
     expect(html).toContain('Ссылка');
   });
 
+  test('store: rel="nofollow noopener" (unpaid store link), new tab', async () => {
+    const html = await render({ href: 'https://shop.example/item', kind: 'store' });
+    expect(html).toContain('rel="nofollow noopener"');
+    expect(html).toContain('target="_blank"');
+    expect(html).not.toContain('sponsored');
+  });
+
   test('external: rel="noopener", new tab', async () => {
     const html = await render({ href: 'https://api.met.no/', kind: 'external' });
     expect(html).toContain('rel="noopener"');

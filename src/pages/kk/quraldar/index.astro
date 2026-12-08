@@ -1,0 +1,8 @@
+---
+import TackleIndex from '../../../components/tackle/TackleIndex.astro';
+import { loadTackle } from '../../../lib/tackle/load';
+
+const sets = await loadTackle('kk');
+---
+
+<TackleIndex lang="kk" sets={sets} />

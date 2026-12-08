@@ -1,0 +1,361 @@
+---
+// One tackle set (shared by /snasti/<set>/ and /kk/quraldar/<set>/): per item what to look for, typical
+// mistakes and 2–3 example models of different budget levels; links to the set's guides and the checklist.
+//
+// Price, store links and sources of a model come only from optionDetails() (src/lib/tackle/view.ts): until the
+// owner verifies the model the page says «Цены и магазины уточняются». Store links are rel="nofollow noopener"
+// (OutboundLink kind="store") and the page says the site earns nothing from them. The kk page is the template
+// in Kazakh with the data; the long RU texts (what to look for, mistakes) are linked, not machine-translated.
+import { t } from '../../i18n';
+import { localizedPath } from '../../i18n/routes';
+import { formatDate } from '../../lib/bans/view';
+import { paragraphs } from '../../lib/fish/view';
+import { breadcrumbList, type Crumb } from '../../lib/jsonld';
+import type { TackleEntry } from '../../lib/tackle/load';
+import { formatTenge, optionDetails } from '../../lib/tackle/view';
+import type { Lang } from '../../lib/types';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import Icon from '../Icon.astro';
+import OutboundLink from '../OutboundLink.astro';
+
+interface Props {
+  lang: Lang;
+  entry: TackleEntry;
+}
+
+const { lang, entry } = Astro.props;
+const { id, set, guides } = entry;
+
+const paths = { ru: localizedPath('tackleSet', 'ru', id), kk: localizedPath('tackleSet', 'kk', id) };
+const crumbs: Crumb[] = [
+  { name: t(lang, 'crumbs.home'), path: localizedPath('home', lang) },
+  { name: t(lang, 'nav.tackle'), path: localizedPath('tackle', lang) },
+  { name: set.title[lang], path: paths[lang] },
+];
+const title = set.title[lang];
+const description =
+  lang === 'ru'
+    ? set.description
+    : t(lang, 'tackle.set.description', { title, items: set.items.map((i) => i.name.kk.toLocaleLowerCase('kk')).join(', ') });
+
+const items = set.items.map((item) => ({
+  item,
+  lookFor: paragraphs(item.lookFor),
+  mistakes: item.mistakes ? paragraphs(item.mistakes) : [],
+  options: item.options.map((o) => ({ o, details: optionDetails(o) })),
+}));
+
+const introText = lang === 'ru' ? set.intro.ru : set.intro.kk;
+const introParas = introText ? paragraphs(introText) : undefined;
+const [ruOnlyBefore, ruOnlyAfter] = t(lang, 'tackle.intro.ruOnly').split('{name}');
+// Inline text the page language cannot show: RU data on the kk page.
+const ruText = lang === 'kk' ? 'ru' : undefined;
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={description}
+  alternates={paths}
+  langSwitch={paths}
+  jsonLd={[breadcrumbList(crumbs, Astro.site ?? new URL('https://balyqshy.com'))]}
+>
+  <Breadcrumbs lang={lang} crumbs={crumbs} />
+  <article class="wrap" data-tackle-set={id}>
+    <h1>{title}</h1>
+
+    <section class="sec intro" data-tackle-intro>
+      {
+        introParas ? (
+          introParas.map((p) => <p>{p}</p>)
+        ) : (
+          <p data-tackle-ru-only>
+            {ruOnlyBefore}
+            <a href={paths.ru} hreflang="ru" lang="ru">
+              {set.title.ru}
+            </a>
+            {ruOnlyAfter}
+          </p>
+        )
+      }
+    </section>
+
+    <ul class="toc" data-tackle-toc>
+      {
+        set.items.map((item) => (
+          <li>
+            <a class="chip" href={`#item-${item.id}`}>
+              {item.name[lang]}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      items.map(({ item, lookFor, mistakes, options }) => (
+        <section class="item" id={`item-${item.id}`} aria-labelledby={`h-${item.id}`} data-tackle-item={item.id}>
+          <h2 id={`h-${item.id}`}>{item.name[lang]}</h2>
+          {lang === 'ru' ? (
+            <>
+              <h3>{t(lang, 'tackle.lookFor')}</h3>
+              <div class="text" data-tackle-look-for>
+                {lookFor.map((p) => (
+                  <p>{p}</p>
+                ))}
+              </div>
+              {mistakes.length > 0 && (
+                <>
+                  <h3>{t(lang, 'tackle.mistakes')}</h3>
+                  <div class="text" data-tackle-mistakes>
+                    {mistakes.map((p) => (
+                      <p>{p}</p>
+                    ))}
+                  </div>
+                </>
+              )}
+            </>
+          ) : (
+            <p class="text">
+              <a href={`${paths.ru}#item-${item.id}`} hreflang="ru" data-tackle-more-ru>
+                {t(lang, 'tackle.more.ru')}
+              </a>
+            </p>
+          )}
+          <h3>{t(lang, 'tackle.options')}</h3>
+          <ul class="options">
+            {options.map(({ o, details }) => (
+              <li class="option" data-tackle-option={o.name} data-level={o.level}>
+                <p class="head">
+                  <b class="model">{o.name}</b>
+                  <span class="level" data-tackle-level>
+                    {t(lang, `tackle.level.${o.level}`)}
+                  </span>
+                </p>
+                <p class="specs" lang={ruText}>
+                  {o.specs}
+                </p>
+                {details.pending ? (
+                  <p class="pending" data-tackle-pending>
+                    {t(lang, 'tackle.pending')}
+                  </p>
+                ) : (
+                  <div class="verified" data-tackle-verified>
+                    {details.price !== undefined && (
+                      <p data-tackle-price>
+                        <b>{t(lang, 'tackle.price')}:</b> {t(lang, 'tackle.priceAbout', { price: formatTenge(details.price) })}
+                      </p>
+                    )}
+                    {details.stores.length > 0 && (
+                      <p class="stores" data-tackle-stores>
+                        <b>{t(lang, 'tackle.stores')}:</b>
+                        {details.stores.map((s) => (
+                          <OutboundLink href={s.url} kind="store">
+                            {s.store}
+                          </OutboundLink>
+                        ))}
+                      </p>
+                    )}
+                    <p class="small">{t(lang, 'tackle.verifiedAt', { date: formatDate(o.checkedAt) })}</p>
+                    {details.sources.length > 0 && (
+                      <details class="sources" data-tackle-sources>
+                        <summary>{t(lang, 'tackle.sources')}</summary>
+                        <ol>
+                          {details.sources.map((src) => (
+                            <li>
+                              <OutboundLink href={src.url} kind="external">
+                                {src.title}
+                              </OutboundLink>
+                            </li>
+                          ))}
+                        </ol>
+                      </details>
+                    )}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+          {options.some((x) => x.details.pending) && <p class="small">{t(lang, 'tackle.pending.note')}</p>}
+        </section>
+      ))
+    }
+
+    <section class="sec" aria-labelledby="h-guides" data-tackle-guides>
+      <h2 id="h-guides">{t(lang, 'tackle.guides')}</h2>
+      <ul class="guides">
+        {
+          guides.map((g) => (
+            <li>
+              <a href={g.href} hreflang={g.lang === lang ? undefined : g.lang} lang={g.lang === lang ? undefined : g.lang}>
+                <Icon name="book" />
+                {g.title}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={localizedPath('checklist', lang)} data-tackle-checklist>
+            <Icon name="check" />
+            {t(lang, 'tackle.checklist')}
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <p class="disclaimer" data-tackle-disclosure>{t(lang, 'tackle.disclosure')}</p>
+    <p class="disclaimer">{t(lang, 'tackle.disclaimer')}</p>
+  </article>
+</Base>
+
+<style>
+  h1 {
+    max-width: 24ch;
+    margin-top: 14px;
+    font-size: var(--text-34);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.08;
+  }
+  .sec,
+  .item {
+    max-width: 760px;
+    margin-top: 36px;
+    scroll-margin-top: 12px;
+  }
+  .intro {
+    margin-top: 16px;
+  }
+  .intro p,
+  .text p {
+    color: #dce6e3;
+  }
+  .intro p + p,
+  .text p + p {
+    margin-top: 10px;
+  }
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sec > h2,
+  .item > h2 {
+    margin-bottom: 12px;
+    font-size: var(--text-26);
+  }
+  .item h3 {
+    margin: 18px 0 8px;
+    color: var(--sand);
+    font-size: var(--text-15);
+    font-weight: 600;
+  }
+  .options {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .option {
+    padding: 14px 16px;
+    border-radius: var(--r-l);
+    background: var(--water);
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: baseline;
+  }
+  .model {
+    font-size: var(--text-17);
+    overflow-wrap: anywhere;
+  }
+  .level {
+    padding: 2px 10px;
+    border-radius: var(--r-pill);
+    background: var(--water-2);
+    color: var(--sand);
+    font-size: var(--text-13);
+  }
+  .specs {
+    margin-top: 6px;
+    color: #dce6e3;
+    font-size: var(--text-15);
+  }
+  .pending {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: var(--text-15);
+  }
+  .verified {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: var(--r-m);
+    background: var(--water-2);
+  }
+  .stores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+  }
+  .small {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  .sources {
+    margin-top: 8px;
+    font-size: var(--text-13);
+  }
+  .sources summary {
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .sources ol {
+    margin: 6px 0 0;
+    padding-left: 20px;
+  }
+  .sources :global(a) {
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .guides {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .guides a {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .guides :global(.ico) {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--foam);
+  }
+  .disclaimer {
+    max-width: 760px;
+    margin-top: 24px;
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  .disclaimer + .disclaimer {
+    margin-top: 8px;
+  }
+  @media (min-width: 900px) {
+    h1 {
+      font-size: var(--text-48);
+    }
+  }
+</style>

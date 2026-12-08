@@ -460,7 +460,6 @@ export const ru = {
     'Мы не даём официальных консультаций по правилам рыболовства: действующие сроки уточняйте в приказах и в территориальной инспекции.',
   'notFound.text': 'Возможно, адрес набран с ошибкой или страница переехала. Вот основные разделы сайта:',
 
-
   // Places (/mesta/). {where} — City.nameIn / Region.nameIn; {city} — as in forecast.h1 (ru locative, kk
   // nominative); {count} — a number; {name} — a place or city name; {date} — DD.MM.YYYY.
   'nav.places': 'Места',
@@ -536,6 +535,39 @@ export const ru = {
   'article.topic.snasti': 'Снасти и узлы',
   'article.topic.other': 'Другие гайды',
   'article.topics': 'Разделы',
+
+  'nav.tackle': 'Снасти',
+  'tackle.index.h1': 'Снасти для новичка: что купить',
+  'tackle.index.description':
+    'Подборки снастей для начинающих рыбаков в Казахстане: на что смотреть при покупке, частые ошибки и примеры моделей разного бюджета.',
+  'tackle.index.lead':
+    'Каждая подборка относится к своему гайду для новичков. В каждом пункте — на что смотреть при покупке и 2–3 примера моделей разного бюджета.',
+  'tackle.index.count': 'Пунктов: {count}',
+  'tackle.index.empty': 'Подборки снастей скоро появятся. А пока прочитайте гайды для новичков и чек-лист сборов.',
+  'tackle.lookFor': 'Что искать',
+  'tackle.mistakes': 'Частые ошибки',
+  'tackle.options': 'Примеры моделей',
+  'tackle.level.econom': 'эконом',
+  'tackle.level.middle': 'средний бюджет',
+  'tackle.level.upper': 'выше среднего',
+  'tackle.pending': 'Цены и магазины уточняются',
+  'tackle.pending.note': 'Цены и ссылки на магазины мы показываем только после проверки.',
+  'tackle.price': 'Цена',
+  'tackle.priceAbout': 'около {price}',
+  'tackle.stores': 'Где продаётся',
+  'tackle.verifiedAt': 'Цена и наличие проверены {date}',
+  'tackle.sources': 'Источники характеристик',
+  'tackle.guides': 'Гайды по теме',
+  'tackle.checklist': 'Чек-лист сборов',
+  'tackle.disclosure':
+    'Это не реклама: магазины нам не платят, сайт ничего не получает от покупок по ссылкам. Модели — примеры того, на что смотреть; подойдёт и другая снасть с такими же характеристиками.',
+  'tackle.disclaimer': 'Цены меняются, модели снимают с продажи — перед покупкой сверьте цену и характеристики в магазине.',
+  'tackle.more.ru': 'Подробнее на русском',
+  'tackle.intro.ruOnly': 'Подробный текст есть на русском языке: {name}.',
+  // KZ meta description of a set (the RU one is written per set): {title} and {items} (item names, comma-separated).
+  'tackle.set.description': '{title}: {items}. На что смотреть при покупке и примеры разного бюджета.',
+  'tackle.box.title': 'Что купить',
+  'tackle.box.text': 'Подборка снастей к этому гайду: на что смотреть и примеры разного бюджета.',
 
   disclaimer: 'Информация справочная. Официальный источник — {doc}. Проверяйте перед выездом.',
 } as const;

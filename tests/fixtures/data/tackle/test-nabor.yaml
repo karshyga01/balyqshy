@@ -1,0 +1,75 @@
+# E2E fixture (BALYQSHY_TEST=1): a fake tackle set, never deployed. One model per rule: a draft model (price,
+# stores and sources must stay hidden) and a verified one (price, nofollow store link and sources shown).
+title:
+  ru: Тестовая подборка снастей
+  kk: Сынақ құрал жинағы
+description: Тестовая подборка снастей для автотестов сайта Balyqshy, на настоящий сайт она никогда не попадает.
+intro:
+  ru: >-
+    Тестовое вступление подборки снастей для автотестов сайта Balyqshy. Оно никогда не попадает на настоящий
+    сайт, потому что тестовая сборка помечается и не публикуется. Здесь проверяется, что модели видны сразу,
+    а цены и ссылки на магазины только после проверки владельцем. Тестовый текст нужен только для
+    проверки страницы и не описывает настоящие снасти.
+guides:
+  - zimnyaya-rybalka-dlya-novichka
+items:
+  - id: udilishche
+    name:
+      ru: Тестовое удилище
+      kk: Сынақ қармақсап
+    lookFor: >-
+      Тестовый текст о том, что искать при покупке удилища. Длина, тест и строй подбирают под приманки и
+      водоём, а не под рекламу. Тестовый текст о том, что искать при покупке удилища для автотестов.
+    mistakes: Тестовая частая ошибка — брать слишком длинное удилище для маленькой речки и тесного берега.
+    options:
+      - name: Test Rod Draft 100
+        level: econom
+        specs: 2,4 м, тест 5–25 г, тестовые данные
+        price: 9999
+        stores:
+          - store: Тестовый магазин черновика
+            url: https://example.com/store-draft
+        sources:
+          - title: Тестовый источник черновика
+            url: https://example.com/source-draft
+        verification: draft
+        checkedAt: '2026-02-20'
+      - name: Test Rod Verified 200
+        level: middle
+        specs: 2,7 м, тест 10–30 г, тестовые данные
+        price: 15990
+        stores:
+          - store: Тестовый магазин
+            url: https://example.com/store-verified
+        sources:
+          - title: Тестовый источник проверенной модели
+            url: https://example.com/source-verified
+        verification: verified
+        checkedAt: '2026-02-25'
+  - id: katushka
+    name:
+      ru: Тестовая катушка
+      kk: Сынақ катушка
+    lookFor: >-
+      Тестовый текст о том, что искать при покупке катушки. Размер шпули подбирают под удилище и леску,
+      фрикцион должен работать плавно. Тестовый текст о том, что искать при покупке катушки для автотестов.
+    options:
+      - name: Test Reel Draft 1000
+        level: econom
+        specs: размер 2000, тестовые данные
+        stores:
+          - store: Тестовый магазин черновика
+            url: https://example.com/store-reel
+        sources: []
+        verification: draft
+        checkedAt: '2026-02-20'
+      - name: Test Reel Draft 3000
+        level: upper
+        specs: размер 2500, тестовые данные
+        price: 45000
+        stores:
+          - store: Тестовый магазин черновика
+            url: https://example.com/store-reel-upper
+        sources: []
+        verification: draft
+        checkedAt: '2026-02-20'

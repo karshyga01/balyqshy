@@ -9,6 +9,7 @@ import keystaticConfig from '../../keystatic.config';
 import { readdirSync } from 'node:fs';
 import { BAIT_IDS, FISH_GROUPS } from '../../src/lib/fish/vocab';
 import { PLACE_FEATURES, PLACE_KINDS, PLACE_VERIFICATION } from '../../src/lib/places/vocab';
+import { TACKLE_LEVELS, TACKLE_VERIFICATION } from '../../src/lib/tackle/vocab';
 import {
   articleDataSchema,
   banRecordSchema,
@@ -17,6 +18,7 @@ import {
   fishDataSchema,
   placesFileSchema,
   regionDataSchema,
+  tackleSetSchema,
   waterbodyDataSchema,
 } from '../../src/lib/schemas';
 
@@ -74,6 +76,7 @@ const pairs = [
   { name: 'regions', schema: regionDataSchema, path: 'src/data/regions/*', label: 'Области' },
   { name: 'fish', schema: fishDataSchema, path: 'src/data/fish/*', label: 'Рыбы' },
   { name: 'places', schema: placesFileSchema, path: 'src/data/places/*', label: 'Места' },
+  { name: 'tackle', schema: tackleSetSchema, path: 'src/data/tackle/*', label: 'Снасти' },
   { name: 'articlesRu', schema: articleDataSchema, path: 'src/content/articles/ru/*', label: 'Статьи RU' },
   { name: 'articlesKk', schema: articleDataSchema, path: 'src/content/articles/kk/*', label: 'Статьи KZ' },
 ] as const;
@@ -141,6 +144,15 @@ describe('keystatic ↔ zod parity', () => {
     expect(optionValues(place.waterbody)).toEqual(waterIds);
     const fishIds = readdirSync('src/data/fish').filter((f) => f.endsWith('.yaml')).map((f) => f.replace(/\.yaml$/, ''));
     expect(optionValues(place.fish).sort()).toEqual(fishIds.sort());
+    const tackle = collections.tackle.schema;
+    const option = tackle.items.element.fields.options.element.fields;
+    expect(optionValues(option.level)).toEqual([...TACKLE_LEVELS]);
+    expect(optionValues(option.verification)).toEqual([...TACKLE_VERIFICATION]);
+    const guideIds = readdirSync('src/content/articles/ru')
+      .filter((f) => f.endsWith('.mdoc') && /^section: gaidy$/m.test(readFileSync(`src/content/articles/ru/${f}`, 'utf8')))
+      .map((f) => f.replace(/\.mdoc$/, ''));
+    expect(optionValues(tackle.guides).sort()).toEqual(guideIds.sort());
+    expect(guideIds).toContain('spinning-dlya-novichka');
     for (const name of ['articlesRu', 'articlesKk']) {
       const a = collections[name].schema;
       expect(optionValues(a.section)).toEqual(enumValues(articleDataSchema.shape.section));
@@ -169,6 +181,10 @@ describe('keystatic ↔ zod parity', () => {
     const place = collections.places.schema.places.element.fields;
     for (const key of ['waterbody', 'lat', 'lon', 'caution', 'price', 'contacts']) expect(omitted(place[key]), key).toBeUndefined();
     expect(omitted(place.name.fields.kk)).toBeUndefined();
+    const tackle = collections.tackle.schema;
+    expect(omitted(tackle.intro.fields.kk)).toBeUndefined();
+    expect(omitted(tackle.items.element.fields.mistakes)).toBeUndefined();
+    expect(omitted(tackle.items.element.fields.options.element.fields.price)).toBeUndefined();
     // Contacts keep only the filled keys.
     expect(place.contacts.serialize({ phone: '+7 701 234 56 78', whatsapp: '', instagram: ' ', website: '' }).value).toEqual({
       phone: '+7 701 234 56 78',

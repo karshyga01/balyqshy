@@ -24,7 +24,10 @@ export type RouteKey =
   | 'moonMonth'
   /** Places: index of cities, and one city (slug = city slug in the language). */
   | 'places'
-  | 'placesCity';
+  | 'placesCity'
+  /** Tackle sets: index, and one set (slug = set id, same in both languages). */
+  | 'tackle'
+  | 'tackleSet';
 
 /** Article sections, named by their ru segment. */
 export type { ArticleSection };
@@ -52,6 +55,8 @@ const SEGMENT: Record<Lang, Record<Exclude<RouteKey, 'home' | 'article'>, string
     moonMonth: 'lunnyj-kalendar',
     places: 'mesta',
     placesCity: 'mesta',
+    tackle: 'snasti',
+    tackleSet: 'snasti',
   },
   kk: {
     bans: 'tyiym',
@@ -71,6 +76,8 @@ const SEGMENT: Record<Lang, Record<Exclude<RouteKey, 'home' | 'article'>, string
     moonMonth: 'ay-kuntizbesi',
     places: 'orindar',
     placesCity: 'orindar',
+    tackle: 'quraldar',
+    tackleSet: 'quraldar',
   },
 };
 
@@ -81,12 +88,12 @@ export function sectionRoute(section: ArticleSection): 'rules' | 'guides' {
   return SECTION_ROUTE[section];
 }
 
-const NEEDS_SLUG: ReadonlySet<RouteKey> = new Set<RouteKey>(['ban', 'forecast', 'article', 'fish', 'bitingMonth', 'moonMonth', 'placesCity']);
+const NEEDS_SLUG: ReadonlySet<RouteKey> = new Set<RouteKey>(['ban', 'forecast', 'article', 'fish', 'bitingMonth', 'moonMonth', 'placesCity', 'tackleSet']);
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
  * Site-relative path with trailing slash.
- * - `ban`, `forecast`, `fish`, `bitingMonth`, `moonMonth`, `placesCity`: need `slug` (the slug in `lang`).
+ * - `ban`, `forecast`, `fish`, `bitingMonth`, `moonMonth`, `placesCity`, `tackleSet`: need `slug` (the slug in `lang`).
  * - `article`: needs `slug` and `section` ('pravila' | 'gaidy'); the kk section
  *   segment is translated (erezheler / nusqaulyqtar).
  * Throws on a missing or malformed slug so broken links fail the build.

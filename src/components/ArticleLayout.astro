@@ -1,12 +1,14 @@
 ---
 // One article page (shared by /pravila/<slug>/, /gaidy/<slug>/ and their kk twins). Static HTML only:
-// no client JS. Rules articles get the reference disclaimer; every article lists its sources.
+// no client JS. Rules articles get the reference disclaimer; every article lists its sources. A guide that a tackle
+// set names (src/data/tackle, `guides`) gets a small «Что купить» box linking to the set.
 import { render } from 'astro:content';
 import { t } from '../i18n';
 import { localizedPath, sectionRoute } from '../i18n/routes';
 import { articleLinks, articlePath } from '../lib/articles/links';
 import type { Article } from '../lib/articles/load';
 import { officialSource } from '../lib/articles/sources';
+import { loadTackle } from '../lib/tackle/load';
 import { formatDate } from '../lib/bans/view';
 import { article as articleLd, breadcrumbList, type Crumb } from '../lib/jsonld';
 import Base from '../layouts/Base.astro';
@@ -45,6 +47,12 @@ const jsonLd = [
 ];
 
 const sources = data.sources ?? [];
+const tackleSets =
+  section === 'gaidy'
+    ? (await loadTackle(lang))
+        .filter((s) => s.guideKeys.includes(data.translationKey))
+        .map((s) => ({ id: s.id, title: s.set.title[lang], href: localizedPath('tackleSet', lang, s.id) }))
+    : [];
 // Rules: «Официальный источник — {doc}» names the source flagged `official` (see officialSource).
 const disclaimer =
   section === 'pravila'
@@ -83,6 +91,24 @@ const disclaimer =
     <div class="prose" data-article="body">
       <Content />
     </div>
+
+    {
+      tackleSets.length > 0 && (
+        <aside class="buy" aria-labelledby="h-buy" data-tackle-box>
+          <h2 id="h-buy">{t(lang, 'tackle.box.title')}</h2>
+          <p>{t(lang, 'tackle.box.text')}</p>
+          <ul>
+            {tackleSets.map((s) => (
+              <li>
+                <a href={s.href} data-tackle-box-link={s.id}>
+                  {s.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )
+    }
 
     {
       sources.length > 0 && (
@@ -222,6 +248,29 @@ const disclaimer =
     border-bottom: 0;
   }
 
+  .buy {
+    margin-top: 40px;
+    padding: 16px 18px;
+    border-radius: var(--r-l);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: var(--text-15);
+    line-height: 1.45;
+  }
+  .buy h2 {
+    font-size: var(--text-17);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .buy p {
+    margin-top: 6px;
+    color: var(--muted);
+  }
+  .buy ul {
+    display: grid;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding-left: 20px;
+  }
   .sources {
     margin-top: 40px;
     padding: 18px;

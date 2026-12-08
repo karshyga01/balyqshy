@@ -1,0 +1,17 @@
+---
+// One page per set with at least one item (src/lib/tackle/view.ts hasPage): no empty pages.
+import TackleSetPage from '../../components/tackle/TackleSetPage.astro';
+import { loadTackle, type TackleEntry } from '../../lib/tackle/load';
+
+export async function getStaticPaths() {
+  return (await loadTackle('ru')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: TackleEntry;
+}
+
+const { entry } = Astro.props;
+---
+
+<TackleSetPage lang="ru" entry={entry} />

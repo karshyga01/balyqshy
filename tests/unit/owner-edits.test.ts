@@ -18,7 +18,7 @@ import { shiftYear } from '../../src/lib/dates';
 import { banRecordSchema, type BanRecordData } from '../../src/lib/schemas';
 
 const REPO = join(import.meta.dirname, '../..');
-const DATA_TESTS = ['articles', 'bans-data', 'bans-status', 'data-integrity', 'fish-data', 'places-data', 'keystatic-roundtrip'].map(
+const DATA_TESTS = ['articles', 'bans-data', 'bans-status', 'data-integrity', 'fish-data', 'places-data', 'tackle-data', 'keystatic-roundtrip'].map(
   (name) => `tests/unit/${name}.test.ts`,
 );
 const NEW_BAN = 'zz-test-2027.yaml';

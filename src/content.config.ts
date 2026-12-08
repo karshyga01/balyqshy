@@ -9,8 +9,10 @@ import {
   fishDataSchema,
   placesFileSchema,
   regionDataSchema,
+  tackleSetSchema,
   waterbodyDataSchema,
 } from './lib/schemas';
+import { hasTackleFiles, TACKLE_DIR } from './lib/tackle/dir';
 
 // Entry id = file name. (The default glob id would use `data.slug`, which here is an
 // object per language and would collapse every entry to "[object Object]".)
@@ -71,4 +73,12 @@ const places = defineCollection({
   schema: placesFileSchema,
 });
 
-export const collections = { regions, cities, waterbodies, bans, articles, fish, places };
+// Tackle sets (/snasti/): one file per set, entry id = file name = page slug. E2E runs read fixtures, like places.
+const tackle = defineCollection({
+  loader: hasTackleFiles()
+    ? glob({ pattern: '*.yaml', base: TACKLE_DIR, generateId })
+    : { name: 'empty-tackle', load: async ({ store }) => store.clear() },
+  schema: tackleSetSchema,
+});
+
+export const collections = { regions, cities, waterbodies, bans, articles, fish, places, tackle };
