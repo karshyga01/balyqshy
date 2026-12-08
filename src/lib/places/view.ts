@@ -79,14 +79,17 @@ export function fishOf(places: readonly Place[]): string[] {
   return [...new Set(places.flatMap((p) => p.fish))];
 }
 
-/** A city gets its own page only with at least one place: no empty pages. */
+/**
+ * A city gets its own page only with MIN_INDEX_PLACES or more places: no thin pages with one or two places
+ * (anti-goal «пустые страницы»). Fewer places stay in the data file and appear once the city has enough.
+ */
 export function hasPage(file: Pick<PlacesFile, 'places'>): boolean {
-  return file.places.length > 0;
+  return file.places.length >= MIN_INDEX_PLACES;
 }
 
-/** A city is listed on the /mesta/ index only with MIN_INDEX_PLACES or more places. */
+/** A city is listed on the /mesta/ index exactly when it has a page. */
 export function isListed(file: Pick<PlacesFile, 'places'>): boolean {
-  return file.places.length >= MIN_INDEX_PLACES;
+  return hasPage(file);
 }
 
 export interface PlaceRefs {

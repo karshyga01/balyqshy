@@ -106,10 +106,12 @@ describe('placesFileSchema', () => {
     expect(placesFileSchema.safeParse(file([free, free])).success).toBe(false);
   });
 
-  test('a city file may have no places (then it has no page)', () => {
+  test('a city file may have no places; a page needs 3 or more', () => {
     expect(placesFileSchema.safeParse(file([])).success).toBe(true);
     expect(hasPage(file([]))).toBe(false);
-    expect(hasPage(file([free]))).toBe(true);
+    expect(hasPage(file([free]))).toBe(false);
+    expect(hasPage(file([free, paid]))).toBe(false);
+    expect(hasPage(file([free, paid, verified]))).toBe(true);
     expect(isListed(file([free, paid]))).toBe(false);
     expect(isListed(file([free, paid, verified]))).toBe(true);
   });

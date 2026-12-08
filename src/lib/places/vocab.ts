@@ -40,7 +40,7 @@ export type ContactKey = (typeof CONTACT_KEYS)[number];
 export const INTRO_WORDS = { min: 150, max: 300 } as const;
 export const DESCRIPTION_WORDS = { min: 60, max: 200 } as const;
 
-/** A city is listed on /mesta/ only with at least this many places (its own page exists with one). */
+/** A city has a page (and is listed on /mesta/) only with at least this many places. */
 export const MIN_INDEX_PLACES = 3;
 
 /** Kazakhstan's bounding box (as for cities, src/lib/schemas.ts). */

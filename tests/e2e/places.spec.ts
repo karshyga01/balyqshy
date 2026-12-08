@@ -1,5 +1,5 @@
 // Places catalogue (/mesta/, spec 2026-12-08 wave 2) on the fixture build: tests/fixtures/data/places has
-// karaganda (3 places: free with a caution, a paid pond not verified, a verified base), pavlodar (1 place: own
+// karaganda (3 places: free with a caution, a paid pond not verified, a verified base), pavlodar (1 place: no
 // page, not on the index) and kostanay (no places: no page).
 import { expect, test } from '@playwright/test';
 import { PAGE_SCRIPTS } from './scripts';
@@ -64,9 +64,9 @@ test('feature filter works without JS (CSS :target)', async ({ browser }) => {
   await context.close();
 });
 
-test('a city with fewer than 3 places has a page; a city without places has none', async ({ page }) => {
-  expect((await page.goto('/mesta/pavlodar/'))?.status()).toBe(200);
-  await expect(page.locator('[data-place]')).toHaveCount(1);
+test('a city with fewer than 3 places has no page, nor a city without places', async ({ page }) => {
+  expect((await page.goto('/mesta/pavlodar/'))?.status()).toBe(404);
+  expect((await page.goto('/kk/orindar/pavlodar/'))?.status()).toBe(404);
   expect((await page.goto('/mesta/kostanay/'))?.status()).toBe(404);
   expect((await page.goto('/kk/orindar/qostanai/'))?.status()).toBe(404);
 });

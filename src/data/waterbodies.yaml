@@ -66,6 +66,8 @@ sherubainura-reservoir:
   name: { ru: Шерубайнуринское водохранилище, kk: Шерубайнұра су қоймасы }
 shulba:
   name: { ru: Шульбинское водохранилище, kk: Шүлбі су қоймасы }
+sileti:
+  name: { ru: Река Силеты, kk: Сілеті өзені }
 syrdarya:
   name: { ru: Река Сырдарья, kk: Сырдария өзені }
 talas:
@@ -78,5 +80,7 @@ ural:
   name: { ru: Река Жайык (Урал), kk: Жайық өзені }
 ust-kamenogorsk-reservoir:
   name: { ru: Усть-Каменогорское водохранилище, kk: Өскемен су қоймасы }
+verkhnetobolsk-reservoir:
+  name: { ru: Верхнетобольское водохранилище, kk: Жоғарғы Тобыл су қоймасы }
 zerendy:
   name: { ru: Зерендинское озеро, kk: Зеренді көлі }
