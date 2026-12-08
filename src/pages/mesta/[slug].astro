@@ -1,0 +1,19 @@
+---
+// One page per city with at least one place (src/lib/places/view.ts hasPage): no empty pages.
+import PlacesCityPage from '../../components/places/PlacesCityPage.astro';
+import { loadPlaces, type PlaceCity } from '../../lib/places/load';
+
+export async function getStaticPaths() {
+  const { cities } = await loadPlaces('ru');
+  return cities.map((data) => ({ params: { slug: data.city.slug.ru }, props: { data } }));
+}
+
+interface Props {
+  data: PlaceCity;
+}
+
+const { data } = Astro.props;
+const { fish, waterbodies } = await loadPlaces('ru');
+---
+
+<PlacesCityPage lang="ru" data={data} fish={fish} waterbodies={waterbodies} />

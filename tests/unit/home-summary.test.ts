@@ -52,6 +52,18 @@ describe('citySummary', () => {
     expect(kk.ban.href).toBe('/kk/tyiym/qaragandy-oblysy/');
   });
 
+  test('«Где ловить в …» only for a city with a places page', () => {
+    expect(citySummary('ru', city, region, [], days, '2026-12-06', '2026-12-06').places).toBeNull();
+    expect(citySummary('ru', city, region, [], days, '2026-12-06', '2026-12-06', true).places).toEqual({
+      href: '/mesta/karaganda/',
+      label: 'Где ловить в Караганде',
+    });
+    expect(citySummary('kk', city, region, [], days, '2026-12-06', '2026-12-06', true).places).toEqual({
+      href: '/kk/orindar/qaragandy/',
+      label: 'Қарағандыда қайда балық аулауға болады',
+    });
+  });
+
   test('late build: first forecast day is labelled «Завтра»', () => {
     const s = citySummary('ru', city, region, [], days, '2026-12-05', '2026-12-05');
     expect(s.when).toBe('Завтра');

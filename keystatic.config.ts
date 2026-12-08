@@ -13,6 +13,7 @@ import waterbodiesYaml from './src/data/waterbodies.yaml?raw';
 import { ru } from './src/i18n/ru';
 import { parseKeystaticRepo } from './src/lib/build-env';
 import { BAIT_IDS, FISH_GROUPS } from './src/lib/fish/vocab';
+import { CONTACT_KEYS, DESCRIPTION_WORDS, INTRO_WORDS, PLACE_FEATURES, PLACE_KINDS } from './src/lib/places/vocab';
 import { BASIN_IDS, MIN_FISH_DESCRIPTION } from './src/lib/schemas';
 import {
   fileName,
@@ -27,6 +28,7 @@ import {
   optionalRelationList,
   optionalSelect,
   optionalText,
+  optionalTextGroup,
   slugPattern,
   TECH,
 } from './src/keystatic/fields';
@@ -54,6 +56,15 @@ const BASIN_LABELS: Record<(typeof BASIN_IDS)[number], string> = {
 
 /** Water bodies in file order: id → names. A new water body is added to waterbodies.yaml by the developer. */
 const waterbodies = Object.entries(parseYaml(waterbodiesYaml) as Record<string, { name: { ru: string; kk: string } }>);
+
+/** Fish of the reference, sorted by Russian name: file name (id) → names. A fish added in the admin appears here after the next deploy. */
+const fishFiles = import.meta.glob<string>('./src/data/fish/*.yaml', { query: '?raw', import: 'default', eager: true });
+const fishList = Object.entries(fishFiles)
+  .map(([path, raw]) => ({
+    id: path.split('/').pop()!.replace(/\.yaml$/, ''),
+    name: (parseYaml(raw) as { name: { ru: string } }).name.ru,
+  }))
+  .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
 
 // ---------------------------------------------------------------------------------------------
 // Collections
@@ -387,6 +398,141 @@ const fish = collection({
   },
 });
 
+const PLACE_KIND_LABELS: Record<(typeof PLACE_KINDS)[number], string> = {
+  free: 'Бесплатное место (водоём, где ловят все)',
+  paid: 'Платный пруд (платник)',
+  base: 'База отдыха с рыбалкой',
+};
+const CONTACT_LABELS: Record<(typeof CONTACT_KEYS)[number], { label: string; description: string }> = {
+  phone: { label: 'Телефон', description: 'В виде +7 701 234 56 78' },
+  whatsapp: { label: 'WhatsApp', description: 'Номер в виде +7 701 234 56 78' },
+  instagram: { label: 'Instagram', description: 'Только имя аккаунта, без @ и без ссылки' },
+  website: { label: 'Сайт', description: 'Ссылка, начинается с https://' },
+};
+
+// Places /mesta/ (spec 2026-12-08 wave 2): one file per city. Descriptions of free places are published at once;
+// price and contacts of paid ponds and bases appear on the site only after «Проверено владельцем: Да».
+const places = collection({
+  label: 'Места',
+  path: 'src/data/places/*',
+  format: 'yaml',
+  slugField: 'file',
+  // Field order follows the files.
+  schema: {
+    cityId: fields.relationship({
+      label: 'Город',
+      description: 'Совпадает с именем файла. ' + TECH,
+      collection: 'cities',
+      validation: { isRequired: true },
+    }),
+    intro: fields.object(
+      {
+        ru: fields.text({ label: 'Русский', multiline: true, validation: { isRequired: true } }),
+        kk: optionalText({ label: 'Қазақша (необязательно)', multiline: true }),
+      },
+      {
+        label: 'Вступление: рыбалка у города',
+        description: `Русский — от ${INTRO_WORDS.min} до ${INTRO_WORDS.max} слов, абзацы через пустую строку. Без цен и телефонов. Без казахского текста KZ-страница даст ссылку на русский.`,
+      },
+    ),
+    places: fields.array(
+      fields.object({
+        id: fields.text({
+          label: 'Код места',
+          description: 'Латиницей через дефис, например nura-ilinka. Ссылка на место: …#place-<код>. ' + TECH,
+          validation: { isRequired: true, pattern: slugPattern },
+        }),
+        name: fields.object(
+          {
+            ru: fields.text({ label: 'Русский', validation: { isRequired: true } }),
+            kk: optionalText({ label: 'Қазақша (необязательно)' }),
+          },
+          { label: 'Название' },
+        ),
+        kind: fields.select({
+          label: 'Тип места',
+          options: PLACE_KINDS.map((k) => ({ label: PLACE_KIND_LABELS[k], value: k })),
+          defaultValue: 'free',
+        }),
+        waterbody: optionalSelect({
+          label: 'Водоём (необязательно)',
+          description: 'Новый водоём добавляет разработчик.',
+          emptyLabel: '— не указан —',
+          options: waterbodies.map(([id, w]) => ({ label: `${w.name.ru} (${id})`, value: id })),
+        }),
+        area: fields.text({
+          label: 'Где и как добраться',
+          description: 'Например «45 км к югу от города, трасса на Караганду». Без цен и телефонов.',
+          multiline: true,
+          validation: { isRequired: true },
+        }),
+        lat: fields.number({
+          label: 'Широта (необязательно)',
+          description: 'Для ссылок «Открыть в 2ГИС / Google Maps». Например 51.1283. Нужны обе координаты или ни одной.',
+          validation: { min: 40.5, max: 55.5 },
+        }),
+        lon: fields.number({ label: 'Долгота (необязательно)', description: 'Например 71.4305.', validation: { min: 46.5, max: 87.5 } }),
+        fish: multiList({
+          label: 'Рыба',
+          description: 'Хотя бы одна.',
+          options: fishList.map((f) => ({ label: f.name, value: f.id })),
+        }),
+        features: multiList({
+          label: 'Что есть',
+          description: 'Только то, что подтверждает источник. «Бесплатно» — это тип места, а не отметка.',
+          options: PLACE_FEATURES.map((f) => ({ label: ru[`places.feature.${f}`], value: f })),
+        }),
+        description: fields.text({
+          label: 'Описание',
+          description: `От ${DESCRIPTION_WORDS.min} до ${DESCRIPTION_WORDS.max} слов, по-русски. Без цен и контактов: описание видно сразу, до проверки.`,
+          multiline: true,
+          validation: { isRequired: true },
+        }),
+        caution: optionalText({
+          label: 'Важно (необязательно)',
+          description: 'Предупреждение: заповедная зона рядом, нестабильный лёд, участок по путёвке.',
+          multiline: true,
+        }),
+        price: optionalText({
+          label: 'Цена (только платник или база)',
+          description: 'Например «Путёвка на день — 5000 тг с человека». Видна на сайте только после проверки.',
+          multiline: true,
+        }),
+        contacts: optionalTextGroup({
+          label: 'Контакты (только платник или база)',
+          description: 'Видны на сайте только после проверки. Пустые поля не сохраняются.',
+          keys: CONTACT_KEYS.map((key) => ({ key, ...CONTACT_LABELS[key] })),
+        }),
+        verification: fields.select({
+          label: 'Проверено владельцем',
+          description:
+            '«Да» — когда вы сами позвонили или проверили Instagram и сверили цену и контакты. Пока «Нет», сайт пишет «Цены и контакты уточняются».',
+          options: [
+            { label: 'Нет — черновик', value: 'draft' },
+            { label: 'Да — проверено', value: 'verified' },
+          ],
+          defaultValue: 'draft',
+        }),
+        checkedAt: isoDate({ label: 'Дата проверки', description: 'Когда сведения сверяли. При отметке «Да» поставьте сегодняшнюю.', defaultToday: true }),
+        sources: fields.array(
+          fields.object({
+            title: fields.text({ label: 'Название источника', multiline: true, validation: { isRequired: true } }),
+            url: httpsUrl({ label: 'Ссылка' }),
+          }),
+          { label: 'Источники', description: 'Хотя бы один.', itemLabel: (props) => props.fields.title.value || 'Источник' },
+        ),
+      }),
+      {
+        label: 'Места',
+        description: 'Пустой список — страницы города не будет. В общий список /mesta/ город попадает с трёх мест.',
+        itemLabel: (props) =>
+          `${props.fields.name.fields.ru.value || 'Без названия'} — ${props.fields.verification.value === 'verified' ? 'проверено' : 'черновик'}`,
+      },
+    ),
+    file: fileName({ label: 'Имя файла', description: 'Код города, например astana. ' + TECH }),
+  },
+});
+
 // ---------------------------------------------------------------------------------------------
 // Singletons
 
@@ -408,11 +554,11 @@ export default config({
   ui: {
     brand: { name: 'Балықшы' },
     navigation: {
-      'Проверка данных': ['bans'],
+      'Проверка данных': ['bans', 'places'],
       Статьи: ['articlesRu', 'articlesKk'],
       Справочники: ['fish', 'cities', 'waterbodies', 'regions'],
     },
   },
-  collections: { bans, cities, regions, fish, articlesRu: articles('ru'), articlesKk: articles('kk') },
+  collections: { bans, places, cities, regions, fish, articlesRu: articles('ru'), articlesKk: articles('kk') },
   singletons: { waterbodies: waterbodiesSingleton },
 });

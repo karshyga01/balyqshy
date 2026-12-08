@@ -3,6 +3,7 @@
 // default city) and swapped in place by CityPicker.ts together with HomeBan ([data-home] fields). Also
 // embeds the city summaries. Without JS the picker is a list of links to the forecast pages.
 import { t } from '../../i18n';
+import { localizedPath } from '../../i18n/routes';
 import type { CitySummary, HomeData } from '../../lib/home/summary';
 import type { Lang } from '../../lib/types';
 import Icon from '../Icon.astro';
@@ -48,6 +49,9 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   <p class="lead" data-home="lead">{c.lead}</p>
   <p class="best" data-home="best" data-empty={!c.best || undefined}>{c.best}</p>
   <a class="btn" data-home="forecast" href={c.forecast}>{t(lang, 'home.forecastLink')}</a>
+  <p class="places" data-home="places-line" data-empty={!c.places || undefined}>
+    <a data-home="places" href={c.places?.href ?? localizedPath('places', lang)}>{c.places?.label ?? t(lang, 'nav.places')}</a>
+  </p>
   <p slot="score" class="score-text" data-home="score" data-empty={!c.score || undefined}>{c.score?.text}</p>
 </SkyHero>
 
@@ -177,6 +181,16 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   }
   .btn {
     margin-top: 18px;
+  }
+  /* One line, kept (invisible) for cities without a places page so swapping the city never moves the page. */
+  .places {
+    min-height: 1.5em;
+    margin-top: 10px;
+    font-size: var(--text-15);
+    line-height: 1.5;
+  }
+  .places a {
+    color: var(--sand);
   }
   [hidden] {
     display: none;

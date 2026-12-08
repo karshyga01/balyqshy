@@ -1,6 +1,8 @@
 ---
 import FishPage from '../../../components/fish/FishPage.astro';
 import { loadFishes, loadFishPlaces } from '../../../lib/fish/load';
+import { localizedPath } from '../../../i18n/routes';
+import { loadPlaces } from '../../../lib/places/load';
 import type { Fish } from '../../../lib/types';
 
 export async function getStaticPaths() {
@@ -14,6 +16,10 @@ interface Props {
 
 const { fish } = Astro.props;
 const { waterbodies, cities } = await loadFishPlaces();
+// Cities whose places page lists this fish («где ловить»).
+const placeCities = (await loadPlaces('kk')).cities
+  .filter((c) => c.places.some((p) => p.fish.includes(fish.id)))
+  .map((c) => ({ name: c.city.name.kk, href: localizedPath('placesCity', 'kk', c.city.slug.kk) }));
 ---
 
-<FishPage lang="kk" fish={fish} waterbodies={waterbodies} cities={cities} />
+<FishPage lang="kk" fish={fish} waterbodies={waterbodies} cities={cities} placeCities={placeCities} />

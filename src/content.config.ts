@@ -7,6 +7,7 @@ import {
   cityDataSchema,
   entryIdFromPath,
   fishDataSchema,
+  placesFileSchema,
   regionDataSchema,
   waterbodyDataSchema,
 } from './lib/schemas';
@@ -60,4 +61,14 @@ const fish = defineCollection({
   schema: fishDataSchema,
 });
 
-export const collections = { regions, cities, waterbodies, bans, articles, fish };
+// Places (/mesta/): one file per city, entry id = file name = city id. E2E runs read fixtures, like bans.
+const placesDir = process.env.BALYQSHY_TEST === '1' ? './tests/fixtures/data/places' : './src/data/places';
+const hasPlaceFiles = existsSync(placesDir) && readdirSync(placesDir).some((f) => f.endsWith('.yaml'));
+const places = defineCollection({
+  loader: hasPlaceFiles
+    ? glob({ pattern: '*.yaml', base: placesDir, generateId })
+    : { name: 'empty-places', load: async ({ store }) => store.clear() },
+  schema: placesFileSchema,
+});
+
+export const collections = { regions, cities, waterbodies, bans, articles, fish, places };

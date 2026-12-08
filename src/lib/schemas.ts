@@ -3,7 +3,16 @@
 // (Vitest cannot import `astro:content`, so nothing here may depend on it).
 import { z } from 'astro/zod';
 import { BAIT_IDS, FISH_GROUPS, SEASONS } from './fish/vocab';
-import type { ArticleMeta, BanRecord, City, Fish, Region, Waterbody } from './types';
+import { priceOrContactIn, wordCount } from './places/text';
+import {
+  DESCRIPTION_WORDS,
+  INTRO_WORDS,
+  KZ_BBOX,
+  PLACE_FEATURES,
+  PLACE_KINDS,
+  PLACE_VERIFICATION,
+} from './places/vocab';
+import type { ArticleMeta, BanRecord, City, Fish, PlacesFile, Region, Waterbody } from './types';
 
 /** Official fisheries basins of Kazakhstan, stored as stable latin ids. */
 export const BASIN_IDS = [
@@ -235,12 +244,132 @@ export const fishDataSchema = z
     }
   });
 
+/** Phone or WhatsApp number as the page shows it: '+7 701 234 56 78'. */
+export const PHONE_RE = /^\+7 \d{3} \d{3} \d{2} \d{2}$/;
+/** Instagram account without @ and without a link. */
+export const INSTAGRAM_RE = /^[a-z0-9._]{1,30}$/;
+
+const phone = z.string().regex(PHONE_RE, 'номер в виде +7 701 234 56 78 (пробелы как в примере)');
+const placeContactsSchema = z.strictObject({
+  phone: phone.optional(),
+  whatsapp: phone.optional(),
+  instagram: z
+    .string()
+    .regex(INSTAGRAM_RE, 'Instagram — только имя аккаунта без @ и без ссылки, например balyqshy_baza')
+    .optional(),
+  website: httpsUrl.optional(),
+});
+
+const placeSchema = z
+  .strictObject({
+    id: slug,
+    name: z.strictObject({ ru: text, kk: text.optional() }),
+    kind: z.enum(PLACE_KINDS),
+    waterbody: slug.optional(),
+    area: text,
+    lat: z.number().min(KZ_BBOX.lat.min).max(KZ_BBOX.lat.max).optional(),
+    lon: z.number().min(KZ_BBOX.lon.min).max(KZ_BBOX.lon.max).optional(),
+    fish: z.array(slug).min(1, 'укажите хотя бы одну рыбу'),
+    features: z.array(z.enum(PLACE_FEATURES)),
+    description: text,
+    caution: text.optional(),
+    price: text.optional(),
+    contacts: placeContactsSchema.optional(),
+    verification: z.enum(PLACE_VERIFICATION),
+    checkedAt: isoDate,
+    sources: z.array(z.strictObject({ title: text, url: httpsUrl })).min(1, 'нужен хотя бы один источник'),
+  })
+  .superRefine((p, ctx) => {
+    if ((p.lat === undefined) !== (p.lon === undefined)) {
+      ctx.addIssue({ code: 'custom', path: ['lon'], message: 'координаты — либо обе (широта и долгота), либо ни одной' });
+    }
+    const words = wordCount(p.description);
+    if (words < DESCRIPTION_WORDS.min || words > DESCRIPTION_WORDS.max) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['description'],
+        message: `описание места — от ${DESCRIPTION_WORDS.min} до ${DESCRIPTION_WORDS.max} слов (сейчас ${words})`,
+      });
+    }
+    if (p.kind === 'free' && (p.price !== undefined || p.contacts !== undefined)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['kind'],
+        message: 'у бесплатного места не бывает цены и контактов — уберите их или выберите «Платный пруд» / «База отдыха»',
+      });
+    }
+    if (p.contacts && Object.keys(p.contacts).length === 0) {
+      ctx.addIssue({ code: 'custom', path: ['contacts'], message: 'пустые контакты — уберите поле целиком' });
+    }
+    if (new Set(p.fish).size !== p.fish.length) {
+      ctx.addIssue({ code: 'custom', path: ['fish'], message: 'рыба указана дважды' });
+    }
+    if (new Set(p.features).size !== p.features.length) {
+      ctx.addIssue({ code: 'custom', path: ['features'], message: 'удобство указано дважды' });
+    }
+    // Published at once, so never a price or a contact (they wait for the owner's check in `price` / `contacts`).
+    for (const key of ['area', 'description', 'caution'] as const) {
+      const leak = p[key] === undefined ? undefined : priceOrContactIn(p[key]);
+      if (leak) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [key],
+          message: `в тексте есть ${leak} — цены и контакты пишите только в поля «Цена» и «Контакты»: их покажут после проверки`,
+        });
+      }
+    }
+    for (const key of ['ru', 'kk'] as const) {
+      const v = p.name[key];
+      const leak = v === undefined ? undefined : priceOrContactIn(v);
+      if (leak) ctx.addIssue({ code: 'custom', path: ['name', key], message: `в названии есть ${leak}` });
+    }
+  });
+
+/**
+ * Places around one city (src/data/places/<cityId>.yaml). City, fish and water body ids are cross-file
+ * references checked in unit tests (tests/unit/places-data.test.ts) and by the page loader. Messages are in
+ * Russian: the owner edits places in the admin («Места») and research agents run the data test.
+ */
+export const placesFileSchema = z
+  .strictObject({
+    cityId: slug,
+    intro: z.strictObject({ ru: text, kk: text.optional() }),
+    places: z.array(placeSchema),
+  })
+  .superRefine((f, ctx) => {
+    const words = wordCount(f.intro.ru);
+    if (words < INTRO_WORDS.min || words > INTRO_WORDS.max) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['intro', 'ru'],
+        message: `вступление о рыбалке у города — от ${INTRO_WORDS.min} до ${INTRO_WORDS.max} слов (сейчас ${words})`,
+      });
+    }
+    for (const key of ['ru', 'kk'] as const) {
+      const v = f.intro[key];
+      const leak = v === undefined ? undefined : priceOrContactIn(v);
+      if (leak) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['intro', key],
+          message: `во вступлении есть ${leak} — цены и контакты пишите только у платных мест в полях «Цена» и «Контакты»`,
+        });
+      }
+    }
+    const seen = new Set<string>();
+    f.places.forEach((p, i) => {
+      if (seen.has(p.id)) ctx.addIssue({ code: 'custom', path: ['places', i, 'id'], message: `код места «${p.id}» повторяется` });
+      seen.add(p.id);
+    });
+  });
+
 export type RegionData = z.infer<typeof regionDataSchema>;
 export type CityData = z.infer<typeof cityDataSchema>;
 export type BanRecordData = z.infer<typeof banRecordSchema>;
 export type WaterbodyData = z.infer<typeof waterbodyDataSchema>;
 export type ArticleData = z.infer<typeof articleDataSchema>;
 export type FishData = z.infer<typeof fishDataSchema>;
+export type PlacesFileData = z.infer<typeof placesFileSchema>;
 
 // Compile-time guarantee that the schemas and the shared interfaces stay in sync.
 // (Region.basins is the wider string[]; the schema narrows it to BasinId[].)
@@ -257,4 +386,5 @@ const articleMatches: Exact<ArticleData, ArticleMeta> = true;
 const fishFits: Assignable<WithId<FishData>, Fish> = true;
 const fishKeys: Exact<keyof WithId<FishData>, keyof Fish> = true;
 const fishMatches: Exact<Omit<WithId<FishData>, 'basins'>, Omit<Fish, 'basins'>> = true;
-void [regionFits, regionKeys, cityMatches, banMatches, waterbodyMatches, articleMatches, fishFits, fishKeys, fishMatches];
+const placesMatches: Exact<PlacesFileData, PlacesFile> = true;
+void [regionFits, regionKeys, cityMatches, banMatches, waterbodyMatches, articleMatches, fishFits, fishKeys, fishMatches, placesMatches];

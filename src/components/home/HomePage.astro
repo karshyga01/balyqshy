@@ -6,6 +6,7 @@ import { localizedPath } from '../../i18n/routes';
 import { BUILD_DAY, loadBanRegions } from '../../lib/bans/load';
 import { todayInKz } from '../../lib/dates';
 import { forecastNow, loadCityForecast } from '../../lib/forecast/load';
+import { loadPlaces } from '../../lib/places/load';
 import { DEFAULT_CITY, citySummary } from '../../lib/home/summary';
 import { organization, webSite } from '../../lib/jsonld';
 import { seasonFor } from '../../lib/season';
@@ -28,12 +29,13 @@ const POPULAR = ['astana', 'almaty', 'karaganda', 'pavlodar', 'oskemen', 'semey'
 const now = forecastNow();
 const forecastToday = todayInKz(now);
 const regions = await loadBanRegions(lang);
+const placeCities = new Set((await loadPlaces(lang)).cities.map((c) => c.city.id));
 const cities = (
   await Promise.all(
     regions.flatMap(({ region, cities, records }) =>
       cities.map(async (city) => {
         const { days } = await loadCityForecast(city, now);
-        return citySummary(lang, city, region, records, days, forecastToday, BUILD_DAY);
+        return citySummary(lang, city, region, records, days, forecastToday, BUILD_DAY, placeCities.has(city.id));
       }),
     ),
   )

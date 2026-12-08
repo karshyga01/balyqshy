@@ -16,6 +16,8 @@ export interface CitySummary {
   name: string;
   /** Forecast page of the city. */
   forecast: string;
+  /** «Где ловить в Астане» → the city's places page; null when the city has no places page. */
+  places: { href: string; label: string } | null;
   /** Headline bite score (headlineDay), or null without a forecast. */
   score: {
     stars: number;
@@ -51,6 +53,7 @@ export interface HomeData {
 /**
  * Summary of `city`: the headline day of `days` relative to `forecastToday`, and the ban status of `region`
  * on `banDay` from verified `records` (never green without a verified current-year record: getBanStatus).
+ * `hasPlaces`: the city has a places page (/mesta/<city>/).
  */
 export function citySummary(
   lang: Lang,
@@ -60,6 +63,7 @@ export function citySummary(
   days: ScoredDay[],
   forecastToday: ISODate,
   banDay: ISODate,
+  hasPlaces = false,
 ): CitySummary {
   const head = headlineDay(days, forecastToday);
   const view = buildBanView(getBanStatus(records, region.id, banDay), lang, region, banDay, records);
@@ -70,7 +74,10 @@ export function citySummary(
     region: region.name[lang],
     href: localizedPath('ban', lang, region.slug[lang]),
   };
-  const base = { id: city.id, name: city.name[lang], forecast: localizedPath('forecast', lang, city.slug[lang]), ban };
+  const places = hasPlaces
+    ? { href: localizedPath('placesCity', lang, city.slug[lang]), label: t(lang, 'home.places', { where: city.nameIn[lang] }) }
+    : null;
+  const base = { id: city.id, name: city.name[lang], forecast: localizedPath('forecast', lang, city.slug[lang]), places, ban };
   if (!head) {
     return {
       ...base,

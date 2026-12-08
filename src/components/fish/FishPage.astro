@@ -23,9 +23,11 @@ interface Props {
   fish: Fish;
   waterbodies: Map<string, Waterbody>;
   cities: City[];
+  /** Places pages (/mesta/<city>/) that list this fish. */
+  placeCities?: { name: string; href: string }[];
 }
 
-const { lang, fish, waterbodies, cities } = Astro.props;
+const { lang, fish, waterbodies, cities, placeCities = [] } = Astro.props;
 const month = monthOf(BUILD_DAY);
 const name = fish.name[lang];
 
@@ -177,6 +179,16 @@ const description = t(lang, fish.protected ? 'fish.description.protected' : 'fis
               ))}
             </ul>
           </>
+        )
+      }
+      {
+        !fish.protected && placeCities.length > 0 && (
+          <p class="near places" data-fish-places>
+            <span class="muted small">{t(lang, 'fish.places')}</span>
+            {placeCities.map((c) => (
+              <a href={c.href}>{c.name}</a>
+            ))}
+          </p>
         )
       }
     </section>
@@ -366,6 +378,9 @@ const description = t(lang, fish.protected ? 'fish.description.protected' : 'fis
     gap: 4px 12px;
     align-items: baseline;
     margin-top: 2px;
+  }
+  .places {
+    margin-top: 12px;
   }
   .near .muted.small {
     display: inline;

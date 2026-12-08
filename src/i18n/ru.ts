@@ -460,6 +460,67 @@ export const ru = {
     'Мы не даём официальных консультаций по правилам рыболовства: действующие сроки уточняйте в приказах и в территориальной инспекции.',
   'notFound.text': 'Возможно, адрес набран с ошибкой или страница переехала. Вот основные разделы сайта:',
 
+
+  // Places (/mesta/). {where} — City.nameIn / Region.nameIn; {city} — as in forecast.h1 (ru locative, kk
+  // nominative); {count} — a number; {name} — a place or city name; {date} — DD.MM.YYYY.
+  'nav.places': 'Места',
+  'places.index.h1': 'Где порыбачить в Казахстане: места у городов',
+  'places.index.description':
+    'Бесплатные водоёмы, платная рыбалка и базы отдыха у городов Казахстана: какая рыба, домики, ночёвка, зимняя рыбалка.',
+  'places.index.lead':
+    'Выберите город. Бесплатные места описаны по открытым источникам; цены и контакты платных прудов и баз мы показываем только после проверки.',
+  'places.index.count': 'Мест: {count}',
+  'places.index.empty': 'Каталог мест скоро появится. А пока посмотрите сроки запретов и прогноз клёва.',
+  'places.h1': 'Рыбалка {where}: места, платники и базы',
+  'places.description':
+    'Где порыбачить {where}: бесплатные водоёмы, платная рыбалка и базы отдыха — какая рыба, домики, ночёвка, зимняя рыбалка.',
+  'places.kind.free': 'Бесплатные места',
+  'places.kind.paid': 'Платная рыбалка',
+  'places.kind.base': 'Базы отдыха с рыбалкой',
+  'places.kindShort.free': 'бесплатно',
+  'places.kindShort.paid': 'платный пруд',
+  'places.kindShort.base': 'база отдыха',
+  'places.feature.domiki': 'домики',
+  'places.feature.nochevka': 'с ночёвкой',
+  'places.feature.zimoy': 'зимняя рыбалка',
+  'places.feature.s-detmi': 'можно с детьми',
+  'places.feature.prokat-snastey': 'прокат снастей',
+  'places.feature.prokat-lodok': 'прокат лодок',
+  'places.feature.banya': 'баня',
+  'places.feature.kafe': 'кафе, питание',
+  'places.feature.palatki': 'место для палаток',
+  'places.filter': 'Показать',
+  'places.filter.all': 'все места',
+  'places.filter.free': 'бесплатно',
+  'places.filter.none': 'Таких мест у этого города пока нет.',
+  'places.area': 'Где',
+  'places.waterbody': 'Водоём',
+  'places.fish': 'Рыба',
+  'places.features': 'Что есть',
+  'places.caution': 'Важно',
+  'places.pending': 'Цены и контакты уточняются',
+  'places.pending.note': 'Мы показываем их только после проверки. Условия уточняйте на месте.',
+  'places.price': 'Цена',
+  'places.contacts': 'Контакты',
+  'places.verifiedAt': 'Цены и контакты проверены {date}',
+  'places.checkedAt': 'Сведения на {date}',
+  'places.map.2gis': 'Открыть в 2ГИС',
+  'places.map.google': 'Открыть в Google Maps',
+  'places.sources': 'Источники',
+  'places.more.ru': 'Описание на русском',
+  'places.intro.title': 'Где ловить {where}',
+  'places.intro.ruOnly': 'Подробный текст о рыбалке у города есть на русском языке: {name}.',
+  'places.before.title': 'Перед выездом',
+  'places.before.text':
+    'Весной действует нерестовый запрет, у каждой области свои сроки. На платных водоёмах и на участках, закреплённых за пользователем, ловят только по путёвке.',
+  'places.before.ban': 'Запрет на рыбалку {where}',
+  'places.before.forecast': 'Прогноз клёва {city}',
+  'places.fishLinks': 'Какая рыба здесь водится',
+  'places.disclaimer':
+    'Сведения справочные, собраны из открытых источников. Доступ, условия и правила на водоёме могут измениться — проверяйте перед выездом.',
+  'home.places': 'Где ловить {where}',
+  'fish.places': 'Где ловить у городов:',
+
   disclaimer: 'Информация справочная. Официальный источник — {doc}. Проверяйте перед выездом.',
 } as const;
 

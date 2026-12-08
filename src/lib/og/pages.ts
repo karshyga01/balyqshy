@@ -1,5 +1,5 @@
 // Pages that get their own Open Graph card (spec §6.7: links shared in WhatsApp/Telegram unfold into a
-// card): home, section indexes, ban pages, forecast pages, fish pages, tools and published articles, in ru and kk. The text
+// card): home, section indexes, ban pages, forecast pages, fish pages, places pages, tools and published articles, in ru and kk. The text
 // is the page's own heading (same i18n keys as the page). Other pages (privacy, contacts, 404) use the
 // home card of their language (see Base.astro).
 import { t } from '../../i18n';
@@ -9,6 +9,7 @@ import { loadPublishedArticles } from '../articles/load';
 import { BUILD_DAY, loadBanRegions } from '../bans/load';
 import { loadFishes } from '../fish/load';
 import { calendarMonths, calendarYears } from '../moon/calendar';
+import { loadPlaces } from '../places/load';
 import { LANGS, type Lang } from '../types';
 import type { OgCard } from './render';
 
@@ -35,6 +36,15 @@ export async function ogPages(): Promise<OgPage[]> {
       // The month pages of the moon calendar share this card (MoonCalendarPage passes it), so it names no month.
       { path: localizedPath('moonCalendar', lang), lang, kicker: t(lang, 'nav.moon'), title: t(lang, 'moon.h1.index', { years: moonYears }) },
     );
+    pages.push({ path: localizedPath('places', lang), lang, kicker: t(lang, 'nav.places'), title: t(lang, 'places.index.h1') });
+    for (const { city } of (await loadPlaces(lang)).cities) {
+      pages.push({
+        path: localizedPath('placesCity', lang, city.slug[lang]),
+        lang,
+        kicker: t(lang, 'nav.places'),
+        title: t(lang, 'places.h1', { where: city.nameIn[lang] }),
+      });
+    }
     for (const fish of await loadFishes()) {
       const name = fish.name[lang];
       pages.push({

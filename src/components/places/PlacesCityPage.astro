@@ -1,0 +1,519 @@
+---
+// Places around one city (shared by /mesta/<city>/ and /kk/orindar/<city>/): free places, paid ponds and holiday
+// bases, a no-JS feature filter (CSS :target), map links built from coordinates (no map library), and links to
+// the region's bans, the city's forecast and the fish pages.
+//
+// Price, contacts and the sources of paid ponds and bases come only from placeDetails() (src/lib/places/view.ts):
+// until the owner verifies a place the card says «Цены и контакты уточняются». The kk page is the template in
+// Kazakh with the data; long RU texts (intro, descriptions) are linked, not machine-translated.
+import { t } from '../../i18n';
+import { localizedPath } from '../../i18n/routes';
+import { formatDate } from '../../lib/bans/view';
+import { paragraphs } from '../../lib/fish/view';
+import { breadcrumbList, type Crumb } from '../../lib/jsonld';
+import type { PlaceCity } from '../../lib/places/load';
+import { featuresOf, fishOf, mapLinks, placeDetails, placesByKind } from '../../lib/places/view';
+import type { Fish, Lang, Waterbody } from '../../lib/types';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import Icon from '../Icon.astro';
+import OutboundLink from '../OutboundLink.astro';
+
+interface Props {
+  lang: Lang;
+  data: PlaceCity;
+  fish: Map<string, Fish>;
+  waterbodies: Map<string, Waterbody>;
+}
+
+const { lang, data, fish, waterbodies } = Astro.props;
+const { city, region, intro, places } = data;
+const where = city.nameIn[lang];
+
+const paths = { ru: localizedPath('placesCity', 'ru', city.slug.ru), kk: localizedPath('placesCity', 'kk', city.slug.kk) };
+const crumbs: Crumb[] = [
+  { name: t(lang, 'crumbs.home'), path: localizedPath('home', lang) },
+  { name: t(lang, 'nav.places'), path: localizedPath('places', lang) },
+  { name: city.name[lang], path: paths[lang] },
+];
+const title = t(lang, 'places.h1', { where });
+
+const fishName = (id: string) => fish.get(id)?.name[lang] ?? id;
+const sections = placesByKind(places).map((g) => ({
+  kind: g.kind,
+  places: g.places.map((p) => ({
+    p,
+    name: (lang === 'kk' && p.name.kk) || p.name.ru,
+    /** The kk page shows the RU name when there is no kk one. */
+    nameLang: lang === 'kk' && !p.name.kk ? 'ru' : undefined,
+    water: p.waterbody ? waterbodies.get(p.waterbody)?.name[lang] : undefined,
+    fish: p.fish.map((id) => ({ id, name: fishName(id), href: localizedPath('fish', lang, id) })),
+    features: p.features.map((f) => t(lang, `places.feature.${f}`)),
+    flags: Object.fromEntries(p.features.map((f) => [`data-f-${f}`, ''])),
+    details: placeDetails(p),
+    map: mapLinks(p),
+  })),
+}));
+const features = featuresOf(places);
+const hasFree = places.some((p) => p.kind === 'free');
+const cityFish = fishOf(places).map((id) => ({ id, name: fishName(id), href: localizedPath('fish', lang, id) }));
+
+const introText = lang === 'ru' ? intro.ru : intro.kk;
+const introParas = introText ? paragraphs(introText) : undefined;
+const [ruOnlyBefore, ruOnlyAfter] = t(lang, 'places.intro.ruOnly').split('{name}');
+// Inline text the page language cannot show: RU data on the kk page.
+const ruText = lang === 'kk' ? 'ru' : undefined;
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={t(lang, 'places.description', { where })}
+  alternates={paths}
+  langSwitch={paths}
+  jsonLd={[breadcrumbList(crumbs, Astro.site ?? new URL('https://balyqshy.com'))]}
+>
+  <Breadcrumbs lang={lang} crumbs={crumbs} />
+  <article class="wrap" data-places-city={city.id}>
+    <h1>{title}</h1>
+    <ul class="kinds" data-places-kinds>
+      {
+        sections.map((s) => (
+          <li>
+            <a class="chip" href={`#${s.kind}`}>
+              {t(lang, `places.kind.${s.kind}`)} <span class="n">{s.places.length}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <section class="sec intro" aria-labelledby="h-intro" data-places-intro>
+      <h2 id="h-intro">{t(lang, 'places.intro.title', { where })}</h2>
+      {
+        introParas ? (
+          introParas.map((p) => <p>{p}</p>)
+        ) : (
+          <p data-places-ru-only>
+            {ruOnlyBefore}
+            <a href={paths.ru} hreflang="ru" lang="ru">
+              {t('ru', 'places.h1', { where: city.nameIn.ru })}
+            </a>
+            {ruOnlyAfter}
+          </p>
+        )
+      }
+    </section>
+
+    <section class="sec before" aria-labelledby="h-before" data-places-before>
+      <h2 id="h-before">{t(lang, 'places.before.title')}</h2>
+      <p>{t(lang, 'places.before.text')}</p>
+      <p class="links">
+        <a class="btn" href={localizedPath('ban', lang, region.slug[lang])} data-places-ban>
+          {t(lang, 'places.before.ban', { where: region.nameIn[lang] })}
+        </a>
+        <a class="btn btn-ghost" href={localizedPath('forecast', lang, city.slug[lang])} data-places-forecast>
+          {t(lang, 'places.before.forecast', { city: lang === 'ru' ? city.nameIn.ru : city.name.kk })}
+        </a>
+      </p>
+    </section>
+
+    <div class="list">
+      {features.map((f) => <span class="target" id={`f-${f}`} />)}
+      {
+        (features.length > 0 || hasFree) && places.length > 1 && (
+          <nav class="filters" aria-label={t(lang, 'places.filter')} data-places-filters>
+            <span class="label">{t(lang, 'places.filter')}:</span>
+            <a href="#places">{t(lang, 'places.filter.all')}</a>
+            {hasFree && <a href="#free">{t(lang, 'places.filter.free')}</a>}
+            {features.map((f) => (
+              <a href={`#f-${f}`} data-filter={f}>
+                {t(lang, `places.feature.${f}`)}
+              </a>
+            ))}
+          </nav>
+        )
+      }
+
+      <div class="places" id="places">
+        {
+          sections.map((s) => (
+            <section class="kind-sec" id={s.kind} aria-labelledby={`h-${s.kind}`} data-places-kind={s.kind}>
+              <h2 id={`h-${s.kind}`}>{t(lang, `places.kind.${s.kind}`)}</h2>
+              {s.places.map((x) => (
+                <article class="place" id={`place-${x.p.id}`} data-place={x.p.id} data-kind={x.p.kind} {...x.flags}>
+                  <h3 lang={x.nameLang}>{x.name}</h3>
+                  <p class="kind-label">{t(lang, `places.kindShort.${x.p.kind}`)}</p>
+                  {x.p.caution && (
+                    <div class="notice" data-place-caution>
+                      <Icon name="info" />
+                      <p>
+                        <b>{t(lang, 'places.caution')}:</b> <span lang={ruText}>{x.p.caution}</span>
+                      </p>
+                    </div>
+                  )}
+                  <dl class="facts">
+                    <div>
+                      <dt>{t(lang, 'places.area')}</dt>
+                      <dd lang={ruText}>{x.p.area}</dd>
+                    </div>
+                    {x.water && (
+                      <div>
+                        <dt>{t(lang, 'places.waterbody')}</dt>
+                        <dd>{x.water}</dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt>{t(lang, 'places.fish')}</dt>
+                      <dd class="fish" data-place-fish>
+                        {x.fish.map((f) => (
+                          <a href={f.href}>{f.name}</a>
+                        ))}
+                      </dd>
+                    </div>
+                    {x.features.length > 0 && (
+                      <div>
+                        <dt>{t(lang, 'places.features')}</dt>
+                        <dd>
+                          <ul class="tags" data-place-features>
+                            {x.features.map((f) => (
+                              <li>{f}</li>
+                            ))}
+                          </ul>
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                  {lang === 'ru' ? (
+                    <p class="desc">{x.p.description}</p>
+                  ) : (
+                    <p class="desc">
+                      <a href={`${paths.ru}#place-${x.p.id}`} hreflang="ru">
+                        {t(lang, 'places.more.ru')}
+                      </a>
+                    </p>
+                  )}
+                  {x.map && (
+                    <p class="map" data-place-map>
+                      <OutboundLink href={x.map.twoGis} kind="external">
+                        {t(lang, 'places.map.2gis')}
+                      </OutboundLink>
+                      <OutboundLink href={x.map.google} kind="external">
+                        {t(lang, 'places.map.google')}
+                      </OutboundLink>
+                    </p>
+                  )}
+                  {x.details.pending && (
+                    <div class="pending" data-place-pending>
+                      <p>
+                        <b>{t(lang, 'places.pending')}</b>
+                      </p>
+                      <p class="small">{t(lang, 'places.pending.note')}</p>
+                    </div>
+                  )}
+                  {x.p.kind !== 'free' && !x.details.pending && (
+                    <div class="paid" data-place-verified>
+                      {x.details.price && (
+                        <p data-place-price>
+                          <b>{t(lang, 'places.price')}:</b> <span lang={ruText}>{x.details.price}</span>
+                        </p>
+                      )}
+                      {x.details.contacts.length > 0 && (
+                        <p class="contacts" data-place-contacts>
+                          <b>{t(lang, 'places.contacts')}:</b>
+                          {x.details.contacts.map((c) =>
+                            c.key === 'phone' ? (
+                              <a href={c.href}>{c.text}</a>
+                            ) : (
+                              <OutboundLink href={c.href} kind="external" data-contact={c.key}>
+                                {c.key === 'whatsapp' ? `WhatsApp ${c.text}` : c.text}
+                              </OutboundLink>
+                            ),
+                          )}
+                        </p>
+                      )}
+                      <p class="small">{t(lang, 'places.verifiedAt', { date: formatDate(x.p.checkedAt) })}</p>
+                    </div>
+                  )}
+                  {x.details.sources.length > 0 && (
+                    <details class="sources" data-place-sources>
+                      <summary>
+                        {t(lang, 'places.sources')} · {t(lang, 'places.checkedAt', { date: formatDate(x.p.checkedAt) })}
+                      </summary>
+                      <ol>
+                        {x.details.sources.map((src) => (
+                          <li>
+                            <OutboundLink href={src.url} kind="external">
+                              {src.title}
+                            </OutboundLink>
+                          </li>
+                        ))}
+                      </ol>
+                    </details>
+                  )}
+                </article>
+              ))}
+            </section>
+          ))
+        }
+      </div>
+    </div>
+
+    <section class="sec" aria-labelledby="h-fish" data-places-fish>
+      <h2 id="h-fish">{t(lang, 'places.fishLinks')}</h2>
+      <ul class="fish-links">
+        {
+          cityFish.map((f) => (
+            <li>
+              <a class="chip" href={f.href}>
+                <Icon name="fish" />
+                {f.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <p class="disclaimer">{t(lang, 'places.disclaimer')}</p>
+  </article>
+</Base>
+
+<style>
+  h1 {
+    max-width: 24ch;
+    margin-top: 14px;
+    font-size: var(--text-34);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.08;
+  }
+  .kinds,
+  .fish-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kinds .n {
+    color: var(--muted);
+  }
+  .fish-links :global(.ico) {
+    width: 18px;
+    height: 18px;
+    color: var(--foam);
+  }
+  .sec {
+    max-width: 760px;
+    margin-top: 36px;
+  }
+  .sec > h2,
+  .kind-sec > h2 {
+    margin-bottom: 12px;
+    font-size: var(--text-26);
+  }
+  .sec p + p {
+    margin-top: 10px;
+  }
+  .intro p {
+    color: #dce6e3;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .list {
+    margin-top: 36px;
+  }
+  .target {
+    display: block;
+    scroll-margin-top: 12px;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .filters .label {
+    margin-right: 4px;
+    color: var(--muted);
+    font-size: var(--text-15);
+  }
+  .filters a {
+    padding: 6px 12px;
+    border-radius: var(--r-pill);
+    background: var(--water);
+    color: var(--text);
+    font-size: var(--text-15);
+    text-decoration: none;
+  }
+  .filters a:hover {
+    background: var(--water-2);
+  }
+  .kind-sec {
+    max-width: 760px;
+    margin-top: 28px;
+    scroll-margin-top: 12px;
+  }
+  .place {
+    margin-top: 12px;
+    padding: 16px 18px;
+    border-radius: var(--r-l);
+    background: var(--water);
+    scroll-margin-top: 12px;
+  }
+  .place h3 {
+    font-size: var(--text-20);
+  }
+  .kind-label {
+    margin-top: 2px;
+    color: var(--sand);
+    font-size: var(--text-13);
+  }
+  .notice {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: var(--r-m);
+    background: rgba(255, 138, 107, 0.1);
+    box-shadow: inset 0 0 0 1px var(--ban);
+  }
+  .notice :global(.ico) {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    color: var(--ban);
+  }
+  .facts {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 0;
+  }
+  .facts dt {
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  .facts dd {
+    margin: 0;
+  }
+  .fish {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tags li {
+    padding: 3px 10px;
+    border-radius: var(--r-pill);
+    background: var(--water-2);
+    font-size: var(--text-13);
+  }
+  .desc {
+    margin-top: 12px;
+    color: #dce6e3;
+  }
+  .map {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 10px;
+    font-size: var(--text-15);
+  }
+  .pending,
+  .paid {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: var(--r-m);
+    background: var(--water-2);
+  }
+  .contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+  }
+  .small {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+  .sources {
+    margin-top: 12px;
+    font-size: var(--text-13);
+  }
+  .sources summary {
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .sources ol {
+    margin: 6px 0 0;
+    padding-left: 20px;
+  }
+  .sources :global(a) {
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .disclaimer {
+    max-width: 760px;
+    margin-top: 32px;
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+
+  /*
+   * Feature filter without JS: a link #f-<feature> makes the empty span with that id the :target, and the rules
+   * below hide places (and whole sections) without the feature. One block per feature of src/lib/places/vocab.ts.
+   */
+  #f-domiki:target ~ .places .place:not([data-f-domiki]),
+  #f-nochevka:target ~ .places .place:not([data-f-nochevka]),
+  #f-zimoy:target ~ .places .place:not([data-f-zimoy]),
+  #f-s-detmi:target ~ .places .place:not([data-f-s-detmi]),
+  #f-prokat-snastey:target ~ .places .place:not([data-f-prokat-snastey]),
+  #f-prokat-lodok:target ~ .places .place:not([data-f-prokat-lodok]),
+  #f-banya:target ~ .places .place:not([data-f-banya]),
+  #f-kafe:target ~ .places .place:not([data-f-kafe]),
+  #f-palatki:target ~ .places .place:not([data-f-palatki]) {
+    display: none;
+  }
+  #f-domiki:target ~ .places .kind-sec:not(:has([data-f-domiki])),
+  #f-nochevka:target ~ .places .kind-sec:not(:has([data-f-nochevka])),
+  #f-zimoy:target ~ .places .kind-sec:not(:has([data-f-zimoy])),
+  #f-s-detmi:target ~ .places .kind-sec:not(:has([data-f-s-detmi])),
+  #f-prokat-snastey:target ~ .places .kind-sec:not(:has([data-f-prokat-snastey])),
+  #f-prokat-lodok:target ~ .places .kind-sec:not(:has([data-f-prokat-lodok])),
+  #f-banya:target ~ .places .kind-sec:not(:has([data-f-banya])),
+  #f-kafe:target ~ .places .kind-sec:not(:has([data-f-kafe])),
+  #f-palatki:target ~ .places .kind-sec:not(:has([data-f-palatki])) {
+    display: none;
+  }
+  #f-domiki:target ~ .filters a[href='#f-domiki'],
+  #f-nochevka:target ~ .filters a[href='#f-nochevka'],
+  #f-zimoy:target ~ .filters a[href='#f-zimoy'],
+  #f-s-detmi:target ~ .filters a[href='#f-s-detmi'],
+  #f-prokat-snastey:target ~ .filters a[href='#f-prokat-snastey'],
+  #f-prokat-lodok:target ~ .filters a[href='#f-prokat-lodok'],
+  #f-banya:target ~ .filters a[href='#f-banya'],
+  #f-kafe:target ~ .filters a[href='#f-kafe'],
+  #f-palatki:target ~ .filters a[href='#f-palatki'] {
+    background: var(--water-2);
+    box-shadow: inset 0 0 0 1px var(--sand);
+  }
+  @media (min-width: 900px) {
+    h1 {
+      font-size: var(--text-48);
+    }
+  }
+</style>

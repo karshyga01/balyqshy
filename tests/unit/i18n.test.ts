@@ -65,6 +65,14 @@ describe('localizedPath', () => {
     expect(() => localizedPath('bitingMonth', 'kk')).toThrow();
   });
 
+  test('places: index and city pages', () => {
+    expect(localizedPath('places', 'ru')).toBe('/mesta/');
+    expect(localizedPath('places', 'kk')).toBe('/kk/orindar/');
+    expect(localizedPath('placesCity', 'ru', 'karaganda')).toBe('/mesta/karaganda/');
+    expect(localizedPath('placesCity', 'kk', 'qaragandy')).toBe('/kk/orindar/qaragandy/');
+    expect(() => localizedPath('placesCity', 'ru')).toThrow();
+  });
+
   test('tools: checklist and moon calendar', () => {
     expect(localizedPath('checklist', 'ru')).toBe('/chek-list/');
     expect(localizedPath('checklist', 'kk')).toBe('/kk/tizim/');

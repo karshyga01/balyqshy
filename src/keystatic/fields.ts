@@ -313,3 +313,76 @@ export function monthActivity(opts: { label: string; description?: string }): Wi
     LIST_SHAPE,
   );
 }
+
+type TextGroupValue<K extends string> = Record<K, string>;
+
+function TextGroupInput<K extends string>(
+  props: FormFieldInputProps<TextGroupValue<K>> & {
+    label: string;
+    description?: string;
+    keys: readonly { key: K; label: string; description?: string }[];
+  },
+) {
+  return h(
+    VStack,
+    { gap: 'regular' },
+    h(Text, { weight: 'semibold' }, props.label),
+    props.description ? h(Text, { size: 'small', color: 'neutralSecondary' }, props.description) : null,
+    ...props.keys.map(({ key, label, description }) =>
+      h(TextField, {
+        key,
+        label,
+        description,
+        value: props.value[key],
+        onChange: (v: string) => props.onChange({ ...props.value, [key]: v }),
+      }),
+    ),
+  );
+}
+
+/**
+ * Optional group of short texts stored as one object with only the filled keys, e.g. contacts
+ * `{ phone, instagram }`; no key at all when every text is empty. Formats are checked by the Zod schema.
+ */
+export function optionalTextGroup<const K extends string>(opts: {
+  label: string;
+  description?: string;
+  keys: readonly { key: K; label: string; description?: string }[];
+}): WithShape<BasicFormField<TextGroupValue<K>, TextGroupValue<K>, Partial<TextGroupValue<K>> | null>> {
+  const names = opts.keys.map((k) => k.key);
+  const empty = () => Object.fromEntries(names.map((k) => [k, ''])) as TextGroupValue<K>;
+  const parse = (value: FormFieldStoredValue): TextGroupValue<K> => {
+    if (value === undefined) return empty();
+    if (typeof value !== 'object' || value === null || Array.isArray(value) || value instanceof Date) {
+      throw new Error(`${opts.label}: ожидается набор полей`);
+    }
+    const extra = Object.keys(value).filter((k) => !(names as string[]).includes(k));
+    if (extra.length) throw new Error(`${opts.label}: лишние ключи ${extra.join(', ')}`);
+    const out = empty();
+    for (const k of names) {
+      const v = (value as Record<string, unknown>)[k];
+      if (v === undefined) continue;
+      if (typeof v !== 'string') throw new Error(`${opts.label}: поле ${k} должно быть текстом`);
+      out[k] = v;
+    }
+    return out;
+  };
+  const filled = (value: TextGroupValue<K>): Partial<TextGroupValue<K>> | null => {
+    const entries = names.filter((k) => value[k].trim() !== '').map((k) => [k, value[k].trim()]);
+    return entries.length ? (Object.fromEntries(entries) as Partial<TextGroupValue<K>>) : null;
+  };
+  return withShape(
+    {
+      kind: 'form',
+      label: opts.label,
+      Input: (props: FormFieldInputProps<TextGroupValue<K>>) =>
+        h(TextGroupInput<K>, { ...props, label: opts.label, description: opts.description, keys: opts.keys }),
+      defaultValue: empty,
+      parse,
+      validate: (value) => value,
+      serialize: (value) => ({ value: (filled(value) ?? undefined) as FormFieldStoredValue }),
+      reader: { parse: (value) => filled(parse(value)) },
+    },
+    { object: Object.fromEntries(names.map((k) => [k, 'leaf' as Shape])) },
+  );
+}

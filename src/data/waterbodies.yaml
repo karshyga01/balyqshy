@@ -44,6 +44,8 @@ kargaly-reservoir:
   name: { ru: Каргалинское водохранилище, kk: Қарғалы су қоймасы }
 kengir-reservoir:
   name: { ru: Кенгирское водохранилище, kk: Кеңгір су қоймасы }
+koyandy-reservoir:
+  name: { ru: Кояндинское водохранилище, kk: Қоянды су қоймасы }
 kopa:
   name: { ru: Озеро Копа, kk: Қопа көлі }
 koshkar-ata:

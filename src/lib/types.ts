@@ -1,4 +1,5 @@
 import type { BaitId, FishGroup, FishSeason } from './fish/vocab';
+import type { PlaceFeature, PlaceKind, PlaceVerification } from './places/vocab';
 export type Lang = 'ru' | 'kk';
 export const LANGS: readonly Lang[] = ['ru', 'kk'];
 
@@ -159,4 +160,64 @@ export interface Fish {
   /** Long text; RU required, KZ optional (the KZ page shows a short template paragraph without it). */
   description: { ru: string; kk?: string };
   sources: FishSource[];
+}
+
+/** A source a place cites (https). For a free place it must show that fishing there is allowed or common. */
+export interface PlaceSource {
+  title: string;
+  url: string;
+}
+
+/** Contacts of a paid pond or a base; shown only after the owner's verification. */
+export interface PlaceContacts {
+  /** '+7 701 234 56 78' */
+  phone?: string;
+  /** '+7 701 234 56 78' */
+  whatsapp?: string;
+  /** Instagram account without @, e.g. 'balyqshy_baza'. */
+  instagram?: string;
+  /** https URL. */
+  website?: string;
+}
+
+/**
+ * One fishing place near a city (an entry of PlacesFile.places). Vocabularies: src/lib/places/vocab.ts.
+ * Price, contacts and (for paid/base) sources reach the page only when `verification` is 'verified'
+ * (src/lib/places/view.ts).
+ */
+export interface Place {
+  /** Slug, unique within the file; the anchor of the place on the city page. */
+  id: string;
+  /** KZ name optional: the KZ page shows the RU name without it. */
+  name: { ru: string; kk?: string };
+  kind: PlaceKind;
+  /** Id in src/data/waterbodies.yaml. */
+  waterbody?: string;
+  /** Where it is and how to get there, RU: «45 км к югу от города, трасса на …». */
+  area: string;
+  /** Both or neither; inside Kazakhstan. */
+  lat?: number;
+  lon?: number;
+  /** Fish ids (src/data/fish). */
+  fish: string[];
+  features: PlaceFeature[];
+  /** Practical text, RU. */
+  description: string;
+  /** Safety or legal warning, RU (reserve zone, unstable ice…). */
+  caution?: string;
+  /** Paid/base only. */
+  price?: string;
+  /** Paid/base only. */
+  contacts?: PlaceContacts;
+  verification: PlaceVerification;
+  checkedAt: ISODate;
+  sources: PlaceSource[];
+}
+
+/** Places around one city. Data: src/data/places/<cityId>.yaml (file name = cityId). */
+export interface PlacesFile {
+  cityId: string;
+  /** Fishing around the city, RU required; without kk the KZ page links to the RU text. */
+  intro: { ru: string; kk?: string };
+  places: Place[];
 }

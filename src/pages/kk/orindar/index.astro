@@ -1,0 +1,8 @@
+---
+import PlacesIndex from '../../../components/places/PlacesIndex.astro';
+import { loadPlaces } from '../../../lib/places/load';
+
+const { cities } = await loadPlaces('kk');
+---
+
+<PlacesIndex lang="kk" cities={cities} />

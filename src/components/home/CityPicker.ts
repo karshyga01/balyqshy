@@ -52,6 +52,15 @@ function apply(c: CitySummary, picker: HTMLElement) {
   put('ban-label', c.ban.label);
   put('ban-sub', c.ban.sub, true);
   el('forecast')?.setAttribute('href', c.forecast);
+  const places = el('places');
+  if (places) {
+    // Without a places page the line keeps its box but is invisible (and its link unreachable).
+    el('places-line')?.toggleAttribute('data-empty', !c.places);
+    if (c.places) {
+      places.textContent = c.places.label;
+      places.setAttribute('href', c.places.href);
+    }
+  }
   el('ban-link')?.setAttribute('href', c.ban.href);
   const ban = el('ban');
   if (ban) {

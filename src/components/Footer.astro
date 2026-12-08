@@ -11,6 +11,7 @@ interface Props {
 }
 
 const { lang, langSwitch } = Astro.props;
+// «Места» (/mesta/) is linked here, not in the header: a sixth header item overflows the menu at 360 px.
 ---
 
 <footer class="foot">
@@ -19,6 +20,7 @@ const { lang, langSwitch } = Astro.props;
       <OutboundLink href="https://api.met.no/" kind="external">{t(lang, 'met.attribution')}</OutboundLink>
     </p>
     <ul class="links">
+      <li><a href={localizedPath('places', lang)}>{t(lang, 'nav.places')}</a></li>
       <li><a href={localizedPath('fishes', lang)}>{t(lang, 'nav.fish')}</a></li>
       <li><a href={localizedPath('biting', lang)}>{t(lang, 'nav.biting')}</a></li>
       <li><a href={localizedPath('moonCalendar', lang)}>{t(lang, 'nav.moon')}</a></li>

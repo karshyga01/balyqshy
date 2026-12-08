@@ -21,7 +21,10 @@ export type RouteKey =
   | 'checklist'
   /** Moon calendar: current month, and one month (slug = 'yyyy-mm', same in both languages). */
   | 'moonCalendar'
-  | 'moonMonth';
+  | 'moonMonth'
+  /** Places: index of cities, and one city (slug = city slug in the language). */
+  | 'places'
+  | 'placesCity';
 
 /** Article sections, named by their ru segment. */
 export type { ArticleSection };
@@ -47,6 +50,8 @@ const SEGMENT: Record<Lang, Record<Exclude<RouteKey, 'home' | 'article'>, string
     checklist: 'chek-list',
     moonCalendar: 'lunnyj-kalendar',
     moonMonth: 'lunnyj-kalendar',
+    places: 'mesta',
+    placesCity: 'mesta',
   },
   kk: {
     bans: 'tyiym',
@@ -64,6 +69,8 @@ const SEGMENT: Record<Lang, Record<Exclude<RouteKey, 'home' | 'article'>, string
     checklist: 'tizim',
     moonCalendar: 'ay-kuntizbesi',
     moonMonth: 'ay-kuntizbesi',
+    places: 'orindar',
+    placesCity: 'orindar',
   },
 };
 
@@ -74,12 +81,12 @@ export function sectionRoute(section: ArticleSection): 'rules' | 'guides' {
   return SECTION_ROUTE[section];
 }
 
-const NEEDS_SLUG: ReadonlySet<RouteKey> = new Set<RouteKey>(['ban', 'forecast', 'article', 'fish', 'bitingMonth', 'moonMonth']);
+const NEEDS_SLUG: ReadonlySet<RouteKey> = new Set<RouteKey>(['ban', 'forecast', 'article', 'fish', 'bitingMonth', 'moonMonth', 'placesCity']);
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
  * Site-relative path with trailing slash.
- * - `ban`, `forecast`, `fish`, `bitingMonth`, `moonMonth`: need `slug` (the slug in `lang`).
+ * - `ban`, `forecast`, `fish`, `bitingMonth`, `moonMonth`, `placesCity`: need `slug` (the slug in `lang`).
  * - `article`: needs `slug` and `section` ('pravila' | 'gaidy'); the kk section
  *   segment is translated (erezheler / nusqaulyqtar).
  * Throws on a missing or malformed slug so broken links fail the build.
