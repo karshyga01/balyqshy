@@ -2,6 +2,8 @@
 // Ban page of one region (shared by /zaprety/<slug>/ and /kk/tyiym/<slug>/). Layout: mockup A, «Запрет» screen.
 import { t } from '../../i18n';
 import { localizedPath } from '../../i18n/routes';
+import { articlePath } from '../../lib/articles/links';
+import { loadPublishedArticles } from '../../lib/articles/load';
 import { buildBanFaq } from '../../lib/bans/faq';
 import { BUILD_DAY, type BanRegionData } from '../../lib/bans/load';
 import { getBanStatus } from '../../lib/bans/status';
@@ -27,6 +29,11 @@ const year = Number(today.slice(0, 4));
 
 const view = buildBanView(getBanStatus(records, region.id, today), lang, region, today, records);
 const faq = buildBanFaq(view, lang);
+
+// The rules article on fines and permits, linked under «Штрафы» only when it is published in this language.
+const finesArticle = (await loadPublishedArticles()).find(
+  (a) => a.lang === lang && a.section === 'pravila' && a.translationKey === 'shtrafy-i-razreshenie-na-rybalku',
+);
 
 // Sources of every shown period, numbered once for the table footnotes.
 const sources = new Map<string, BanSource>();
@@ -137,6 +144,11 @@ const title = t(lang, 'ban.h1', { where, year });
             <section class="sec" aria-labelledby="h-fines">
               <h2 id="h-fines">{t(lang, 'ban.fines.title')}</h2>
               <p class="fines">{view.fines}</p>
+              {finesArticle && (
+                <p class="more" data-ban-fines-article>
+                  <a href={articlePath(finesArticle)}>{finesArticle.entry.data.title}</a>
+                </p>
+              )}
             </section>
           )
         }
@@ -268,6 +280,9 @@ const title = t(lang, 'ban.h1', { where, year });
     padding: 16px 18px;
     border-radius: var(--r-l);
     background: var(--water);
+  }
+  .more {
+    margin-top: 12px;
   }
   .faq {
     display: grid;
