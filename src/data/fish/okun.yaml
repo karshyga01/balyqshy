@@ -22,7 +22,7 @@ basins: [zaisan-ertis, esil, nura-sarysu, tobyl-torgai, zhaiyk-caspian]
 waterbodies:
   [irtysh, bukhtarma, ust-kamenogorsk-reservoir, shulba, ishim, astana-reservoir, kopa, zerendy, burabay, sergeevskoe,
    pestroe, nura, samarkand-reservoir, sherubainura-reservoir, fedorovka-reservoir, tobol, karatomar-reservoir,
-   kargaly-reservoir, ilek, ural]
+   verkhnetobolsk-reservoir, kargaly-reservoir, ilek, ural]
 activity: [2, 2, 3, 2, 2, 2, 2, 2, 3, 3, 2, 3]
 baits:
   winter: [mormyshka, motyl, balansir, blesna-otves]
@@ -49,3 +49,5 @@ sources:
     url: https://faolex.fao.org/docs/pdf/kaz106098.pdf
   - title: Правила рыболовства (приказ № 18-04/148 от 27.02.2015)
     url: https://adilet.zan.kz/rus/docs/V1500010606
+  - title: Моя рыбалка — рыбалка в Костанайской области (Каратомарское и Верхнетобольское водохранилища, обновлено 02.09.2026)
+    url: https://moya-rybalka.ru/rybalka-v-kostanayskoy-oblasti/

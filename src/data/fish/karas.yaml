@@ -11,7 +11,7 @@ habitat: >-
   и степных озёрах, где другим рыбам не хватает кислорода.
 basins: [aral-syrdarya, balkash-alakol, zaisan-ertis, esil, nura-sarysu, tobyl-torgai, zhaiyk-caspian, shu-talas]
 waterbodies:
-  [irtysh, ishim, tobol, ilek, pestroe, sergeevskoe, fedorovka-reservoir, aktobe-reservoir, kapshagai, syrdarya, ural]
+  [irtysh, ishim, tobol, ilek, pestroe, sergeevskoe, fedorovka-reservoir, aktobe-reservoir, kapshagai, syrdarya, shardara, ural]
 activity: [1, 1, 1, 2, 3, 3, 2, 2, 2, 1, 1, 1]
 baits:
   winter: [mormyshka, motyl]
@@ -36,3 +36,5 @@ sources:
     url: https://shipunov.depo.msu.ru/shipunov/school/books/prokopov2017_ryby_vost_kz.pdf
   - title: Правила рыболовства (приказ № 18-04/148 от 27.02.2015), приложение 1 «Промысловая мера»
     url: https://adilet.zan.kz/rus/docs/V1500010606
+  - title: Самбаев Н.С. и др. «Оценка влияния экологических факторов на биологические показатели промысловых рыб Шардаринского водохранилища» — Центральноазиатский журнал исследований водных ресурсов, 2026, 12(1)
+    url: https://doi.org/10.29258/CAJWR/2026-R1.v12-1/93-118.rus

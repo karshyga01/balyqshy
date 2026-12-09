@@ -12,7 +12,8 @@ habitat: >-
 basins: [zaisan-ertis, esil, nura-sarysu, tobyl-torgai, zhaiyk-caspian, aral-syrdarya, shu-talas]
 waterbodies:
   [irtysh, bukhtarma, ust-kamenogorsk-reservoir, ishim, astana-reservoir, samarkand-reservoir, fedorovka-reservoir,
-   nura, kopa, zerendy, burabay, tobol, ilek, syrdarya]
+   nura, kopa, zerendy, burabay, tobol, karatomar-reservoir, verkhnetobolsk-reservoir, ilek,
+   syrdarya, shardara]
 activity: [2, 2, 3, 2, 2, 2, 1, 2, 2, 2, 2, 3]
 baits:
   winter: [mormyshka, motyl, oparysh]
@@ -37,3 +38,7 @@ sources:
     url: https://shipunov.depo.msu.ru/shipunov/school/books/prokopov2017_ryby_vost_kz.pdf
   - title: Правила рыболовства (приказ № 18-04/148 от 27.02.2015), приложение 1 «Промысловая мера»
     url: https://adilet.zan.kz/rus/docs/V1500010606
+  - title: Самбаев Н.С. и др. «Оценка влияния экологических факторов на биологические показатели промысловых рыб Шардаринского водохранилища» — Центральноазиатский журнал исследований водных ресурсов, 2026, 12(1)
+    url: https://doi.org/10.29258/CAJWR/2026-R1.v12-1/93-118.rus
+  - title: Моя рыбалка — рыбалка в Костанайской области (Каратомарское и Верхнетобольское водохранилища, обновлено 02.09.2026)
+    url: https://moya-rybalka.ru/rybalka-v-kostanayskoy-oblasti/

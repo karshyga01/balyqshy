@@ -12,7 +12,7 @@ habitat: >-
 basins: [aral-syrdarya, balkash-alakol, zaisan-ertis, esil, nura-sarysu, tobyl-torgai, zhaiyk-caspian, shu-talas]
 waterbodies:
   [bukhtarma, ust-kamenogorsk-reservoir, shulba, irtysh, kapshagai, ili, shardara, syrdarya, ural, kopa,
-   astana-reservoir, samarkand-reservoir, tobol, aktobe-reservoir]
+   astana-reservoir, samarkand-reservoir, tobol, karatomar-reservoir, verkhnetobolsk-reservoir, aktobe-reservoir]
 activity: [2, 1, 2, 1, 2, 3, 2, 3, 3, 2, 1, 1]
 baits:
   winter: [mormyshka, motyl]
@@ -39,3 +39,7 @@ sources:
     url: https://ru.wikipedia.org/wiki/Обыкновенный_судак
   - title: Правила рыболовства (приказ № 18-04/148 от 27.02.2015), приложение 1 «Промысловая мера»
     url: https://adilet.zan.kz/rus/docs/V1500010606
+  - title: Куржыкаев Ж., Баринова Г.К. и др. «Биологическое описание промысловых популяций рыб реки Тобол» — Experimental Biology, 2020, № 1 (82) (лещ вселён через Верхнетобольское и Каратомарское водохранилища)
+    url: https://doi.org/10.26577/eb.2020.v82.i1.12
+  - title: Моя рыбалка — рыбалка в Костанайской области (Каратомарское и Верхнетобольское водохранилища, обновлено 02.09.2026)
+    url: https://moya-rybalka.ru/rybalka-v-kostanayskoy-oblasti/
