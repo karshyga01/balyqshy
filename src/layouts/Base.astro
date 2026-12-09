@@ -4,9 +4,10 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Seo from '../components/Seo.astro';
 import ConsentBanner from '../components/consent/ConsentBanner.astro';
+import SiteVerification from '../components/SiteVerification.astro';
 import { t } from '../i18n';
 import { ogImagePath } from '../lib/og/paths';
-import { YM_ID } from '../lib/site';
+import { GA_ID, SITE_VERIFICATION, YM_ID } from '../lib/site';
 import type { Lang } from '../lib/types';
 
 interface Props {
@@ -59,6 +60,7 @@ const image = ogImage ?? ogImagePath(canonicalPath);
       article={article}
       noindex={noindex}
     />
+    <SiteVerification google={SITE_VERIFICATION.google} bing={SITE_VERIFICATION.bing} />
   </head>
   <body>
     <a class="skip" href="#main">{t(lang, 'a11y.skip')}</a>
@@ -67,7 +69,7 @@ const image = ogImage ?? ogImagePath(canonicalPath);
       <slot />
     </main>
     <Footer lang={lang} langSwitch={langSwitch} />
-    {YM_ID && <ConsentBanner lang={lang} ymId={YM_ID} />}
+    {(YM_ID || GA_ID) && <ConsentBanner lang={lang} ymId={YM_ID} gaId={GA_ID} />}
   </body>
 </html>
 

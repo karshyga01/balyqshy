@@ -1,25 +1,36 @@
 ---
-// Cookie notice for Yandex Metrika (spec §6.10). Rendered only when the build has a counter id
-// (PUBLIC_YM_ID). Hidden in the HTML; the script shows it while the visitor has not chosen. It is a fixed
+// Cookie notice for the analytics counters (spec §6.10): Yandex Metrika and Google Analytics. Rendered only
+// when the build has at least one id (PUBLIC_YM_ID, PUBLIC_GA_ID). Hidden in the HTML; the script shows it while the visitor has not chosen. It is a fixed
 // overlay, so it never moves the page. Two equal buttons: accepting is not easier than refusing.
 import { t } from '../../i18n';
 import { localizedPath } from '../../i18n/routes';
 import type { Lang } from '../../lib/types';
+import { analyticsNames } from './names';
 
 interface Props {
   lang: Lang;
-  /** Yandex Metrika counter id; '' → nothing is rendered. */
+  /** Yandex Metrika counter id ('' = no Metrika). */
   ymId: string;
+  /** Google Analytics 4 measurement id ('' = no Google Analytics). Both empty → nothing is rendered. */
+  gaId?: string;
 }
 
-const { lang, ymId } = Astro.props;
+const { lang, ymId, gaId = '' } = Astro.props;
+const names = analyticsNames(lang, ymId, gaId);
 ---
 
 {
-  ymId && (
-    <section class="consent" data-consent-banner data-ym-id={ymId} aria-label={t(lang, 'cookie.label')} hidden>
+  (ymId || gaId) && (
+    <section
+      class="consent"
+      data-consent-banner
+      data-ym-id={ymId || undefined}
+      data-ga-id={gaId || undefined}
+      aria-label={t(lang, 'cookie.label')}
+      hidden
+    >
       <p>
-        {t(lang, 'cookie.text')} <a href={localizedPath('privacy', lang)}>{t(lang, 'cookie.more')}</a>
+        {t(lang, 'cookie.text', { names })} <a href={localizedPath('privacy', lang)}>{t(lang, 'cookie.more')}</a>
       </p>
       <div class="actions">
         <button type="button" class="choice" data-consent-choice="yes">

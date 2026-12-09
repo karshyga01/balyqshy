@@ -45,3 +45,47 @@ export function resolveYmId(value: string | undefined, testBuild: boolean): stri
   }
   return v;
 }
+
+/** Measurement id used by test builds (BALYQSHY_TEST=1) so e2e can exercise Google Analytics; never deployed. */
+export const FAKE_GA_ID = 'G-TEST000001';
+
+/**
+ * Google Analytics 4 measurement id (PUBLIC_GA_ID): «G-» and letters/digits, e.g. G-AB12CD34EF.
+ * - unset or empty → '' (no Google Analytics), or FAKE_GA_ID in a test build;
+ * - lower case is accepted and upper-cased (ids are shown in capitals in Google Analytics);
+ * - anything else (a «UA-…» Universal Analytics id, a GTM-… container, a stream number) → throws.
+ */
+export function resolveGaId(value: string | undefined, testBuild: boolean): string {
+  const v = value?.trim() ?? '';
+  if (!v) return testBuild ? FAKE_GA_ID : '';
+  if (!/^G-[A-Z0-9]{4,16}$/i.test(v)) {
+    throw new Error(
+      `Переменная PUBLIC_GA_ID задана неверно: «${v}». Нужен идентификатор потока данных Google Analytics 4 ` +
+        'вида «G-AB12CD34EF» (Google Analytics → Администратор → Потоки данных → Идентификатор потока данных). ' +
+        'Исправьте её в GitHub: Settings → Secrets and variables → Actions → Variables (см. docs/OPERATIONS.md).',
+    );
+  }
+  return v.toUpperCase();
+}
+
+/**
+ * Search-engine site-verification code for a <meta> tag: PUBLIC_GSC_VERIFICATION (Google Search Console,
+ * google-site-verification) or PUBLIC_BING_VERIFICATION (Bing Webmaster Tools, msvalidate.01).
+ * - unset or empty → '' (no meta tag);
+ * - the whole tag pasted by mistake (<meta name="…" content="CODE" />) → CODE;
+ * - otherwise one token without spaces, quotes or angle brackets, at most 200 characters, else throws.
+ */
+export function resolveSiteVerification(name: 'PUBLIC_GSC_VERIFICATION' | 'PUBLIC_BING_VERIFICATION', value: string | undefined): string {
+  let v = value?.trim() ?? '';
+  const fromTag = /\bcontent\s*=\s*["']([^"']*)["']/i.exec(v);
+  if (fromTag) v = fromTag[1].trim();
+  if (!v) return '';
+  if (!/^[^\s"'<>&]{1,200}$/.test(v)) {
+    throw new Error(
+      `Переменная ${name} задана неверно: «${v}». Нужен только код подтверждения — значение content из мета-тега ` +
+        '(без пробелов и кавычек), например «AbC123xYz…». ' +
+        'Исправьте её в GitHub: Settings → Secrets and variables → Actions → Variables (см. docs/OPERATIONS.md).',
+    );
+  }
+  return v;
+}

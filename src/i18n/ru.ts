@@ -11,6 +11,7 @@
 //   {stars}    — bite score 1–5
 //   {day}      — «Сегодня», «Завтра» or a date «08.12»
 //   {value}    — number already formatted for display, e.g. «−4,5»
+//   {names}    — analytics services of the build, e.g. «Яндекс Метрика и Google Analytics» (consent/names.ts)
 //   {weight}, {min}, {max}, {riseBefore}, {riseAfter}, {setBefore}, {setAfter} — bite heuristic settings (weights.ts)
 export const ru = {
   'site.name': 'Balyqshy',
@@ -437,20 +438,20 @@ export const ru = {
   'weekday.short.6': 'сб',
 
   'cookie.text':
-    'Мы используем cookies Яндекс Метрики, чтобы понимать, какие страницы полезны. Метрика включается только после вашего согласия.',
+    'Мы используем cookies сервисов аналитики ({names}), чтобы понимать, какие страницы полезны. Аналитика включается только после вашего согласия.',
   'cookie.accept': 'Принять',
   'cookie.more': 'Подробнее',
   'cookie.reject': 'Отказаться',
   'cookie.label': 'Согласие на cookies',
-  'consent.state.none': 'Вы ещё не сделали выбор, поэтому Метрика выключена.',
-  'consent.state.yes': 'Вы разрешили Яндекс Метрику на этом устройстве.',
-  'consent.state.no': 'Вы отказались от Яндекс Метрики на этом устройстве.',
-  'consent.allow': 'Разрешить Метрику',
-  'consent.deny': 'Запретить Метрику',
-  'consent.off': 'Сейчас Яндекс Метрика на сайте не подключена, поэтому никакие данные о посещениях не собираются.',
+  'consent.state.none': 'Вы ещё не сделали выбор, поэтому аналитика ({names}) выключена.',
+  'consent.state.yes': 'Вы разрешили аналитику ({names}) на этом устройстве.',
+  'consent.state.no': 'Вы отказались от аналитики ({names}) на этом устройстве.',
+  'consent.allow': 'Разрешить аналитику',
+  'consent.deny': 'Запретить аналитику',
+  'consent.off': 'Сейчас аналитика (Яндекс Метрика, Google Analytics) на сайте не подключена, поэтому никакие данные о посещениях не собираются.',
 
   'privacy.title': 'Политика конфиденциальности',
-  'privacy.description': 'Какие данные собирает сайт Balyqshy, зачем, как отказаться от Яндекс Метрики и как с нами связаться.',
+  'privacy.description': 'Какие данные собирает сайт Balyqshy, зачем, как отказаться от Яндекс Метрики и Google Analytics и как с нами связаться.',
   'contacts.title': 'Контакты',
   'contacts.description': 'Как связаться с сайтом Balyqshy: ошибки в сроках запретов, вопросы о данных и сотрудничество.',
   'notFound.title': 'Страница не найдена',

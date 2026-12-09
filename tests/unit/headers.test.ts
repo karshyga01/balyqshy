@@ -52,6 +52,23 @@ const rules = parseHeadersFile(file);
 const all = rules.find((r) => r.pattern === '/*');
 const header = (name: string) => all?.headers.filter(([n]) => n === name).map(([, v]) => v) ?? [];
 
+/**
+ * Third-party sources beyond the brief and Metrika, by directive: Cloudflare Web Analytics (its beacon is
+ * injected by Cloudflare's edge; reports go to /cdn-cgi/rum on 'self' or to cloudflareinsights.com) and
+ * Google Analytics 4 without Ads features (Google's CSP guide; *.analytics.google.com for Google Signals).
+ */
+const THIRD_PARTY: Record<string, string[]> = {
+  'script-src': ['https://static.cloudflareinsights.com', 'https://www.googletagmanager.com'],
+  'img-src': ['https://www.googletagmanager.com', 'https://*.google-analytics.com'],
+  'connect-src': [
+    'https://cloudflareinsights.com',
+    'https://www.googletagmanager.com',
+    'https://*.google-analytics.com',
+    'https://*.analytics.google.com',
+    'https://*.google.com',
+  ],
+};
+
 describe('public/_headers', () => {
   test('has a /* rule and only LF line endings, lines under the 2000-char Cloudflare limit', () => {
     expect(all).toBeDefined();
@@ -69,7 +86,7 @@ describe('public/_headers', () => {
     expect(d.get('default-src')).toEqual(["'self'"]);
   });
 
-  test('CSP keeps every source of the brief (plus only Yandex Metrika hosts), minus the admin-only GitHub API', () => {
+  test('CSP keeps every source of the brief (plus only Metrika, Google Analytics and Cloudflare beacon hosts), minus the admin-only GitHub API', () => {
     const d = parseCsp(header('content-security-policy')[0]);
     // Narrowed on purpose (final review, M-5): api.github.com is for the Keystatic admin only (ADMIN_CSP);
     // public pages never call it, so it is left out of the public policy.
@@ -86,11 +103,22 @@ describe('public/_headers', () => {
       for (const s of sources) {
         const known = brief.get(name)?.includes(s);
         const metrika = /^(https|wss):\/\/(mc\.yandex\.(ru|kz|com)|mc\.webvisor\.(org|com)|metri[kc]a\.yandex\.(ru|kz|com))$/.test(s);
-        expect(known || metrika, `${name} ${s} is neither in the brief nor a Metrika host`).toBe(true);
+        const other = (THIRD_PARTY[name] ?? []).includes(s);
+        expect(known || metrika || other, `${name} ${s} is neither in the brief nor a Metrika, GA or Cloudflare host`).toBe(true);
       }
     }
     expect(d.get('frame-ancestors')).not.toContain('*');
     expect(d.get('frame-ancestors')).not.toContain("'self'");
+  });
+
+  test('CSP allows the Cloudflare Web Analytics beacon and Google Analytics 4 (and nothing for ads)', () => {
+    const d = parseCsp(header('content-security-policy')[0]);
+    for (const [name, sources] of Object.entries(THIRD_PARTY)) {
+      for (const s of sources) expect(d.get(name), `${name} ${s}`).toContain(s);
+    }
+    // The beacon reports to /cdn-cgi/rum of this site when Cloudflare injects it automatically.
+    expect(d.get('connect-src')).toContain("'self'");
+    expect(file).not.toMatch(/doubleclick|googlesyndication|googleadservices/);
   });
 
   test('HSTS present', () => {

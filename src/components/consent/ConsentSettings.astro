@@ -3,25 +3,29 @@
 // that matches the stored choice and handles the buttons. Without a counter id there is nothing to choose.
 import { t } from '../../i18n';
 import type { Lang } from '../../lib/types';
+import { analyticsNames } from './names';
 
 interface Props {
   lang: Lang;
   /** Yandex Metrika counter id of the build; '' → Metrika is off. */
   ymId: string;
+  /** Google Analytics 4 measurement id of the build; '' → Google Analytics is off. */
+  gaId?: string;
 }
 
-const { lang, ymId } = Astro.props;
+const { lang, ymId, gaId = '' } = Astro.props;
+const names = analyticsNames(lang, ymId, gaId);
 ---
 
 {
-  ymId ? (
+  ymId || gaId ? (
     <div class="settings" data-consent-settings>
-      <p data-consent-state="none">{t(lang, 'consent.state.none')}</p>
+      <p data-consent-state="none">{t(lang, 'consent.state.none', { names })}</p>
       <p data-consent-state="yes" hidden>
-        {t(lang, 'consent.state.yes')}
+        {t(lang, 'consent.state.yes', { names })}
       </p>
       <p data-consent-state="no" hidden>
-        {t(lang, 'consent.state.no')}
+        {t(lang, 'consent.state.no', { names })}
       </p>
       <div class="actions">
         <button type="button" class="choice" data-consent-choice="yes">

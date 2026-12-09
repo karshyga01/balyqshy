@@ -1,13 +1,15 @@
 ---
-// Privacy policy (spec §6.10, §6.12) in plain words: what Yandex Metrika collects, why, cookies only after
-// consent, how to refuse or withdraw, where data is kept, contact. Not legal advice: the owner checks it
+// Privacy policy (spec §6.10, §6.12) in plain words: what Yandex Metrika (and Google Analytics, when the build
+// has PUBLIC_GA_ID) collects, why, cookies only after consent, how to refuse or withdraw, where data is kept,
+// Cloudflare's cookie-less visit counter, contact. Not legal advice: the owner checks it
 // against Kazakhstan's personal-data law (docs/OPERATIONS.md).
 import { t } from '../../i18n';
 import { localizedPath } from '../../i18n/routes';
 import { formatDate } from '../../lib/bans/view';
-import { YM_ID } from '../../lib/site';
+import { GA_ID, YM_ID } from '../../lib/site';
 import type { Lang } from '../../lib/types';
 import ConsentSettings from '../consent/ConsentSettings.astro';
+import { analyticsNames } from '../consent/names';
 import OutboundLink from '../OutboundLink.astro';
 import LegalLayout from './LegalLayout.astro';
 
@@ -17,10 +19,16 @@ interface Props {
 
 const { lang } = Astro.props;
 /** Date of the last change of this text. */
-const UPDATED = '2026-12-06';
+const UPDATED = '2026-12-09';
 const contacts = localizedPath('contacts', lang);
 const YANDEX_PRIVACY = 'https://yandex.ru/legal/confidential/';
 const METRIKA_TERMS = 'https://yandex.ru/legal/metrica_termsofuse/';
+const GOOGLE_PRIVACY = 'https://policies.google.com/privacy';
+const CLOUDFLARE_PRIVACY = 'https://www.cloudflare.com/privacypolicy/';
+/** Google Analytics is described only when this build has it. */
+const ga = Boolean(GA_ID);
+/** «Яндекс Метрика» or «Яндекс Метрика и Google Analytics». */
+const names = analyticsNames(lang, 'metrika', GA_ID);
 ---
 
 <LegalLayout lang={lang} route="privacy" titleKey="privacy.title" descriptionKey="privacy.description">
@@ -28,8 +36,9 @@ const METRIKA_TERMS = 'https://yandex.ru/legal/metrica_termsofuse/';
     lang === 'ru' ? (
       <>
         <p class="lead">
-          Коротко: мы не просим регистрироваться и не собираем ваше имя, телефон или e-mail. Данные о посещениях может
-          собирать только сервис Яндекс Метрика, и он включается, только если вы нажали «Принять».
+          Коротко: мы не просим регистрироваться и не собираем ваше имя, телефон или e-mail. Данные о посещениях, по
+          которым можно отличить вас от других посетителей, собирают только сервисы аналитики ({names}), и они
+          включаются, только если вы нажали «Принять». Без cookies Cloudflare считает только общую посещаемость.
         </p>
 
         <h2>Что собирает Яндекс Метрика</h2>
@@ -45,6 +54,29 @@ const METRIKA_TERMS = 'https://yandex.ru/legal/metrica_termsofuse/';
         </ul>
         <p>Метрика не сообщает нам ваше имя, телефон или e-mail.</p>
 
+        {
+          ga && (
+            <>
+              <h2>Что собирает Google Analytics</h2>
+              <p>
+                Если вы нажали «Принять», включается и Google Analytics (сервис компании Google). Он собирает похожие
+                данные: какие страницы вы открыли, откуда пришли, тип устройства и браузера, примерное местоположение
+                (по IP-адресу), до какого места прокрутили страницу и по каким ссылкам ушли на другие сайты. Записи
+                действий на странице, как Вебвизор, в нём нет. Google Analytics не сообщает нам ваше имя, телефон или
+                e-mail.
+              </p>
+            </>
+          )
+        }
+
+        <h2>Общая посещаемость без cookies (Cloudflare)</h2>
+        <p>
+          Сайт размещён в Cloudflare, и Cloudflare считает общую посещаемость сайта (сервис Cloudflare Web Analytics).
+          Этот счётчик не использует cookies, ничего не сохраняет в вашем браузере и не узнаёт вас при повторных
+          посещениях. Мы видим только общие цифры: сколько раз открывали страницы, откуда приходили, какие браузеры и
+          страны, как быстро загружались страницы. Поэтому он работает без вопроса о согласии.
+        </p>
+
         <h2>Зачем</h2>
         <p>
           Чтобы понимать, какие страницы полезны рыбакам, что трудно найти и что стоит улучшить. Мы не продаём эти
@@ -55,7 +87,14 @@ const METRIKA_TERMS = 'https://yandex.ru/legal/metrica_termsofuse/';
         <p>
           Метрика сохраняет в браузере cookies — небольшие файлы с номером посетителя (например, <code>_ym_uid</code>),
           чтобы отличать повторные посещения. Кроме cookies, Метрика записывает служебные данные в хранилище браузера
-          (localStorage, записи вида <code>_ym…</code>). Всё это появляется только после «Принять».
+          (localStorage, записи вида <code>_ym…</code>).
+          {ga && (
+            <>
+              {' '}
+              Google Analytics сохраняет cookies <code>_ga</code> и <code>_ga_…</code>.
+            </>
+          )}{' '}
+          Всё это появляется только после «Принять».
         </p>
         <p>
           Сам сайт хранит в вашем браузере только ваш выбор («Принять» или «Отказаться») и город, выбранный на главной.
@@ -64,12 +103,13 @@ const METRIKA_TERMS = 'https://yandex.ru/legal/metrica_termsofuse/';
 
         <h2>Как отказаться или изменить выбор</h2>
         <p>
-          Нажмите «Отказаться» в окне о cookies — тогда Метрика не включится. Изменить выбор можно в любой момент здесь:
+          Нажмите «Отказаться» в окне о cookies — тогда {ga ? 'Метрика и Google Analytics не включатся' : 'Метрика не включится'}.
+          Изменить выбор можно в любой момент здесь:
         </p>
-        <ConsentSettings lang={lang} ymId={YM_ID} />
+        <ConsentSettings lang={lang} ymId={YM_ID} gaId={GA_ID} />
         <p>
-          Если вы отзовёте согласие, сайт удалит cookies и записи Метрики в браузере, а если Метрика уже работала —
-          перезагрузит страницу без неё. Ещё можно очистить
+          Если вы отзовёте согласие, сайт удалит cookies и записи {ga ? 'Метрики и Google Analytics' : 'Метрики'} в
+          браузере, а если они уже работали — перезагрузит страницу без них. Ещё можно очистить
           данные сайта в настройках браузера — тогда окно о cookies появится снова.
         </p>
 
@@ -86,9 +126,23 @@ const METRIKA_TERMS = 'https://yandex.ru/legal/metrica_termsofuse/';
           </OutboundLink>
           . Мы видим в Метрике только общую статистику, без имён.
         </p>
+        {ga && (
+          <p>
+            Данные Google Analytics обрабатывает и хранит компания Google на своих серверах в разных странах, в том
+            числе в США, по своим правилам:{' '}
+            <OutboundLink href={GOOGLE_PRIVACY} kind="external">
+              политика конфиденциальности Google
+            </OutboundLink>
+            . В Google Analytics мы тоже видим только общую статистику, без имён.
+          </p>
+        )}
         <p>
           Сайт размещён в Cloudflare. Как любой хостинг, Cloudflare обрабатывает технические данные запросов (IP-адрес,
-          браузер), чтобы доставлять страницы и защищать сайт от атак.
+          браузер), чтобы доставлять страницы и защищать сайт от атак, и по ним же считает общую посещаемость:{' '}
+          <OutboundLink href={CLOUDFLARE_PRIVACY} kind="external">
+            политика конфиденциальности Cloudflare
+          </OutboundLink>
+          .
         </p>
 
         <h2>Связаться с нами</h2>
@@ -100,8 +154,8 @@ const METRIKA_TERMS = 'https://yandex.ru/legal/metrica_termsofuse/';
       <>
         <p class="lead">
           Қысқаша: біз тіркелуді сұрамаймыз және атыңызды, телефоныңызды немесе e-mail мекенжайыңызды жинамаймыз. Кірулер
-          туралы деректерді тек Яндекс Метрика қызметі жинай алады, және ол сіз «Қабылдау» батырмасын басқанда ғана
-          қосылады.
+          туралы деректерді тек аналитика қызметтері ({names}) жинай алады, және олар сіз «Қабылдау» батырмасын
+          басқанда ғана қосылады. Cloudflare cookie файлдарынсыз тек жалпы кірулер санын есептейді.
         </p>
 
         <h2>Яндекс Метрика не жинайды</h2>
@@ -117,6 +171,28 @@ const METRIKA_TERMS = 'https://yandex.ru/legal/metrica_termsofuse/';
         </ul>
         <p>Метрика бізге атыңызды, телефоныңызды немесе e-mail мекенжайыңызды бермейді.</p>
 
+        {
+          ga && (
+            <>
+              <h2>Google Analytics не жинайды</h2>
+              <p>
+                Егер сіз «Қабылдау» батырмасын бассаңыз, Google Analytics (Google компаниясының қызметі) де қосылады.
+                Ол ұқсас деректерді жинайды: қай беттерді ашқаныңызды, сайтқа қайдан келгеніңізді, құрылғы мен браузер
+                түрін, IP-мекенжай бойынша шамамен қай жерде екеніңізді, бетті қаншалықты айналдырғаныңызды және қай
+                сілтемелер арқылы басқа сайттарға өткеніңізді. Ол бізге атыңызды, телефоныңызды немесе e-mail
+                мекенжайыңызды бермейді.
+              </p>
+            </>
+          )
+        }
+
+        <h2>Cookie файлдарынсыз жалпы есеп (Cloudflare)</h2>
+        <p>
+          Сайт Cloudflare хостингінде орналасқан, және Cloudflare сайттың жалпы кірулер санын есептейді (Cloudflare Web
+          Analytics қызметі). Ол cookie файлдарын қолданбайды, браузеріңізде ештеңе сақтамайды және қайта кіргеніңізді
+          танымайды. Біз тек жалпы сандарды көреміз, сондықтан ол келісім сұрамай жұмыс істейді.
+        </p>
+
         <h2>Не үшін</h2>
         <p>
           Балықшыларға қай беттер пайдалы екенін, нені табу қиын екенін және нені жақсарту керек екенін түсіну үшін. Біз
@@ -127,8 +203,14 @@ const METRIKA_TERMS = 'https://yandex.ru/legal/metrica_termsofuse/';
         <p>
           Қайталап кірулерді ажырату үшін Метрика браузерде cookie файлдарын — келушінің нөмірі жазылған шағын файлдарды
           (мысалы, <code>_ym_uid</code>) сақтайды. Cookie файлдарынан бөлек, Метрика браузер қоймасына (localStorage)
-          <code>_ym…</code> түріндегі қызметтік жазбаларды сақтайды. Мұның бәрі тек «Қабылдау» батырмасын басқаннан кейін
-          пайда болады.
+          <code>_ym…</code> түріндегі қызметтік жазбаларды сақтайды.
+          {ga && (
+            <>
+              {' '}
+              Google Analytics <code>_ga</code> және <code>_ga_…</code> cookie файлдарын сақтайды.
+            </>
+          )}{' '}
+          Мұның бәрі тек «Қабылдау» батырмасын басқаннан кейін пайда болады.
         </p>
         <p>
           Сайттың өзі браузеріңізде тек таңдауыңызды («Қабылдау» немесе «Бас тарту») және басты беттегі таңдалған қаланы
@@ -137,13 +219,14 @@ const METRIKA_TERMS = 'https://yandex.ru/legal/metrica_termsofuse/';
 
         <h2>Қалай бас тартуға немесе таңдауды өзгертуге болады</h2>
         <p>
-          Cookie туралы терезеде «Бас тарту» батырмасын басыңыз — сонда Метрика қосылмайды. Таңдауды кез келген уақытта
+          Cookie туралы терезеде «Бас тарту» батырмасын басыңыз — сонда {ga ? 'Метрика мен Google Analytics' : 'Метрика'}{' '}
+          қосылмайды. Таңдауды кез келген уақытта
           осы жерде өзгертуге болады:
         </p>
-        <ConsentSettings lang={lang} ymId={YM_ID} />
+        <ConsentSettings lang={lang} ymId={YM_ID} gaId={GA_ID} />
         <p>
-          Келісіміңізді қайтарып алсаңыз, сайт Метриканың cookie файлдары мен браузердегі жазбаларын өшіреді, ал Метрика
-          жұмыс істеп үлгерсе, бетті онсыз қайта жүктейді. Сондай-ақ
+          Келісіміңізді қайтарып алсаңыз, сайт {ga ? 'Метрика мен Google Analytics-тің' : 'Метриканың'} cookie файлдары
+          мен браузердегі жазбаларын өшіреді, ал олар жұмыс істеп үлгерсе, бетті оларсыз қайта жүктейді. Сондай-ақ
           браузер баптауларында сайт деректерін тазалауға болады — сонда cookie туралы терезе қайта шығады.
         </p>
 
@@ -160,9 +243,24 @@ const METRIKA_TERMS = 'https://yandex.ru/legal/metrica_termsofuse/';
           </OutboundLink>
           . Біз Метрикада тек жалпы статистиканы көреміз, есімдерсіз.
         </p>
+        {ga && (
+          <p>
+            Google Analytics деректерін Google компаниясы өз серверлерінде, түрлі елдерде, соның ішінде АҚШ-та, өз
+            ережелері бойынша өңдейді және сақтайды:{' '}
+            <OutboundLink href={GOOGLE_PRIVACY} kind="external">
+              Google-дың құпиялылық саясаты
+            </OutboundLink>
+            .
+          </p>
+        )}
         <p>
-          Сайт Cloudflare хостингінде орналасқан. Кез келген хостинг сияқты, Cloudflare беттерді жеткізу және сайтты
-          шабуылдардан қорғау үшін сұраулардың техникалық деректерін (IP-мекенжай, браузер) өңдейді.
+          Сайт Cloudflare хостингінде орналасқан. Кез келген хостинг сияқты, Cloudflare беттерді жеткізу, сайтты
+          шабуылдардан қорғау және жалпы кірулер санын есептеу үшін сұраулардың техникалық деректерін (IP-мекенжай,
+          браузер) өңдейді:{' '}
+          <OutboundLink href={CLOUDFLARE_PRIVACY} kind="external">
+            Cloudflare-дың құпиялылық саясаты
+          </OutboundLink>
+          .
         </p>
 
         <h2>Бізбен байланыс</h2>

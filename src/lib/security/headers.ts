@@ -24,21 +24,44 @@ const METRIKA_UI = [
   'https://metrica.yandex.com',
 ];
 
+/**
+ * Cloudflare Web Analytics (developers.cloudflare.com/web-analytics/faq/, «Content Security Policy»).
+ * Cloudflare injects the beacon into every HTML response at its edge (an external <script type="module">,
+ * no inline code), so it is not in our HTML and needs no consent: it sets no cookies. The beacon script
+ * comes from static.cloudflareinsights.com; with automatic injection it reports to this site's own
+ * /cdn-cgi/rum ('self', checked on the live site), with a manual snippet to cloudflareinsights.com.
+ */
+const CF_BEACON_SCRIPT = 'https://static.cloudflareinsights.com';
+const CF_BEACON_REPORT = 'https://cloudflareinsights.com';
+
+/**
+ * Google Analytics 4 (gtag.js), loaded only after consent like Metrika. Hosts from Google's CSP guide
+ * (developers.google.com/tag-platform/security/guides/csp, «Google Analytics … without any Ads
+ * features»): the script from www.googletagmanager.com; hits to *.google-analytics.com (region1.…),
+ * *.analytics.google.com (Google Signals) and www.googletagmanager.com; *.google.com is in Google's
+ * connect-src list too. No Ads hosts (doubleclick, googlesyndication): the site shows no ads.
+ */
+const GTM = 'https://www.googletagmanager.com';
+const GA_SCRIPT = [GTM];
+const GA_IMG = [GTM, 'https://*.google-analytics.com'];
+const GA_CONNECT = [GTM, 'https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.google.com'];
+
 const csp = (directives: Record<string, string[]>) =>
   Object.entries(directives)
     .map(([name, sources]) => [name, ...sources].join(' '))
     .join('; ');
 
 /**
- * CSP of every public page: no inline scripts (islands are external files), no eval.
+ * CSP of every public page: no inline scripts (islands are external files), no eval. Third parties:
+ * Yandex Metrika and Google Analytics (both only after consent) and Cloudflare's cookie-less beacon.
  * connect-src has no https://api.github.com, although the brief listed it for /*: only the Keystatic admin
  * talks to GitHub, and it has its own policy (ADMIN_CSP, set by src/middleware.ts). Public pages never need it.
  */
 export const PUBLIC_CSP = csp({
   'default-src': ["'self'"],
-  'script-src': ["'self'", ...MC, 'https://yastatic.net'],
-  'img-src': ["'self'", 'data:', ...MC],
-  'connect-src': ["'self'", ...MC, ...MC_WSS, ...WEBVISOR],
+  'script-src': ["'self'", ...MC, 'https://yastatic.net', CF_BEACON_SCRIPT, ...GA_SCRIPT],
+  'img-src': ["'self'", 'data:', ...MC, ...GA_IMG],
+  'connect-src': ["'self'", ...MC, ...MC_WSS, ...WEBVISOR, CF_BEACON_REPORT, ...GA_CONNECT],
   'frame-src': [...MC, ...WEBVISOR.filter((h) => h.startsWith('https:'))],
   'style-src': ["'self'", "'unsafe-inline'"],
   'frame-ancestors': METRIKA_UI,

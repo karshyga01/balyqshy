@@ -1,14 +1,25 @@
 // Client island of the consent banner (ConsentBanner.astro) and of the settings block on the privacy page
-// (ConsentSettings.astro). Shows the banner only while there is no stored choice; loads Metrika after 'yes'.
-import { clearMetrikaCookies, clearMetrikaStorage, loadMetrika, readConsent, writeConsent, type Consent } from './consent';
+// (ConsentSettings.astro). Shows the banner only while there is no stored choice; after 'yes' loads the
+// counters this build has: Yandex Metrika (data-ym-id) and Google Analytics (data-ga-id).
+import {
+  clearGaCookies,
+  clearMetrikaCookies,
+  clearMetrikaStorage,
+  loadGoogleAnalytics,
+  loadMetrika,
+  readConsent,
+  writeConsent,
+  type Consent,
+} from './consent';
 
 const storage = () => window.localStorage;
 const banner = document.querySelector<HTMLElement>('[data-consent-banner]');
-const counterId = banner?.dataset.ymId;
+const ymId = banner?.dataset.ymId ?? '';
+const gaId = banner?.dataset.gaId ?? '';
 
-if (banner && counterId) {
+if (banner && (ymId || gaId)) {
   let current: Consent | null = readConsent(storage);
-  let metrikaLoaded = false;
+  let analyticsLoaded = false;
   const settings = document.querySelector<HTMLElement>('[data-consent-settings]');
 
   // The banner appears only once the web font is in: a font swap would otherwise resize it on screen
@@ -20,9 +31,10 @@ if (banner && counterId) {
     for (const el of settings?.querySelectorAll<HTMLElement>('[data-consent-state]') ?? []) {
       el.hidden = el.dataset.consentState !== (current ?? 'none');
     }
-    if (current === 'yes' && !metrikaLoaded) {
-      loadMetrika(window as never, document, counterId);
-      metrikaLoaded = true;
+    if (current === 'yes' && !analyticsLoaded) {
+      if (ymId) loadMetrika(window as never, document, ymId);
+      if (gaId) loadGoogleAnalytics(window as never, document, gaId);
+      analyticsLoaded = true;
     }
   };
 
@@ -30,11 +42,12 @@ if (banner && counterId) {
     current = choice;
     writeConsent(storage, choice);
     if (choice === 'no') {
-      // Remove whatever Metrika left (cookies, localStorage). It cannot be switched off in a running page,
-      // so if it was loaded here, reload without it.
+      // Remove whatever the counters left (cookies, localStorage). They cannot be switched off in a running
+      // page, so if they were loaded here, reload without them.
       clearMetrikaCookies(document);
       clearMetrikaStorage(storage);
-      if (metrikaLoaded) {
+      clearGaCookies(document);
+      if (analyticsLoaded) {
         window.location.reload();
         return;
       }

@@ -1,5 +1,5 @@
-// SEO, legal pages, consent banner and 404 (Task 14). Runs against the fixture build, where
-// PUBLIC_YM_ID falls back to a fake counter id; no request ever reaches Yandex (all routed below).
+// SEO, legal pages, consent banner and 404 (Task 14). Runs against the fixture build, where PUBLIC_YM_ID and
+// PUBLIC_GA_ID fall back to fake ids; no request ever reaches Yandex or Google (all routed below).
 import { expect, test, type Page } from '@playwright/test';
 import { SECURITY_HEADERS } from '../../src/lib/security/headers';
 
@@ -19,6 +19,8 @@ async function blockExternal(page: Page): Promise<string[]> {
   return external;
 }
 const metrika = (urls: string[]) => urls.filter((u) => /mc\.yandex\.|yastatic\.net|webvisor/.test(u));
+const google = (urls: string[]) => urls.filter((u) => /googletagmanager\.com|google-analytics\.com|analytics\.google\.com/.test(u));
+const GA_TAG = 'https://www.googletagmanager.com/gtag/js?id=G-TEST000001';
 
 function sitemapEntries(xml: string): { loc: string; links: { hreflang: string; href: string }[] }[] {
   return [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => ({
@@ -90,7 +92,7 @@ test.describe('sitemap and robots', () => {
   });
 });
 
-test.describe('consent banner and Yandex Metrika', () => {
+test.describe('consent banner, Yandex Metrika and Google Analytics', () => {
   test('no yandex metrika request before consent; request after clicking Принять', async ({ page }) => {
     const external = await blockExternal(page);
     await page.goto('/');
@@ -98,19 +100,33 @@ test.describe('consent banner and Yandex Metrika', () => {
     await expect(banner).toBeVisible();
     await expect(banner.getByRole('button', { name: 'Принять' })).toBeVisible();
     await expect(banner.getByRole('button', { name: 'Отказаться' })).toBeVisible();
+    await expect(banner).toContainText('Яндекс Метрика и Google Analytics');
     await page.waitForLoadState('networkidle');
     expect(metrika(external)).toEqual([]);
+    expect(google(external)).toEqual([]);
 
     await banner.getByRole('button', { name: 'Принять' }).click();
     await expect(banner).toBeHidden();
     await expect.poll(() => metrika(external).length).toBeGreaterThan(0);
     expect(metrika(external)[0]).toMatch(/^https:\/\/mc\.yandex\.ru\/metrika\/tag\.js/);
+    await expect.poll(() => google(external)).toEqual([GA_TAG]);
+    // Google's queue: dataLayer holds the js and config commands as Arguments objects.
+    expect(
+      await page.evaluate(() =>
+        ((window as unknown as { dataLayer: IArguments[] }).dataLayer ?? []).map((a) => [Object.prototype.toString.call(a), a[0], a[1] instanceof Date ? 'date' : a[1]]),
+      ),
+    ).toEqual([
+      ['[object Arguments]', 'js', 'date'],
+      ['[object Arguments]', 'config', 'G-TEST000001'],
+    ]);
+    expect(await page.evaluate(() => document.querySelector(`script[src*="gtag/js"]`)?.hasAttribute('async'))).toBe(true);
     expect(await page.evaluate(() => localStorage.getItem('balyqshy:consent'))).toBe('yes');
 
-    // The choice is remembered: no banner, Metrika loads straight away on the next page.
+    // The choice is remembered: no banner, both counters load straight away on the next page.
     await page.goto('/zaprety/');
     await expect(page.getByRole('region', { name: 'Согласие на cookies' })).toBeHidden();
     await expect.poll(() => metrika(external).filter((u) => u.includes('tag.js')).length).toBe(2);
+    await expect.poll(() => google(external).length).toBe(2);
   });
 
   test('Отказаться: Metrika is never injected, the choice is remembered', async ({ page }) => {
@@ -123,7 +139,9 @@ test.describe('consent banner and Yandex Metrika', () => {
     await page.waitForLoadState('networkidle');
     await expect(page.getByRole('region', { name: 'Согласие на cookies' })).toBeHidden();
     expect(metrika(external)).toEqual([]);
+    expect(google(external)).toEqual([]);
     expect(await page.evaluate(() => typeof (window as unknown as { ym?: unknown }).ym)).toBe('undefined');
+    expect(await page.evaluate(() => typeof (window as unknown as { gtag?: unknown }).gtag)).toBe('undefined');
   });
 
   test('buttons are equal: same size and style, no pre-selected choice', async ({ page }) => {
@@ -174,19 +192,26 @@ test.describe('consent banner and Yandex Metrika', () => {
     await page.getByRole('region', { name: 'Согласие на cookies' }).getByRole('button', { name: 'Отказаться' }).click();
     const settings = page.locator('[data-consent-settings]');
     await expect(settings).toContainText('Вы отказались');
-    await settings.getByRole('button', { name: 'Разрешить Метрику' }).click();
+    await settings.getByRole('button', { name: 'Разрешить аналитику' }).click();
     await expect(settings).toContainText('Вы разрешили');
     await expect.poll(() => metrika(external).length).toBeGreaterThan(0);
-    // What Metrika would have left in localStorage (the stubbed tag.js writes nothing itself).
+    await expect.poll(() => google(external).length).toBeGreaterThan(0);
+    // What the counters would have left (the stubbed tag.js and gtag.js write nothing themselves).
     await page.evaluate(() => {
       localStorage.setItem('_ym_uid', '1');
       localStorage.setItem('_ym10000001_lastHit', '2');
+      document.cookie = '_ga=GA1.1.123.456; path=/';
+      document.cookie = '_ga_TEST000001=GS1.1.1; path=/';
+      document.cookie = 'keep=1; path=/';
     });
-    await settings.getByRole('button', { name: 'Запретить Метрику' }).click();
-    // Metrika was running, so the page reloads without it; its storage keys are gone, the choice stays.
+    await settings.getByRole('button', { name: 'Запретить аналитику' }).click();
+    // The counters were running, so the page reloads without them; their storage keys and cookies are gone,
+    // the choice stays.
     await expect
       .poll(() => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('_ym'))))
       .toEqual([]);
+    await expect.poll(() => page.evaluate(() => document.cookie.split('; ').filter((c) => c.startsWith('_ga')))).toEqual([]);
+    expect(await page.evaluate(() => document.cookie)).toContain('keep=1');
     expect(await page.evaluate(() => localStorage.getItem('balyqshy:consent'))).toBe('no');
     await expect(settings).toContainText('Вы отказались');
   });
@@ -246,19 +271,24 @@ test.describe('Open Graph', () => {
 });
 
 test.describe('legal pages', () => {
-  test('privacy page (ru, kk) explains Metrika in plain words', async ({ page }) => {
+  test('privacy page (ru, kk) explains Metrika, Google Analytics and Cloudflare in plain words', async ({ page }) => {
     await page.goto('/konfidentsialnost/');
     await expect(page.locator('h1')).toHaveText('Политика конфиденциальности');
-    for (const text of ['Яндекс Метрика', 'cookies', 'Отказаться', '/kontakty/']) {
+    for (const text of ['Яндекс Метрика', 'Google Analytics', '_ga', 'Cloudflare Web Analytics', 'не использует cookies', 'cookies', 'Отказаться', '/kontakty/']) {
       await expect(page.locator('main')).toContainText(text === '/kontakty/' ? 'Контакты' : text);
     }
     await expect(page.locator('main a[href="/kontakty/"]')).toHaveCount(1);
     await expect(page.locator('main')).toContainText('на своих серверах, в основном в России');
+    await expect(page.locator('main a[href="https://policies.google.com/privacy"]')).toHaveCount(1);
+    await expect(page.locator('main a[href="https://www.cloudflare.com/privacypolicy/"]')).toHaveCount(1);
     await expect(page.locator('link[rel="alternate"][hreflang="kk-KZ"]')).toHaveAttribute('href', `${SITE}/kk/qupialylyq/`);
     await page.goto('/kk/qupialylyq/');
     await expect(page.locator('h1')).toHaveText('Құпиялылық саясаты');
     await expect(page.locator('main a[href="/kk/baylanys/"]')).toHaveCount(1);
     await expect(page.locator('main')).toContainText('негізінен Ресейде');
+    await expect(page.locator('main')).toContainText('Google Analytics');
+    await expect(page.locator('main')).toContainText('Cloudflare Web Analytics');
+    await expect(page.locator('main a[href="https://policies.google.com/privacy"]')).toHaveCount(1);
   });
 
   test('contacts page shows the contact e-mail in ru and kk', async ({ page }) => {
@@ -302,6 +332,21 @@ test.describe('404', () => {
     expect(res?.status()).toBe(404);
     await expect(page.locator('h1')).toHaveText('Страница не найдена');
   });
+});
+
+test('search-engine verification tags appear only when their codes are set (none in the fixture build)', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('meta[name="google-site-verification"]')).toHaveCount(0);
+  await expect(page.locator('meta[name="msvalidate.01"]')).toHaveCount(0);
+});
+
+test('IndexNow key file is served as plain text containing the key', async ({ request }) => {
+  const { readdirSync } = await import('node:fs');
+  const file = readdirSync('public').find((f) => /^[0-9a-f]{32}\.txt$/.test(f))!;
+  const res = await request.get(`/${file}`);
+  expect(res.status()).toBe(200);
+  expect(res.headers()['content-type']).toMatch(/^text\/plain/);
+  expect((await res.text()).trim()).toBe(file.slice(0, -4));
 });
 
 test('no external request on any page before consent', async ({ page }) => {

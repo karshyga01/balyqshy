@@ -1,5 +1,5 @@
 // JS budget (spec §6.8): every built page loads < 30 KB of gzipped JavaScript (Metrika excluded: it is
-// external and loads only after consent). Reads dist/ after `npm run build`; without a build the
+// external and loads only after consent, like Google Analytics). Reads dist/ after `npm run build`; without a build the
 // tests are skipped (CI runs them after the build, see .github/workflows).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, posix, relative } from 'node:path';
@@ -86,7 +86,7 @@ describe.skipIf(!built)('built pages (dist/client)', () => {
     console.info(`largest page JS: ${max.bytes} B gzip (${relative(CLIENT, max.page)})`);
   });
 
-  test('consent script only on pages with the banner (none at all in a build without PUBLIC_YM_ID)', () => {
+  test('consent script only on pages with the banner (none at all in a build without PUBLIC_YM_ID and PUBLIC_GA_ID)', () => {
     for (const page of pages) {
       const html = readFileSync(page, 'utf8');
       const consentJs = [...jsClosure(pageScripts(html))].filter((u) => readFileSync(join(CLIENT, u), 'utf8').includes('balyqshy:consent'));

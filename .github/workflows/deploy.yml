@@ -72,6 +72,9 @@ jobs:
           PUBLIC_KEYSTATIC_REPO: ${{ vars.PUBLIC_KEYSTATIC_REPO }}
           PUBLIC_KEYSTATIC_GITHUB_APP_SLUG: ${{ vars.PUBLIC_KEYSTATIC_GITHUB_APP_SLUG }}
           PUBLIC_YM_ID: ${{ vars.PUBLIC_YM_ID }}
+          PUBLIC_GA_ID: ${{ vars.PUBLIC_GA_ID }}
+          PUBLIC_GSC_VERIFICATION: ${{ vars.PUBLIC_GSC_VERIFICATION }}
+          PUBLIC_BING_VERIFICATION: ${{ vars.PUBLIC_BING_VERIFICATION }}
 
       - name: JS budget of the built pages
         if: github.event_name != 'schedule'
@@ -99,3 +102,12 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      # IndexNow: tell Bing, Yandex and the other IndexNow engines about the published pages (key file
+      # public/<key>.txt). Only after a push (new or changed content), not on the scheduled forecast
+      # rebuilds. Best effort: the script never fails, and this step may not fail the deploy either.
+      - name: Notify search engines (IndexNow)
+        if: github.event_name == 'push'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node scripts/indexnow.mjs dist

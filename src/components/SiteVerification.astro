@@ -1,0 +1,15 @@
+---
+// Search-engine ownership checks (docs/OPERATIONS.md, step 11): Google Search Console reads
+// <meta name="google-site-verification">, Bing Webmaster Tools <meta name="msvalidate.01">. The codes come
+// from the build variables PUBLIC_GSC_VERIFICATION and PUBLIC_BING_VERIFICATION (src/lib/site.ts); an
+// empty code renders nothing. A DNS TXT record in Cloudflare verifies the domain without any of this.
+interface Props {
+  google: string;
+  bing: string;
+}
+
+const { google, bing } = Astro.props;
+---
+
+{google && <meta name="google-site-verification" content={google} />}
+{bing && <meta name="msvalidate.01" content={bing} />}

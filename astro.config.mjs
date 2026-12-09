@@ -6,7 +6,7 @@ import keystatic from '@keystatic/astro';
 import tailwindcss from '@tailwindcss/vite';
 import { hreflangSitemap } from './src/integrations/sitemap-hreflang.mjs';
 import { testBuildMarker } from './src/integrations/test-build-marker.mjs';
-import { parseKeystaticRepo, resolveYmId } from './src/lib/build-env.ts';
+import { parseKeystaticRepo, resolveGaId, resolveSiteVerification, resolveYmId } from './src/lib/build-env.ts';
 
 // Only `astro build` and `astro preview` use the Cloudflare adapter. Without it, `astro dev` stays a
 // Node server: with it, the dev server would run inside workerd, where Keystatic's local mode
@@ -20,6 +20,9 @@ const useAdapter = astroCommand === 'build' || astroCommand === 'preview';
 if (astroCommand === 'build') {
   parseKeystaticRepo(process.env.PUBLIC_KEYSTATIC_REPO);
   resolveYmId(process.env.PUBLIC_YM_ID, process.env.BALYQSHY_TEST === '1');
+  resolveGaId(process.env.PUBLIC_GA_ID, process.env.BALYQSHY_TEST === '1');
+  resolveSiteVerification('PUBLIC_GSC_VERIFICATION', process.env.PUBLIC_GSC_VERIFICATION);
+  resolveSiteVerification('PUBLIC_BING_VERIFICATION', process.env.PUBLIC_BING_VERIFICATION);
 }
 
 export default defineConfig({
