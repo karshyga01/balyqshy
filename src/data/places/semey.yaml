@@ -47,7 +47,7 @@ places:
       Иртыше ниже Шульбинской ГЭС действует нерестовый запрет, сроки смотрите на странице запретов. Осётр под
       полным запретом: если попался, сразу отпустите. У моста на остров ловить нельзя — правила рыболовства,
       п. 9.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Visit East Qazaqstan (туристский информационный центр ВКО): река Иртыш'
@@ -82,7 +82,7 @@ places:
       аншлаги или работает охрана, уточните правила на месте. В мае на время работ на ГЭС часть водохранилища
       осушают. Весенний лёд в заливах становится рыхлым. У плотины ГЭС и ближе 500 м от устьев впадающих рек
       (в том числе Кызыл-Су) ловить нельзя — правила рыболовства, п. 9.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Казахстанская правда: «Море в миниатюре» — Шульбинское водохранилище (26.06.2026)'
@@ -128,7 +128,7 @@ places:
       whatsapp: '+7 913 813 14 54'
       instagram: karpovoe.kz
       website: https://karpovoe.kz
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Сайт хозяйства: Карповое озеро «Шанс» — цены и правила'
@@ -159,7 +159,7 @@ places:
     contacts:
       whatsapp: '+7 747 223 01 23'
       instagram: kislorod_staraya_krepost
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'We Project: куда поехать на майские из Семея — 10 баз отдыха (29.04.2026)'

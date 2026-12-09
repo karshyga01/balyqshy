@@ -49,7 +49,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/maximus-resident-msre24m-7-30g-2-4m-113638635/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Maximus Butcher-X 24ML MSBX24ML 2.4 м 5-21 г
         level: middle
@@ -59,7 +59,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/maximus-butcher-x-24ml-msbx24ml-5-21g-2-4m-100513324/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: katushka
     name:
@@ -86,7 +86,7 @@ items:
         sources:
           - title: Shimano — страница серии Sienna FG
             url: https://fish.shimano.com/en-GB/product/reels/spinning/frontdrag/a0710000020emhkaaw.html
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Daiwa 21 Legalis CS LT 2500
         level: middle
@@ -96,7 +96,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/daiwa-21-legalis-cs-lt-2500-105472867/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Shimano Nasci FC 2500
         level: upper
@@ -106,7 +106,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/shimano-nasci-fc-2500-107019792/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: shnur-ili-leska
     name:
@@ -130,7 +130,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/leska-sufix-monofil-naja-ds1uk025024a9u-0-25-mm-prozrachnyi-135603569/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: YGK X-Braid Braid Cord X4 0.128 мм 150 м
         level: middle
@@ -140,7 +140,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/leska-ygk-pletenaja-braid-cord-x4-150m-0-128-mm-zelenyi-100758844/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: 'YGK X-Braid Super Jigman X4 #0.8 0.14 мм 200 м'
         level: upper
@@ -150,7 +150,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/leska-ygk-pletenaja-x-braid-super-jigman-x4-0-8-14lb-200m-0-14-mm-mul-tikolor-139029253/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: povodok
     name:
@@ -174,7 +174,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/taifun-taifun-povodki-dlja-rybalki-stal-nye-s-vertljugom-i-zastezhkoi-20-sht-0-35-zelenyi-seryi-171605212/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Sunline Siglon FC SIGFC30C 0.35 мм 30 м
         level: middle
@@ -184,7 +184,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/sunline-fljuorokarbonovaja-leska-sigfc30c-0-35-mm-prozrachnyi-101914310/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: zastezhki
     name:
@@ -207,7 +207,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/vertljug-s-karabinom-taifun-taifun-vertljug-s-zastezhkoi-rolling-swivel-with-nice-snap-tsv-bn-r-10-test-12-kg-up-10-sht--143139619/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Owner 52482-06
         level: middle
@@ -217,7 +217,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/zastezhka-owner-52482-06-132913557/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: 'Decoy SN-2 V Snap #1'
         level: upper
@@ -227,7 +227,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/zastezhka-decoy-sn-2-v-snap-1-169697987/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: vertushki
     name:
@@ -251,7 +251,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/blesna-mepps-aglia-decoree-2-1-sht-zolotistyi-krasnyi-100936912/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Blue Fox Vibrax BFF3
         level: middle
@@ -261,7 +261,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/blesna-blue-fox-blue-fox-vibrax-bff3-gfr-1-sht-9-5-mm-zolotoi-oranzhevyi-176950434/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: kolebalki
     name:
@@ -283,7 +283,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/blesna-onlitop-kastmaster-kast-13-13g-1-sht-141811147/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Mepps Syclops №2 17 г
         level: middle
@@ -293,7 +293,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/blesna-mepps-syclops-2-blister-fluo-chartreuse-17g-1-sht-171167471/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: dzhig-golovki
     name:
@@ -316,7 +316,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/drobinka-lucky-john-ljmj01-0070-7-g-136196253/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Рыболовная империя Джиг-головки Aberdeen 1/0 12 г (5 шт.)
         level: middle
@@ -326,7 +326,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/krjuchok-dlja-rybalki-rybolovnaja-imperija-dzhig-golovki-aberdeen-1-0-90grad-12gr-5sht-dzhigovyi-serebristyi-5-sht-177314566/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: silikon
     name:
@@ -349,7 +349,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/mjagkaja-primanka-lucky-john-tioga-140103-7-sht-101845522/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Keitech Easy Shiner 3" (10 шт.)
         level: middle
@@ -359,7 +359,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/mjagkaja-primanka-keitech-easy-shiner-3-10-sht-102178689/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: voblery
     name:
@@ -384,7 +384,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/vobler-yo-zuri-hardcore-minnow-flat-70sp-1-sht-70-mm-golden-shiner-177469042/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: ZipBaits Rigge 70 SP
         level: middle
@@ -394,7 +394,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/vobler-zipbaits-rigge-70-sp-1595-01-31-1-sht-70-mm-996-shining-chart-139436019/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: korobka
     name:
@@ -417,7 +417,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/korobka-dlja-primanok-meiho-meiho-sfc-lure-case-m-prozrachnyi-100796844/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Meiho Versus VS-3020ND-C
         level: middle
@@ -427,7 +427,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/meiho-versus-vs-3020nd-c-100514329/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Meiho L-3L
         level: upper
@@ -437,7 +437,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/korobka-dlja-primanok-meiho-l-3l-prozrachnyi-101239960/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: ekstraktor-i-zevnik
     name:
@@ -459,7 +459,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/ekstraktor-taifun-ekstraktor-taifun-dlja-rybolovnyh-krjuchkov-150903833/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Рыболовный зажим (корнцанг) 16 см
         level: middle
@@ -469,7 +469,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/ekstraktor-30030903-rybolovnyi-zazhim-korntsang-dlja-izvlechenija-krjuchkov-16sm--185811669/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Набор рыболовных инструментов 3 в 1 (экстрактор, зевник, страховочный трос)
         level: upper
@@ -479,7 +479,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/rybolovnyi-nabor-rybolovnyh-instrumentov-3-v-1-ekstraktor-dlja-krjuchkov-zevnik-dlja-schuki-strahovochnyi-tros-s-karabinami-189198348/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: kusachki
     name:
@@ -502,7 +502,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/schiptsy-pp111-109909321/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Samolla SAM-23-4 (5 в 1)
         level: middle
@@ -512,7 +512,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/ploskogubtsy-rybolovnye-mnogofunktsional-nye-5-v-1-samolla-sam-23-4-162468244/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Grows Culture Aluminium Fishing Pliers 6"
         level: upper
@@ -522,5 +522,5 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/ploskogubtsy-grows-culture-ploskogubtsy-rybolovnye-grows-culture-aluminium-fishing-pliers-6-blue-15sm-157175794/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'

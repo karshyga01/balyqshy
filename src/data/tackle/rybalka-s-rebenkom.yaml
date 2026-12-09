@@ -46,7 +46,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/flagman-udilische-force-rank-pole-400-mahovoe-4-m-170899383/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: ВОЛЖАНКА б/к Микро 001-0100 3 м
         level: middle
@@ -56,7 +56,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/volzhanka-b-k-mikro-001-0100-mahovoe-3-m-178404393/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Salmo Diamond Pocket Pole 5430-400
         level: upper
@@ -66,7 +66,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/salmo-diamond-pocket-pole-5430-400-2-12g-4-0m-100799025/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: gotovaya-osnastka
     name:
@@ -90,7 +90,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/poplavochnyi-230101606-165445809/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Salmo 8850-030
         level: middle
@@ -100,7 +100,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/salmo-8850-030-16-sm-128736088/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: nasadki
     name:
@@ -124,7 +124,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/dunaev-nasadka-paket-carpella-kukuruza-zheltaja-100g-vanil-vanil-0-1-kg-168984467/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: 'TAIFUN Съедобная резина «Опарыш», 250 шт.'
         level: middle
@@ -134,7 +134,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/taifun-s-edobnaja-rezina-oparysh-attraktant-krevetka-250-sht-oparysh-0-1-kg-150515899/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Lion Baits LBTH-0001 Карп-карась
         level: upper
@@ -144,7 +144,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/lion-baits-lbth-0001-karp-karas-0-3-kg-175572302/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: spasatelnyy-zhilet
     name:
@@ -172,7 +172,7 @@ items:
         sources:
           - title: 'Правила безопасности на водоёмах (приказ МВД РК от 19.01.2015 № 34), п. 14, подп. 16, 17 и 17-1'
             url: https://adilet.zan.kz/rus/docs/V15C0010335
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Helios Немо HS-LV-N-30
         level: upper
@@ -184,7 +184,7 @@ items:
         sources:
           - title: 'Правила безопасности на водоёмах (приказ МВД РК от 19.01.2015 № 34), п. 14, подп. 16, 17 и 17-1'
             url: https://adilet.zan.kz/rus/docs/V15C0010335
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: panama
     name:
@@ -210,7 +210,7 @@ items:
         sources:
           - title: 'ВОЗ — «Защита от солнца» (вопросы и ответы)'
             url: https://www.who.int/ru/news-room/questions-and-answers/item/sun-protection
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Панама MOXXY MX-0027
         level: middle
@@ -222,7 +222,7 @@ items:
         sources:
           - title: 'ВОЗ — «Защита от солнца» (вопросы и ответы)'
             url: https://www.who.int/ru/news-room/questions-and-answers/item/sun-protection
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: krem-ot-solntsa
     name:
@@ -248,7 +248,7 @@ items:
         sources:
           - title: 'ВОЗ — «Защита от солнца» (вопросы и ответы)'
             url: https://www.who.int/ru/news-room/questions-and-answers/item/sun-protection
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Nivea Sun Babies & Kids SPF 50+ спрей 200 мл
         level: middle
@@ -260,7 +260,7 @@ items:
         sources:
           - title: 'ВОЗ — «Защита от солнца» (вопросы и ответы)'
             url: https://www.who.int/ru/news-room/questions-and-answers/item/sun-protection
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: La Roche-Posay Anthelios детское молочко SPF 50 250 мл
         level: upper
@@ -272,7 +272,7 @@ items:
         sources:
           - title: 'ВОЗ — «Защита от солнца» (вопросы и ответы)'
             url: https://www.who.int/ru/news-room/questions-and-answers/item/sun-protection
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: ot-kleshchey-i-komarov
     name:
@@ -301,7 +301,7 @@ items:
             url: https://www.gov.kz/memleket/entities/dsm/press/news/details/1012758?lang=ru
           - title: 'Sputnik Казахстан — «После укусов клещей в Казахстане с начала сезона к медикам обратились 13 тысяч человек» (30.06.2026)'
             url: https://ru.sputnik.kz/20260630/posle-ukusov-kleschey-v-kazakhstane-s-nachala-sezona-k-medikam-obratilis-13-tysyach-chelovek-64565613.html
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Gardex Baby аэрозоль от клещей и комаров на одежду 100 мл
         level: middle
@@ -315,7 +315,7 @@ items:
             url: https://www.gov.kz/memleket/entities/dsm/press/news/details/1012758?lang=ru
           - title: 'Sputnik Казахстан — «После укусов клещей в Казахстане с начала сезона к медикам обратились 13 тысяч человек» (30.06.2026)'
             url: https://ru.sputnik.kz/20260630/posle-ukusov-kleschey-v-kazakhstane-s-nachala-sezona-k-medikam-obratilis-13-tysyach-chelovek-64565613.html
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: teplaya-odezhda
     name:
@@ -338,7 +338,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/dozhdevik-eva-belyi-detskii-121943664/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Флиска Decathlon синий
         level: middle
@@ -348,5 +348,5 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/fliska-decathlon-sinii-18879390b/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'

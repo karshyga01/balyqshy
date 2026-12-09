@@ -44,7 +44,7 @@ places:
     caution: >-
       Весной на Есиле действует нерестовый запрет — сроки смотрите на странице запретов Астаны. У мостов
       ловить нельзя — правила рыболовства, п. 9.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Давай Сходим: места для рыбалки в Астане (11.06.2024)'
@@ -74,7 +74,7 @@ places:
     caution: >-
       Весной на Нуре действует нерестовый запрет — сроки смотрите на странице запретов. Если на берегу стоят
       аншлаги о закреплённом участке или работает егерь, ловить можно только по путёвке.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'We Project: Майбалык, Коянды и Силеты — 6 мест в окрестностях Астаны, где можно порыбачить (20.08.2017)'
@@ -105,7 +105,7 @@ places:
       предупреждает, что может потребоваться разрешение. Если на берегу стоят аншлаги о закреплённом
       водоёме или работает егерь, ловите только по путёвке. Весной действует нерестовый запрет — сроки
       смотрите на странице запретов.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'NewTimes.kz: ТОП мест для рыбалки в Астане (05.09.2025)'
@@ -133,7 +133,7 @@ places:
       проверьте маршрут.
     caution: >-
       Весной действует нерестовый запрет — сроки смотрите на странице запретов.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Давай Сходим: места для рыбалки в Астане (11.06.2024)'
@@ -160,7 +160,7 @@ places:
     contacts:
       phone: '+7 700 400 40 40'
       instagram: qoiandy_resort
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Давай Сходим: база отдыха Qoiandy'
@@ -189,7 +189,7 @@ places:
     contacts:
       phone: '+7 775 666 99 22'
       instagram: chistye_prudy_astana
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Давай Сходим: база отдыха «Чистые пруды»'
@@ -219,7 +219,7 @@ places:
     contacts:
       phone: '+7 708 425 25 35'
       instagram: dom.otdyha.nura56
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Давай Сходим: дом отдыха «Нура» (24.11.2023)'
@@ -248,7 +248,7 @@ places:
     contacts:
       phone: '+7 701 793 34 37'
       instagram: stolichnyeraki
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Давай Сходим: зона отдыха «Столичные раки»'
@@ -275,7 +275,7 @@ places:
       участках, которые укажет база или егерь.
     contacts:
       phone: '+7 700 770 82 82'
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Давай Сходим: 11 зон отдыха рядом с Астаной (13.11.2024)'

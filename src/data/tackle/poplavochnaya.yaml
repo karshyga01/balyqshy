@@ -46,7 +46,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/flagman-udilische-force-rank-pole-500-mahovoe-5-m-170899386/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Salmo Sniper Pole Medium 5304-500
         level: middle
@@ -56,7 +56,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/salmo-sniper-pole-medium-m-5304-500-20g-5-0m-100675324/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Salmo Diamond Pole Medium 2229-500
         level: upper
@@ -66,7 +66,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/salmo-diamond-pole-medium-m-5-00-2229-500-3-20g-5m-109523689/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: bolonskoe-udilishche
     name:
@@ -90,7 +90,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/mikado-princess-10-30g-bolonskoe-5-m-135457523/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Flagman Cast Master Bolo CMB500
         level: upper
@@ -100,7 +100,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/flagman-cast-master-bolo-cmb500-5-m-108695377/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: leska
     name:
@@ -125,7 +125,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/leska-fishman-monofil-naja-megastrong-0-16mm-0-16-mm-prozrachnyi-124321088/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Sufix Platinum XL Strong 0,16 мм 100 м
         level: middle
@@ -135,7 +135,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/leska-sufix-monofil-naja-leska-sufix-platinum-xl-strong-0-16mm-100m-0-16-mm-zelenyi-108500002/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Owner Broad 0,14 мм 25 м
         level: upper
@@ -145,7 +145,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/leska-owner-monofil-naja-owner-broad-monofil-naja-prozrachnaja-0-14mm-25m-0-14-mm-prozrachnyi-147581724/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: poplavki
     name:
@@ -169,7 +169,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/cralusso-balsa-float-1201-kaplja-1-sht-184913850/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Salmo 9157-020
         level: middle
@@ -179,7 +179,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/salmo-bal-zovyi-9157-020-prjamaja-1-sht-109957236/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: 'Wormix #810, набор 1/1,5/2 г'
         level: upper
@@ -189,7 +189,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/wormix-wormix-810-1-1-5-2gr-po1sht-sredn-tubus-kaplja-3-sht-173544173/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: drobinki
     name:
@@ -213,7 +213,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/drobinka-pallini-gruz-v-nabore-pallini-100g-0-2-1-0g-0-2-g-171535306/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Salmo 1007-ST50
         level: middle
@@ -223,7 +223,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/drobinka-salmo-1007-st50-1-g-121771024/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Flagman MMI0007
         level: upper
@@ -233,7 +233,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/drobinka-flagman-mmi0007-0-39-g-116636936/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: kryuchki
     name:
@@ -258,7 +258,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/krjuchok-dlja-rybalki-radar-691444-odinarnyi-serebristyi-50-sht-106320458/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Koi Roach KH911-16BN
         level: middle
@@ -268,7 +268,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/koi-roach-kh911-16bn-chernyi-10-sht-112885733/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Owner 50922 Pin Hook №12
         level: upper
@@ -278,7 +278,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/owner-50922-pin-hook-12-odinarnyi-serebristyi-11-sht-132656593/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: ekstraktor
     name:
@@ -302,7 +302,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/ekstraktor-taifun-ekstraktor-taifun-dlja-rybolovnyh-krjuchkov-150903833/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Taifun экстрактор для снятия крючков (дизгоржер)
         level: middle
@@ -312,7 +312,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/ekstraktor-taifun-ekstraktor-taifun-dlja-snjatija-rybolovnyh-krjuchkov-dizgorzher--150230872/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Taifun корнцанг изогнутый
         level: upper
@@ -322,7 +322,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/korntsang-taifun-taifun-korntsang-zazhim-rybolovnyi-izognutyi-nerzh-stal-ekstraktor-153274519/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: sadok
     name:
@@ -346,7 +346,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/w-p-e-45-250-d45sm-2-5m-v-sumke-104864653/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: VitFishing Береговой Vit-45250
         level: middle
@@ -356,7 +356,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/vitfishing-sadok-beregovoi-vit-45250-45x250sm-prorezinennyi-v-sumke-140495705/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Kaida CH04-300
         level: upper
@@ -366,7 +366,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/kaida-sadok-sadok-kvadratnyi-beregovoi-sportivnyi-kaida-ch04-300-148640551/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: podsachek
     name:
@@ -390,7 +390,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/taifun-podsachek-taifun-podsak-teleskopicheskii-dlja-rybalki-60-sm-dlina-do-204-sm-169037715/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: CE-318070 d60 см 1,4–2,3 м
         level: middle
@@ -400,7 +400,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/ce-318070-d60sm-1-4-2-3m-teleskopicheskii-103984408/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Taifun подсак телескопический 140–225 см, кольцо 70 см
         level: upper
@@ -410,7 +410,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/taifun-podsachek-podsak-taifun-rybolovnyi-teleskopicheskii-140-225-sm-kol-tso-70-sm-neilonovaja-setka-s-krasnoi-okantovkoi-147958836/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: nasadki
     name:
@@ -434,7 +434,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/lion-baits-kukuruza-nasadochnaja-lbnc-002-klubnika-0-05-kg-138948438/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Fishka 335 тесто кукурузное, клубника, 150 г
         level: middle
@@ -444,5 +444,5 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/fishka-335-testo-kukuruznoe-rybolovnoe-s-zapahom-klubnika-klubnika-0-15-kg-166721689/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'

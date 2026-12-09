@@ -44,7 +44,7 @@ places:
       С 15 апреля по 30 июня на Таласе действует нерестовый запрет (по данным FishHunt.kz) — точные сроки на текущий
       год смотрите на странице запретов. В половодье течение сильное, к воде с детьми не подходите. У мостов,
       шлюзов и водозаборов, в оросительных каналах ловить нельзя — правила рыболовства, п. 9.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'FishHunt.kz: Река Талас, Жамбылская область'
@@ -72,7 +72,7 @@ places:
     caution: >-
       Рыбалка только по путёвке, условия уточняйте у пользователя водоёма на месте. Весной действует нерестовый
       запрет — сроки смотрите на странице запретов.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'FishHunt.kz: Терс-Ащибулакское водохранилище, Жамбылская область'
@@ -99,7 +99,7 @@ places:
     caution: >-
       Ловля по путёвке. В бассейне реки Асса с 1 марта по 1 июля действует сезонный запрет на лов — точные сроки
       смотрите на странице запретов. На лёд выходите только когда он надёжно встал.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'FishHunt.kz: Озеро Акколь (Жамбылская обл.)'
@@ -126,7 +126,7 @@ places:
     caution: >-
       Рыбалка по путёвке. На реке Шу выше водохранилища с 15 апреля по 30 июня действует нерестовый запрет — сроки
       смотрите на странице запретов.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'FishHunt.kz: Тасоткельское водохранилище, Жамбылская область'
@@ -157,7 +157,7 @@ places:
       phone: '+7 707 877 34 01'
       whatsapp: '+7 707 877 34 01'
       instagram: ostrova_jumanji_taraz
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: '2ГИС: Острова Джуманджи, база отдыха (Тараз)'
@@ -183,7 +183,7 @@ places:
       phone: '+7 771 598 15 16'
       whatsapp: '+7 771 598 15 16'
       instagram: balbulaq_taraz
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'FishHunt.kz: Форелевое хозяйство Balbulaq'
@@ -209,7 +209,7 @@ places:
       phone: '+7 777 944 71 77'
       whatsapp: '+7 777 944 71 77'
       instagram: familypark.08
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'FishHunt.kz: Форелевое хозяйство Family Park'

@@ -47,7 +47,7 @@ places:
       Сети на Копе запрещены: в 2018 году во время рейда на озере изъяли сети и выявили нарушения. Бесплатная
       норма — до 5 кг рыбы на человека. Не выходите на тонкий лёд по перволедью и не выезжайте на него на
       машине. Весной действует нерестовый запрет, сроки смотрите на странице запретов.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-09'
     sources:
       - title: 'Акмолинская правда: Когда рыбалка пуще охоты (31.12.2019)'
@@ -92,7 +92,7 @@ places:
     contacts:
       phone: '+7 716 226 95 50'
       website: https://gnppkokshetau.kz/easyfishing-prilozhenie/
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'ГНПП «Кокшетау»: Easy Fishing приложение'
@@ -133,7 +133,7 @@ places:
     contacts:
       phone: '+7 716 226 95 50'
       website: https://gnppkokshetau.kz/easyfishing-prilozhenie/
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'ГНПП «Кокшетау»: Easy Fishing приложение'
@@ -170,7 +170,7 @@ places:
     contacts:
       phone: '+7 716 226 95 50'
       website: https://gnppkokshetau.kz/easyfishing-prilozhenie/
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'ГНПП «Кокшетау»: Easy Fishing приложение'
@@ -204,7 +204,7 @@ places:
       (в 2024 году — с 11 ноября по 11 декабря), уточняйте сроки перед поездкой. Не путайте эти озёра с
       заповедным озером Жукей: там задерживают браконьеров, рыбачить туда не ездите. Ловить сетями
       любителям запрещено.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Sputnik Казахстан: Как получить разрешение на рыбную ловлю в нацпарке «Бурабай» (20.02.2022)'
@@ -240,7 +240,7 @@ places:
       phone: '+7 777 936 00 69'
       whatsapp: '+7 777 936 00 69'
       instagram: biofish.kz
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: '2ГИС: Biosphere Fish, форелевое хозяйство (Акылбай)'

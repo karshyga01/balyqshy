@@ -43,7 +43,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/spasalki-statix-dlja-zimnei-rybalki-151442715/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Спасалки ТРИ КИТА 660079
         level: middle
@@ -53,7 +53,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/spasalki-tri-kita-660079-133384417/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: 'Спасалки Big fish Самоспасатель со свистком + верёвка (фал) 12 м'
         level: upper
@@ -63,7 +63,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/spasalki-big-fish-samospasatel-so-svistkom-verevka-fal-12-metrov-diametr-11-mm--186676151/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: verevka
     name:
@@ -90,7 +90,7 @@ items:
         sources:
           - title: 'Правила безопасности на водоёмах (приказ МВД РК от 19.01.2015 № 34, ред. приказа МЧС РК от 14.09.2023 № 488), п. 48'
             url: https://adilet.zan.kz/rus/docs/V15C0010335
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: 'Канат полипропиленовый ORIENT Tools, 12 мм, 20 м, белый'
         level: middle
@@ -102,7 +102,7 @@ items:
         sources:
           - title: 'Правила безопасности на водоёмах (приказ МВД РК от 19.01.2015 № 34, ред. приказа МЧС РК от 14.09.2023 № 488), п. 48'
             url: https://adilet.zan.kz/rus/docs/V15C0010335
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: peshnya
     name:
@@ -128,7 +128,7 @@ items:
         sources:
           - title: 'Правила безопасности на водоёмах (приказ МВД РК от 19.01.2015 № 34, ред. приказа МЧС РК от 14.09.2023 № 488), п. 48'
             url: https://adilet.zan.kz/rus/docs/V15C0010335
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Пешня Яман Я-ЛД-01
         level: middle
@@ -140,7 +140,7 @@ items:
         sources:
           - title: 'Правила безопасности на водоёмах (приказ МВД РК от 19.01.2015 № 34, ред. приказа МЧС РК от 14.09.2023 № 488), п. 48'
             url: https://adilet.zan.kz/rus/docs/V15C0010335
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Пешня ТОНАР T-PR-02
         level: upper
@@ -152,7 +152,7 @@ items:
         sources:
           - title: 'Правила безопасности на водоёмах (приказ МВД РК от 19.01.2015 № 34, ред. приказа МЧС РК от 14.09.2023 № 488), п. 48'
             url: https://adilet.zan.kz/rus/docs/V15C0010335
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: ledostupy
     name:
@@ -176,7 +176,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/sport-power-ledostupy-koshki-8-shipov-razmer-40-45-l-40-45-114039810/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Ледоступы UTA PRO, 10 шипов, размер 41–47
         level: middle
@@ -186,7 +186,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/ledostupy-uta-pro-41-47-sh10-41-47-149182892/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Ледоступы MASATO XL, 42–45
         level: upper
@@ -196,7 +196,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/masato-xl-chernyi-42-45-123903080/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: spasatelnyy-zhilet
     name:
@@ -220,7 +220,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/yamaha-spasatel-nyi-spasatel-nyi-zhilet-yamaha-ymh-07-r-3xl-sinii-xxxl-58-60--178925625/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: 'Taifun спасательный жилет для рыбалки и лодки со свистком, р. 56'
         level: middle
@@ -230,7 +230,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/taifun-spasatel-nyi-taifun-spasatel-nyi-zhilet-dlja-rybalki-i-lodki-so-svistkom-reguliruemyi-universal-nyi-signal-nyi-56-162092271/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: 'Жилет спасательный RodStars взрослый 110–120 кг, р. 64–68'
         level: upper
@@ -240,7 +240,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/spasatel-nyi-rodstars-vzroslyi-110-120-kg-64-68-razmer-140663841/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: kostyum-poplavok
     name:
@@ -264,7 +264,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/kostjum-norfin-kombinezon-zimnii-plavajuschii-norfin-signal-pro-xxxl-xxxl-186278630/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Костюм Huntsman Siberia Floating, ткань Breathable
         level: middle
@@ -274,7 +274,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/kostjum-huntsman-poplavok-siberia-floating-tkan-breathable-56-58-134463639/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Костюм-поплавок Remington Riverman FMP2011-036
         level: upper
@@ -284,7 +284,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/kostjum-remington-poplavok-riverman-fmp2011-036-l-186619551/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: svistok
     name:
@@ -307,7 +307,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/svistok-glidegoods-fox-international-40-krasnyi-134494194/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Свисток FOX 40 EPIK
         level: middle
@@ -317,7 +317,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/svistok-fox-40-epik-179471155/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: germochehol-dlya-telefona
     name:
@@ -341,7 +341,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/chehol-ugreen-dlja-universal-nyi-universal-nyi-prozrachnyi-106196872/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Водонепроницаемый чехол Baseus, универсальный, прозрачный
         level: middle
@@ -351,7 +351,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/baseus-dlja-universal-nyi-universal-nyi-prozrachnyi-117632693/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: termos
     name:
@@ -375,7 +375,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/klassicheskii-termos-arktika-101-1000-1-l-seryi-34200325/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Термос Арктика 106-1200, 1,2 л
         level: middle
@@ -385,7 +385,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/klassicheskii-termos-arktika-106-1200-1-2-l-chernyi-100500695/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Термос Stanley Classic Legendary 10-11346-096, 1 л
         level: upper
@@ -395,5 +395,5 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/klassicheskii-termos-stanley-classic-legendary-10-11346-096-1-l-oranzhevyi-162647961/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'

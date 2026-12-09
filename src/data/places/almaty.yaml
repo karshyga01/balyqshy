@@ -51,7 +51,7 @@ places:
       бывшего 90-го км вверх по Или до устья Шарына, любой лов запрещён круглый год. Весной на всём
       водохранилище действует нерестовый запрет — сроки смотрите на странице запретов. Выход на лёд вечером и
       ночью запрещён, жилет на льду обязателен, за нарушения штрафуют.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: '24.kz: рейд по безопасности на льду проводят в Конаеве (29.01.2026)'
@@ -88,7 +88,7 @@ places:
       смотрите на странице запретов Алматинской области. Если на берегу стоят аншлаги о закреплённом участке,
       ловить можно только по путёвке. У плотины ГЭС и у мостов ловить нельзя — правила рыболовства, п. 9:
       ищите место ниже по течению.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Давай Сходим: дикая рыбалка под Алматы (19.09.2024)'
@@ -121,7 +121,7 @@ places:
       водохранилище, а весной на Капшагае и всех впадающих в него реках действует нерестовый запрет — перед
       поездкой весной проверьте сроки на странице запретов. Если на берегу стоят аншлаги о закреплённом
       участке, ловить можно только по путёвке.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Давай Сходим: места близ Алматы, где можно порыбачить (04.06.2024)'
@@ -161,7 +161,7 @@ places:
       phone: '+7 701 951 30 82'
       whatsapp: '+7 701 951 30 82'
       instagram: akshi_ribalka
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Давай Сходим: места близ Алматы, где можно порыбачить (04.06.2024)'
@@ -194,7 +194,7 @@ places:
       phone: '+7 707 520 30 37'
       whatsapp: '+7 707 520 30 37'
       instagram: ozerotenir
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Давай Сходим: места близ Алматы, где можно порыбачить (04.06.2024)'
@@ -227,7 +227,7 @@ places:
       phone: '+7 771 444 04 44'
       whatsapp: '+7 771 444 04 44'
       instagram: ecofish.kz
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Давай Сходим: места близ Алматы, где можно порыбачить (04.06.2024)'
@@ -259,7 +259,7 @@ places:
       whatsapp: '+7 702 555 83 00'
       instagram: lake.kz
       website: https://lake.kz/
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Рыбацкая усадьба: официальный сайт'
@@ -294,7 +294,7 @@ places:
       whatsapp: '+7 771 709 88 68'
       instagram: umihalyicha
       website: https://umihalyicha.kz/
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Фазенда «У Михалыча»: официальный сайт'
@@ -331,7 +331,7 @@ places:
       whatsapp: '+7 771 507 16 97'
       instagram: 8ozer
       website: https://8ozer.kz/
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Давай Сходим: места близ Алматы, где можно порыбачить (04.06.2024)'
@@ -366,7 +366,7 @@ places:
       phone: '+7 700 307 30 75'
       whatsapp: '+7 700 307 30 75'
       instagram: talgar_forel
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Давай Сходим: места близ Алматы, где можно порыбачить (04.06.2024)'
@@ -399,7 +399,7 @@ places:
     contacts:
       phone: '+7 705 777 07 36'
       instagram: nurly.tau
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Давай Сходим: места близ Алматы, где можно порыбачить (04.06.2024)'

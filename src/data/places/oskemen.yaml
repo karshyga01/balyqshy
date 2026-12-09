@@ -44,7 +44,7 @@ places:
       сроки смотрите на странице запретов. Осетровые, таймень и нельма под полным запретом: если попались,
       сразу отпустите. У плотины Усть-Каменогорской ГЭС, у мостов и ближе 500 м от устья Ульбы ловить нельзя —
       правила рыболовства, п. 9.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Visit East Qazaqstan (туристский информационный центр ВКО): река Иртыш'
@@ -75,7 +75,7 @@ places:
       Бесплатно можно взять не больше пяти килограммов рыбы на человека за выезд, больше — только по
       разрешению. В апреле 2024 года здесь двое рыбаков провалились под весенний лёд — на последний лёд
       не выходите. Весной действует нерестовый запрет — сроки смотрите на странице запретов.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'We Project: Сибинские озёра — как доехать, где отдохнуть и что посмотреть (06.08.2026)'
@@ -107,7 +107,7 @@ places:
     caution: >-
       По сообщениям местных жителей, восточный берег в частной собственности и там висят таблички о частной
       территории — на этом участке не рыбачьте и не останавливайтесь. Весной на местных озёрах действует нерестовый запрет — сроки смотрите на странице запретов.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Visit East Qazaqstan (туристский информационный центр ВКО): озеро Айыр'
@@ -136,7 +136,7 @@ places:
       разрешена, бесплатно можно взять до пяти килограммов рыбы на человека за выезд.
     caution: >-
       Весной на местных озёрах действует нерестовый запрет — сроки смотрите на странице запретов.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Visit East Qazaqstan (туристский информационный центр ВКО): озеро Дубыгалинское (Окуньки)'
@@ -167,7 +167,7 @@ places:
       путёвке, на берегу таких участков стоят крупные аншлаги.
       Выезжать на машине на лёд запрещено, нарушителей штрафуют. Весной действует нерестовый запрет, сроки для
       мелководной и глубоководной частей разные — смотрите страницу запретов.
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Noks.kz: где в окрестностях Усть-Каменогорска есть организованные места для рыбалки (07.06.2024)'
@@ -199,7 +199,7 @@ places:
     contacts:
       phone: '+7 771 847 11 07'
       instagram: ecofish.vko
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'YK-news.kz: где и как разрешается рыбачить в ВКО (29.06.2025)'
@@ -231,7 +231,7 @@ places:
     contacts:
       phone: '+7 705 752 52 25'
       instagram: foreluka
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'YK-news.kz: где и как разрешается рыбачить в ВКО (29.06.2025)'
@@ -261,7 +261,7 @@ places:
       phone: '+7 705 497 00 07'
       whatsapp: '+7 705 305 70 61'
       instagram: grandfish.kz
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'YK-news.kz: где и как разрешается рыбачить в ВКО (29.06.2025)'
@@ -287,7 +287,7 @@ places:
     contacts:
       phone: '+7 777 401 53 40'
       instagram: altay_alps
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'YK-news.kz: где и как разрешается рыбачить в ВКО (29.06.2025)'
@@ -313,7 +313,7 @@ places:
       копчение — 2500 тг (данные июня 2025).
     contacts:
       instagram: izumrudniy_vko
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'YK-news.kz: где и как разрешается рыбачить в ВКО (29.06.2025)'
@@ -341,7 +341,7 @@ places:
     price: >-
       Домик — от 5000 тг в сутки, место для палатки — 1500 тг в сутки (цены 2021 года из статьи Finance.kz,
       могли измениться).
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Finance.kz: базы отдыха на Бухтарминском водохранилище (01.11.2024)'
@@ -369,7 +369,7 @@ places:
       Весной на Бухтарминском водохранилище действует нерестовый запрет — сроки смотрите на странице запретов.
     contacts:
       phone: '+7 777 271 89 15'
-    verification: draft
+    verification: verified
     checkedAt: '2026-12-08'
     sources:
       - title: 'Finance.kz: базы отдыха на Бухтарминском водохранилище (01.11.2024)'

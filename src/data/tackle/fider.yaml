@@ -50,7 +50,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/kaida-inspiron-feeder-138-360m-fidernoe-3-6m-115899372/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Salmo Sniper Feeder 4109-330 60 3.3M
         level: middle
@@ -60,7 +60,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/salmo-sniper-feeder-4109-330-60-3-3m-100650397/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Shimano X1 Distance Feeder 12 90G 3.66M
         level: upper
@@ -70,7 +70,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/shimano-x1-distance-feeder-12-90g-3-66m-109704688/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: katushka
     name:
@@ -96,7 +96,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/w-p-e-feeder-land-fl-4000-106304121/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Shimano 19 Sienna 4000 FG
         level: middle
@@ -106,7 +106,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/shimano-19-sienna-4000-fg-100083821/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Daiwa 23 Ninja Match & Feeder LT4000-C
         level: upper
@@ -116,7 +116,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/daiwa-bezynertsionnaja-ninja-match-feeder-lt4000-c-146193969/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: leska
     name:
@@ -140,7 +140,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/leska-kaida-monofil-naja-expert-0-25-mm-prozrachnyi-151068392/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Salmo Elite Feeder & Match 0.25 мм
         level: middle
@@ -150,7 +150,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/salmo-monofil-naja-leska-salmo-elite-feeder-match-0-25-mm-korichnevyi-0-25-mm-korichnevyi-100672772/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: YGK Braid Cord X4 150m 0.128 мм
         level: upper
@@ -160,7 +160,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/leska-ygk-pletenaja-braid-cord-x4-150m-0-128-mm-zelenyi-100758844/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: kormushki
     name:
@@ -185,7 +185,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/kormushka-maxfeed-l-fidernaja-s-metallicheskoi-setkoi-otkrytaja-33-g-174829472/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: StatiX Конус 40 г
         level: middle
@@ -195,7 +195,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/statix-konus-otkrytaja-40-g-130413104/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Matrix Alloy Method Feeder Medium GFR177 30 г
         level: upper
@@ -205,7 +205,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/kormushka-matrix-alloy-method-feeder-medium-gfr177-otkrytaja-30-g-173071191/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: kryuchki
     name:
@@ -228,7 +228,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/krjuchok-dlja-rybalki-flagman-krjuchki-flagman-ultra-feeder-bream-and-carp-series-3-10-12pcs-odinarnyi-chernyi-12-sht-162978545/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Gamakatsu LS-3524F № 10
         level: middle
@@ -238,7 +238,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/krjuchok-dlja-rybalki-gamakatsu-ls-3524f-fidernyi-serebristyi-9-sht-144085652/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: 'Owner 50922 Pin Hook #12'
         level: upper
@@ -248,7 +248,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/owner-50922-pin-hook-12-odinarnyi-serebristyi-11-sht-132656593/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: povodki
     name:
@@ -272,7 +272,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/salmo-elite-sinkmaster-0-12-mm-prozrachnyi-100852935/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Flagman Sherman Pro Allround Ready Rig 0.128 мм № 12 80 см
         level: middle
@@ -282,7 +282,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/gotovye-povodki-sherman-pro-allround-ready-rig-0-128mm-12-80cm-115013511/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Owner Broad 0.14 мм 25 м
         level: upper
@@ -292,7 +292,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/leska-owner-monofil-naja-owner-broad-monofil-naja-prozrachnaja-0-14mm-25m-0-14-mm-prozrachnyi-147581724/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: podstavka
     name:
@@ -316,7 +316,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/taifun-podstavka-pod-udilische-taifun-dlja-udochki-v-obraznaja-150sm-teleskopicheskaja-pod-signalizator-138895767/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Kaida A09-3
         level: middle
@@ -326,7 +326,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/kaida-a09-3-110618759/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: W.P.E ZSXJ-120
         level: upper
@@ -336,7 +336,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/w-p-e-zsxj-120-119979437/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: sadok
     name:
@@ -360,7 +360,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/w-p-e-45-250-d45sm-2-5m-v-sumke-104864653/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Flagman FZ45256250
         level: middle
@@ -370,7 +370,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/flagman-sadok-fz45256250-191401958/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Flagman FZ50408300
         level: upper
@@ -380,7 +380,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/flagman-sadok-fz50408300-108676001/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: prikormka
     name:
@@ -405,7 +405,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/dunaev-art-bf-14-fider-lesch-0-9-kg-112860011/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Dunaev Method Feeder Green 1 кг
         level: middle
@@ -415,7 +415,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/dunaev-method-feeder-green-natural-nye-aromatizatory-1-kg-106063693/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Sensas 3000 Super Etang Bremes 1 кг
         level: upper
@@ -425,5 +425,5 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/sensas-3000-super-etang-bremes-se-10311-lesch-1-kg-132481631/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'

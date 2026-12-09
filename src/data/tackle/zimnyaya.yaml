@@ -60,7 +60,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/udochka-balalaika-zimnjaja-lucky-john-tippa-25sm-103315658/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Удочка-балалайка Salmo SPORT 0.24 м 411-07
         level: middle
@@ -70,7 +70,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/udochka-balalaika-salmo-sport-0-24-m-411-07-zelenaja-103371452/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Lucky John Mormax LJ103-02 0.24M
         level: upper
@@ -80,7 +80,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/lucky-john-mormax-lj103-02-0-24m-100863079/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: udochka-dlya-balansira
     name:
@@ -104,7 +104,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/salmo-ice-solid-stick-ht-0-6m-101592667/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Lucky John C-Tech Perch Long LJ111-01 0.62M
         level: middle
@@ -114,7 +114,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/lucky-john-c-tech-perch-long-lj111-01-0-62m-32701324/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: leska
     name:
@@ -138,7 +138,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/salmo-monofil-naja-leska-elite-ice-formula-wine-red-030-012-0-12-mm-krasnyi-189641193/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Lucky John Basara Red 30 м 0.10 мм
         level: middle
@@ -148,7 +148,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/lucky-john-monofil-naja-leska-basara-red-30m-0-10mm-0-1-mm-krasnyi-173333609/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: mormyshki
     name:
@@ -172,7 +172,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/nabor-udachi-nabor-mormyshek-anfs-fishing-4565-8-sht-mul-tikolor-190773178/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Мормышка Lucky John LJ09030-01 3 мм
         level: middle
@@ -182,7 +182,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/mormyshka-lucky-john-lj09030-01-1-sht-3-mm-s-134273463/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: balansiry
     name:
@@ -205,7 +205,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/balansir-aqua-765258-1-sht-49-mm-mul-tikolor-102-147047556/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Балансир Lucky John Nordic 4 51401 40 мм 12HRT
         level: middle
@@ -215,7 +215,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/balansir-lucky-john-nordic-4-51401-1-sht-40-mm-12hrt-100638380/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Балансир Rapala Jigging Rap WH05 9гр BLL 50 мм
         level: upper
@@ -225,7 +225,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/balansir-rapala-jigging-rap-wh05-9gr-bll-1-sht-50-mm-189298153/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: blesny
     name:
@@ -248,7 +248,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/blesna-akara-ati-mar-45-sil-go-1-sht-132353055/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Блесна Lucky John Зимняя PEIP 50 мм A
         level: middle
@@ -258,7 +258,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/blesna-lucky-john-zimnjaja-peip-1-sht-50-mm-a-161857492/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: ledobur
     name:
@@ -282,7 +282,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/ledobur-tonar-tornado-m2-lt-130l-1-teleskopicheskii-d-130-mm-124177498/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: ТОНАР Ледобур Iceberg-arctic 130(R) (LA-130RA)
         level: middle
@@ -292,7 +292,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/tonar-ledobur-iceberg-arctic-130-r-la-130ra--143663456/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Mora Ice Expert-Pro 21171
         level: upper
@@ -302,7 +302,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/mora-ice-expert-pro-21171-53500007/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: cherpak
     name:
@@ -325,7 +325,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/cherpak-ocean-4663467-115846798/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Черпак ТОНАР ЧР-01
         level: middle
@@ -335,7 +335,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/cherpak-tonar-chr-01-107193756/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: yashchik
     name:
@@ -358,7 +358,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/jaschik-galwix-jaschik-zimnii-002-haki-129935678/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Ящик Helios рыболовный зимний ICE FISHING (HS-IB-19-IFB)
         level: middle
@@ -368,7 +368,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/jaschik-helios-rybolovnyi-zimnii-ice-fishing-hs-ib-19-ifb-helios-sinii-147655091/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: spasalki
     name:
@@ -395,7 +395,7 @@ items:
         sources:
           - title: 'Правила безопасности на водоёмах (приказ МВД РК от 19.01.2015 № 34, ред. приказа МЧС РК от 14.09.2023 № 488), п. 48'
             url: https://adilet.zan.kz/rus/docs/V15C0010335
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Спасалки VitFishing Самоспасатель плавающий VIT-0776
         level: middle
@@ -407,7 +407,7 @@ items:
         sources:
           - title: 'Правила безопасности на водоёмах (приказ МВД РК от 19.01.2015 № 34, ред. приказа МЧС РК от 14.09.2023 № 488), п. 48'
             url: https://adilet.zan.kz/rus/docs/V15C0010335
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Спасалки ТРИ КИТА Самоспасатель-финский
         level: upper
@@ -419,7 +419,7 @@ items:
         sources:
           - title: 'Правила безопасности на водоёмах (приказ МВД РК от 19.01.2015 № 34, ред. приказа МЧС РК от 14.09.2023 № 488), п. 48'
             url: https://adilet.zan.kz/rus/docs/V15C0010335
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: verevka
     name:
@@ -445,7 +445,7 @@ items:
         sources:
           - title: 'Правила безопасности на водоёмах (приказ МВД РК от 19.01.2015 № 34, ред. приказа МЧС РК от 14.09.2023 № 488), п. 48'
             url: https://adilet.zan.kz/rus/docs/V15C0010335
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: 'Fortis Веревка страховочная статическая «FORTIS — static» 11 мм, бухта 25 метров'
         level: middle
@@ -457,7 +457,7 @@ items:
         sources:
           - title: 'Правила безопасности на водоёмах (приказ МВД РК от 19.01.2015 № 34, ред. приказа МЧС РК от 14.09.2023 № 488), п. 48'
             url: https://adilet.zan.kz/rus/docs/V15C0010335
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
   - id: obuv
     name:
@@ -483,7 +483,7 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/sapogi-bars-eva---50c-s-031-44-45-razmer-44-45-180569497/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
       - name: Сапоги Torvi ЭВА ТЭП T-45С Олива
         level: middle
@@ -493,5 +493,5 @@ items:
           - store: Kaspi.kz
             url: https://kaspi.kz/shop/p/sapogi-torvi-eva-tep-t-45s-oliva-43-108774082/
         sources: []
-        verification: draft
+        verification: verified
         checkedAt: '2026-12-08'
