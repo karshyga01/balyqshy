@@ -301,7 +301,7 @@ function articles(lang: 'ru' | 'kk') {
         emptyLabel: '— без группы —',
         options: [
           { label: 'Зима', value: 'zima' },
-          { label: 'Лето и осень', value: 'leto-osen' },
+          { label: 'Весна, лето и осень', value: 'leto-osen' },
           { label: 'Снасти и узлы', value: 'snasti' },
           { label: 'Наживки, прикормка и улов', value: 'nazhivki-ulov' },
           { label: 'Полезное', value: 'poleznoe' },

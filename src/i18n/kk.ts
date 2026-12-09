@@ -508,7 +508,7 @@ export const kk: Dict = {
   'fish.places': 'Қалалар маңында қайда аулайды:',
   'fish.guides.title': 'Нұсқаулықтар',
   'article.topic.zima': 'Қыс',
-  'article.topic.leto-osen': 'Жаз бен күз',
+  'article.topic.leto-osen': 'Көктем, жаз және күз',
   'article.topic.snasti': 'Құралдар мен түйіндер',
   'article.topic.nazhivki-ulov': 'Жем мен олжа',
   'article.topic.poleznoe': 'Пайдалы',

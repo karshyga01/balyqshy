@@ -532,7 +532,7 @@ export const ru = {
   'fish.places': 'Где ловить у городов:',
   'fish.guides.title': 'Гайды',
   'article.topic.zima': 'Зима',
-  'article.topic.leto-osen': 'Лето и осень',
+  'article.topic.leto-osen': 'Весна, лето и осень',
   'article.topic.snasti': 'Снасти и узлы',
   'article.topic.nazhivki-ulov': 'Наживки, прикормка и улов',
   'article.topic.poleznoe': 'Полезное',
