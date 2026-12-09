@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" width="360" height="300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="17" fill="#1f2a33" text-anchor="middle">
+  <line x1="180" y1="20" x2="180" y2="268" stroke="#c9d3da" stroke-width="2" stroke-dasharray="6 6"/>
+  <line x1="90" y1="30" x2="90" y2="110" stroke="#1f2a33" stroke-width="6"/>
+  <path d="M50 120 Q90 96 130 88" fill="none" stroke="#1f2a33" stroke-width="3" stroke-linecap="round"/>
+  <path d="M42 110 H138 L132 132 H48 Z" fill="#9fb3c2" stroke="#1f2a33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M42 132 H84 V146 L42 168 Z" fill="#c9d3da" stroke="#1f2a33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M138 132 H96 V146 L138 168 Z" fill="#c9d3da" stroke="#1f2a33" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="42" y1="168" x2="84" y2="146" stroke="#d9480f" stroke-width="4" stroke-linecap="round"/>
+  <line x1="138" y1="168" x2="96" y2="146" stroke="#d9480f" stroke-width="4" stroke-linecap="round"/>
+  <line x1="270" y1="30" x2="270" y2="110" stroke="#1f2a33" stroke-width="6"/>
+  <path d="M230 120 Q270 96 310 88" fill="none" stroke="#1f2a33" stroke-width="3" stroke-linecap="round"/>
+  <path d="M222 110 H318 L312 132 H228 Z" fill="#9fb3c2" stroke="#1f2a33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M222 132 H264 V150 Q250 172 222 172 Z" fill="#c9d3da" stroke="#1f2a33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M318 132 H276 V150 Q290 172 318 172 Z" fill="#c9d3da" stroke="#1f2a33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M264 150 Q250 172 222 172" fill="none" stroke="#d9480f" stroke-width="4" stroke-linecap="round"/>
+  <path d="M276 150 Q290 172 318 172" fill="none" stroke="#d9480f" stroke-width="4" stroke-linecap="round"/>
+  <text x="90" y="236" font-weight="700">плоские</text>
+  <text x="90" y="258">прямая кромка</text>
+  <text x="270" y="236" font-weight="700">сферические</text>
+  <text x="270" y="258">кромка-дуга</text>
+  <text x="180" y="290" font-size="15" fill="#5b6770">режущая кромка выделена цветом</text>
+</svg>

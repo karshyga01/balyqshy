@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 620" width="360" height="620" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="17" fill="#1f2a33">
+  <!-- 1. кивок прямой -->
+  <g>
+    <text x="16" y="30" font-weight="700" fill="#b42318">✗ Кивок стоит прямо</text>
+    <rect x="16" y="60" width="70" height="18" rx="6" fill="#9fb3c2" stroke="#1f2a33" stroke-width="2.5"/>
+    <line x1="86" y1="69" x2="150" y2="69" stroke="#1f2a33" stroke-width="4" stroke-linecap="round"/>
+    <path d="M150 69 L266 67" fill="none" stroke="#d9480f" stroke-width="4" stroke-linecap="round"/>
+    <line x1="266" y1="67" x2="266" y2="118" stroke="#1f2a33" stroke-width="1.5"/>
+    <path d="M266 118 q-7 6 -6 13 a6 6 0 0 0 12 0 q1 -7 -6 -13 Z" fill="#4b4f54" stroke="#1f2a33" stroke-width="2"/>
+    <text x="16" y="160">Мормышка лёгкая или кивок</text>
+    <text x="16" y="182">жёсткий: поклёвку на подъём</text>
+    <text x="16" y="204">не видно</text>
+  </g>
+  <line x1="16" y1="220" x2="344" y2="220" stroke="#c9d3da" stroke-width="2"/>
+  <!-- 2. правильно -->
+  <g>
+    <text x="16" y="252" font-weight="700" fill="#2f7d32">✓ Правильно</text>
+    <rect x="16" y="282" width="70" height="18" rx="6" fill="#9fb3c2" stroke="#1f2a33" stroke-width="2.5"/>
+    <line x1="86" y1="291" x2="150" y2="291" stroke="#1f2a33" stroke-width="4" stroke-linecap="round"/>
+    <path d="M150 291 Q214 291 248 328" fill="none" stroke="#d9480f" stroke-width="4" stroke-linecap="round"/>
+    <!-- горизонталь и угол -->
+    <line x1="150" y1="291" x2="290" y2="291" stroke="#5b6770" stroke-width="1.5" stroke-dasharray="5 5"/>
+    <path d="M276 291 A40 40 0 0 1 266 318" fill="none" stroke="#5b6770" stroke-width="1.5"/>
+    <text x="284" y="318" font-size="15" fill="#4a5560">30–45°</text>
+    <line x1="248" y1="328" x2="248" y2="362" stroke="#1f2a33" stroke-width="1.5"/>
+    <path d="M248 362 q-7 6 -6 13 a6 6 0 0 0 12 0 q1 -7 -6 -13 Z" fill="#4b4f54" stroke="#1f2a33" stroke-width="2"/>
+    <text x="16" y="404">Кивок плавно прогнулся,</text>
+    <text x="16" y="426">кончик опущен на 30–45°</text>
+  </g>
+  <line x1="16" y1="442" x2="344" y2="442" stroke="#c9d3da" stroke-width="2"/>
+  <!-- 3. перегружен -->
+  <g>
+    <text x="16" y="474" font-weight="700" fill="#b42318">✗ Кивок повис</text>
+    <rect x="16" y="504" width="70" height="18" rx="6" fill="#9fb3c2" stroke="#1f2a33" stroke-width="2.5"/>
+    <line x1="86" y1="513" x2="150" y2="513" stroke="#1f2a33" stroke-width="4" stroke-linecap="round"/>
+    <path d="M150 513 Q190 515 194 576" fill="none" stroke="#d9480f" stroke-width="4" stroke-linecap="round"/>
+    <path d="M194 576 q-7 6 -6 13 a6 6 0 0 0 12 0 q1 -7 -6 -13 Z" fill="#4b4f54" stroke="#1f2a33" stroke-width="2"/>
+    <text x="216" y="530">Мормышка</text>
+    <text x="216" y="552">тяжёлая:</text>
+    <text x="216" y="574">игры нет</text>
+  </g>
+</svg>

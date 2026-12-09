@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" width="360" height="260" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#1f2a33" text-anchor="middle">
+  <!-- разделители -->
+  <g stroke="#c5ced6" stroke-width="2">
+    <line x1="120" y1="20" x2="120" y2="250"/>
+    <line x1="240" y1="20" x2="240" y2="250"/>
+  </g>
+
+  <!-- 1. жёсткий: стоит прямо -->
+  <path d="M6 48 L52 46 L52 50 L6 54 Z" fill="#4a7a96" stroke="#1f2a33" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="52" y1="48" x2="104" y2="48" stroke="#d9480f" stroke-width="5" stroke-linecap="round"/>
+  <line x1="104" y1="48" x2="104" y2="150" stroke="#1f2a33" stroke-width="1.6"/>
+  <ellipse cx="104" cy="157" rx="6" ry="8" fill="#4b4f54" stroke="#1f2a33" stroke-width="2"/>
+
+  <!-- 2. в самый раз: прогиб 30–45° -->
+  <path d="M126 48 L172 46 L172 50 L126 54 Z" fill="#4a7a96" stroke="#1f2a33" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="172" y1="48" x2="226" y2="48" stroke="#8a96a0" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M172 48 Q200 48 214 80" fill="none" stroke="#d9480f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M214 80 L214 150" stroke="#1f2a33" stroke-width="1.6"/>
+  <ellipse cx="214" cy="157" rx="6" ry="8" fill="#4b4f54" stroke="#1f2a33" stroke-width="2"/>
+
+  <!-- 3. мягкий: висит вниз -->
+  <path d="M246 48 L292 46 L292 50 L246 54 Z" fill="#4a7a96" stroke="#1f2a33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M292 48 Q314 50 312 100" fill="none" stroke="#d9480f" stroke-width="5" stroke-linecap="round"/>
+  <line x1="312" y1="100" x2="312" y2="150" stroke="#1f2a33" stroke-width="1.6"/>
+  <ellipse cx="312" cy="157" rx="6" ry="8" fill="#4b4f54" stroke="#1f2a33" stroke-width="2"/>
+
+  <!-- подписи -->
+  <text x="60" y="200" font-weight="700">жёсткий</text>
+  <text x="60" y="222">стоит прямо</text>
+  <text x="180" y="200" font-weight="700" fill="#2b8a3e">в самый раз</text>
+  <text x="180" y="222">прогиб 30–45°</text>
+  <text x="300" y="200" font-weight="700">мягкий</text>
+  <text x="300" y="222">висит вниз</text>
+</svg>

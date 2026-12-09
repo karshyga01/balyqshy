@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 620" width="360" height="620" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="17" fill="#1f2a33">
+  <!-- верхняя рукоятка на оси бура -->
+  <rect x="84" y="22" width="52" height="20" rx="10" fill="#d9480f" stroke="#1f2a33" stroke-width="2.5"/>
+  <!-- кривошип: от оси влево и обратно -->
+  <path d="M110 42 V70 L40 104 V178 L110 212 V236" fill="none" stroke="#1f2a33" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- нижняя рукоятка на смещённой части -->
+  <rect x="28" y="118" width="24" height="46" rx="10" fill="#d9480f" stroke="#1f2a33" stroke-width="2.5"/>
+  <!-- узел складывания -->
+  <rect x="98" y="232" width="24" height="16" rx="3" fill="#9fb3c2" stroke="#1f2a33" stroke-width="2.5"/>
+  <!-- удлинитель (пунктиром: есть не у всех) -->
+  <rect x="104" y="248" width="12" height="54" fill="#f4f9fc" stroke="#1f2a33" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <rect x="98" y="300" width="24" height="12" rx="3" fill="#9fb3c2" stroke="#1f2a33" stroke-width="2.5"/>
+  <!-- штанга шнека -->
+  <line x1="110" y1="312" x2="110" y2="530" stroke="#1f2a33" stroke-width="6"/>
+  <!-- витки шнека -->
+  <path d="M76 332 Q110 314 144 308" fill="none" stroke="#1f2a33" stroke-width="3" stroke-linecap="round"/><path d="M76 332 Q110 340 144 308" fill="none" stroke="#7d8a94" stroke-width="2" stroke-dasharray="4 4"/><path d="M76 360 Q110 342 144 336" fill="none" stroke="#1f2a33" stroke-width="3" stroke-linecap="round"/><path d="M76 360 Q110 368 144 336" fill="none" stroke="#7d8a94" stroke-width="2" stroke-dasharray="4 4"/><path d="M76 388 Q110 370 144 364" fill="none" stroke="#1f2a33" stroke-width="3" stroke-linecap="round"/><path d="M76 388 Q110 396 144 364" fill="none" stroke="#7d8a94" stroke-width="2" stroke-dasharray="4 4"/><path d="M76 416 Q110 398 144 392" fill="none" stroke="#1f2a33" stroke-width="3" stroke-linecap="round"/><path d="M76 416 Q110 424 144 392" fill="none" stroke="#7d8a94" stroke-width="2" stroke-dasharray="4 4"/><path d="M76 444 Q110 426 144 420" fill="none" stroke="#1f2a33" stroke-width="3" stroke-linecap="round"/><path d="M76 444 Q110 452 144 420" fill="none" stroke="#7d8a94" stroke-width="2" stroke-dasharray="4 4"/><path d="M76 472 Q110 454 144 448" fill="none" stroke="#1f2a33" stroke-width="3" stroke-linecap="round"/><path d="M76 472 Q110 480 144 448" fill="none" stroke="#7d8a94" stroke-width="2" stroke-dasharray="4 4"/><path d="M76 500 Q110 482 144 476" fill="none" stroke="#1f2a33" stroke-width="3" stroke-linecap="round"/><path d="M76 500 Q110 508 144 476" fill="none" stroke="#7d8a94" stroke-width="2" stroke-dasharray="4 4"/><path d="M76 528 Q110 510 144 504" fill="none" stroke="#1f2a33" stroke-width="3" stroke-linecap="round"/><path d="M76 528 Q110 536 144 504" fill="none" stroke="#7d8a94" stroke-width="2" stroke-dasharray="4 4"/>
+  <!-- головка с ножами -->
+  <path d="M74 528 H146 L140 546 H80 Z" fill="#9fb3c2" stroke="#1f2a33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M74 546 L106 546 L106 558 L80 566 Z" fill="#c9d3da" stroke="#1f2a33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M146 546 L114 546 L114 558 L140 566 Z" fill="#c9d3da" stroke="#1f2a33" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- чехол на ножи -->
+  <rect x="64" y="538" width="92" height="40" rx="8" fill="none" stroke="#d9480f" stroke-width="3" stroke-dasharray="8 5"/>
+
+  <!-- выноски -->
+  <g stroke="#5b6770" stroke-width="2.5" stroke-linecap="round">
+    <line x1="140" y1="32" x2="176" y2="32"/>
+    <line x1="56" y1="141" x2="176" y2="141"/>
+    <line x1="126" y1="240" x2="176" y2="232"/>
+    <line x1="120" y1="275" x2="176" y2="284"/>
+    <line x1="148" y1="420" x2="176" y2="420"/>
+    <line x1="148" y1="540" x2="176" y2="524"/>
+    <line x1="158" y1="570" x2="176" y2="584"/>
+  </g>
+  <text x="182" y="38">верхняя рукоятка:</text>
+  <text x="182" y="58">ею давят вниз</text>
+  <text x="182" y="137">рукоятка, которой</text>
+  <text x="182" y="157">вращают бур</text>
+  <text x="182" y="237">узел складывания</text>
+  <text x="182" y="289">удлинитель</text>
+  <text x="182" y="309">(есть не у всех)</text>
+  <text x="182" y="416">шнек: выносит</text>
+  <text x="182" y="436">ледяную крошку</text>
+  <text x="182" y="529">головка с ножами</text>
+  <text x="182" y="589">чехол на ножи —</text>
+  <text x="182" y="609">когда не сверлите</text>
+</svg>
