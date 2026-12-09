@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" width="360" height="440" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="15" fill="#1f2937">
+  <rect x="0" y="0" width="360" height="440" fill="#ffffff"/>
+  <!-- вода и дно -->
+  <rect x="0" y="58" width="360" height="142" fill="#eef5fb"/>
+  <path d="M0 58H360" stroke="#60a5fa" stroke-width="2"/>
+  <path d="M0 196Q60 188 120 194T240 192T360 196V214H0Z" fill="#e7d8bf" stroke="#a16207" stroke-width="2"/>
+  <!-- подпись движения -->
+  <text x="180" y="18" text-anchor="middle">лодка идёт слева направо →</text>
+  <!-- луч лодки 2 -->
+  <path d="M180 62L82 196H278Z" fill="#93c5fd" fill-opacity="0.35"/>
+  <!-- лодки -->
+  <g fill="#cbd5e1" stroke="#4b5563" stroke-width="2" stroke-linejoin="round">
+    <path d="M78 48H122L114 60H86Z"/>
+    <path d="M158 48H202L194 60H166Z"/>
+    <path d="M238 48H282L274 60H246Z"/>
+  </g>
+  <g font-weight="700" text-anchor="middle">
+    <text x="100" y="42">1</text>
+    <text x="180" y="42">2</text>
+    <text x="260" y="42">3</text>
+  </g>
+  <!-- расстояния до рыбы -->
+  <g stroke="#1f2937" stroke-width="2" stroke-linecap="round">
+    <path d="M100 62L176 166" stroke-dasharray="6 5"/>
+    <path d="M260 62L184 166" stroke-dasharray="6 5"/>
+    <path d="M180 62V160"/>
+  </g>
+  <!-- рыба -->
+  <path d="M164 172Q180 160 196 172Q180 184 164 172Z" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+  <path d="M196 172L206 164V180Z" fill="#f59e0b" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+  <text x="62" y="118" text-anchor="middle">далеко</text>
+  <text x="298" y="118" text-anchor="middle">далеко</text>
+  <!-- экран -->
+  <text x="180" y="236" text-anchor="middle" font-weight="700">что рисует экран</text>
+  <rect x="20" y="246" width="320" height="120" rx="8" fill="#f8fafc" stroke="#4b5563" stroke-width="2"/>
+  <text x="30" y="268" fill="#4b5563">← раньше</text>
+  <text x="330" y="268" fill="#4b5563" text-anchor="end">сейчас →</text>
+  <path d="M100 320Q180 236 260 320" fill="none" stroke="#c2410c" stroke-width="7" stroke-linecap="round"/>
+  <path d="M22 352Q90 346 160 350T338 348" fill="none" stroke="#a16207" stroke-width="4"/>
+  <g font-weight="700" text-anchor="middle">
+    <text x="92" y="342">1</text>
+    <text x="180" y="270">2</text>
+    <text x="268" y="342">3</text>
+  </g>
+  <!-- пояснение -->
+  <text x="8" y="392">1 и 3: рыба на краю луча, до неё</text>
+  <text x="8" y="410">дальше, на экране она ниже.</text>
+  <text x="8" y="428">2: рыба прямо под лодкой, ближе всего.</text>
+</svg>
