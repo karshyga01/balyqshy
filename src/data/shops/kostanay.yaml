@@ -1,2 +1,41 @@
 city: kostanay
-shops: []
+shops:
+  - id: rybachok-bedy
+    name: Рыбачок
+    address: ул. Леонида Беды, 118
+    sells: [snasti, nazhivka]
+    links:
+      twogis: https://2gis.kz/kostanay/firm/70000001036057021
+      instagram: https://www.instagram.com/rybachok_kst.kostanay/
+    note: Магазин товаров для рыбалки. В отзыве на карточке 2ГИС покупатель пишет, что в магазине есть живец и мотыль. На странице магазина в соцсети — разделы с блёснами, прикормками и катушками.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Рыбачок — карточка в 2ГИС
+        url: https://2gis.kz/kostanay/firm/70000001036057021
+      - title: Рыбачок в Instagram
+        url: https://www.instagram.com/rybachok_kst.kostanay/
+  - id: rybak-karbysheva
+    name: Рыбак
+    address: ул. Карбышева, 26а/1
+    sells: [snasti, nazhivka]
+    links:
+      twogis: https://2gis.kz/kostanay/firm/70000001035681807
+      instagram: https://www.instagram.com/rybak__kostanay/
+    note: Магазин товаров для рыбалки. В описании страницы магазина в соцсети указаны черви и опарыш. Покупатели в отзывах на 2ГИС отмечают выбор приманок и удилищ.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Рыбак — карточка в 2ГИС
+        url: https://2gis.kz/kostanay/firm/70000001035681807
+      - title: Рыбак в Instagram
+        url: https://www.instagram.com/rybak__kostanay/
+  - id: na-kryuchke-altynsarina
+    name: На крючке
+    address: ул. Алтынсарина, 226
+    sells: [snasti]
+    links:
+      twogis: https://2gis.kz/kostanay/firm/70000001036056937
+    note: Магазин товаров для рыбалки и туризма. В отзывах на 2ГИС пишут о большом выборе снастей для разных видов ловли и о вещах для ночной рыбалки и ночёвки.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: На крючке — карточка в 2ГИС
+        url: https://2gis.kz/kostanay/firm/70000001036056937

@@ -1,0 +1,38 @@
+city: turkistan
+shops:
+  - id: mechta-rybaka
+    name: Mechta Rybaka
+    address: ул. Султанова, 100
+    sells: [snasti]
+    links:
+      twogis: https://2gis.kz/turkestan/firm/70000001090677105
+    note: Рыболовный магазин. В 2ГИС отнесён к товарам для рыбалки; отзывы на карточке есть за 2025–2026 годы.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Mechta Rybaka — карточка в 2ГИС
+        url: https://2gis.kz/turkestan/firm/70000001090677105
+  - id: turkestan-carp-fishing
+    name: Turkestan Carp Fishing
+    address: пер. Хайруллы Башикова, 54
+    sells: [snasti]
+    links:
+      twogis: https://2gis.kz/turkestan/firm/70000001097463744
+    note: Магазин товаров для рыбалки, торгует в розницу. На карточке в 2ГИС есть раздел одежды для рыбалки; отзывы на карточке есть за 2025–2026 годы.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Turkestan Carp Fishing — карточка в 2ГИС
+        url: https://2gis.kz/turkestan/firm/70000001097463744
+  - id: zoo-magazin
+    name: Zoo Magazin
+    address: ул. Ататурка, 201/1
+    sells: [snasti]
+    links:
+      twogis: https://2gis.kz/turkestan/firm/70000001079658554
+      instagram: https://www.instagram.com/joker_carp_turkestan/
+    note: Магазин зоотоваров и товаров для рыбалки рядом с автовокзалом «Алтын Орда». Страница магазина в соцсети ведётся под названием Joker; отзывы на карточке в 2ГИС есть за 2026 год.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Zoo Magazin — карточка в 2ГИС
+        url: https://2gis.kz/turkestan/firm/70000001079658554
+      - title: Joker в Instagram
+        url: https://www.instagram.com/joker_carp_turkestan/

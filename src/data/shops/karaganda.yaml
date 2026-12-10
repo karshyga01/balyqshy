@@ -1,0 +1,44 @@
+city: karaganda
+shops:
+  - id: kovcheg
+    name: Ковчег
+    address: ул. Коммунистическая, 71, левое крыло (Майкудук)
+    sells: [snasti, zimnee, lodki]
+    links:
+      twogis: https://2gis.kz/karaganda/firm/70000001035253393
+      instagram: https://www.instagram.com/kovcheg_fishing.kz/
+    note: Магазин товаров для рыбалки, активного отдыха и туризма. На странице магазина в соцсети есть разделы о лодках, моторах и прикормке; в отзывах на карточке 2ГИС покупатели пишут о снаряжении для зимней рыбалки.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: «Ковчег» в 2ГИС
+        url: https://2gis.kz/karaganda/firm/70000001035253393
+      - title: «Ковчег» в Instagram
+        url: https://www.instagram.com/kovcheg_fishing.kz/
+  - id: klevyi-ermekova
+    name: Клевый
+    address: ул. Ермекова, 62, 1 этаж (6-й микрорайон)
+    sells: [snasti, nazhivka, zimnee]
+    links:
+      twogis: https://2gis.kz/karaganda/firm/70000001062918426
+      instagram: https://www.instagram.com/klyov_y/
+    note: Магазин рыболовных товаров. В отзывах на карточке 2ГИС покупатели пишут, что опарыш, живец и червь бывают в наличии, а снасти есть и для зимней, и для летней рыбалки.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: «Клевый» в 2ГИС
+        url: https://2gis.kz/karaganda/firm/70000001062918426
+      - title: «Клевый» в Instagram
+        url: https://www.instagram.com/klyov_y/
+  - id: master-fish-respubliki
+    name: MasterFish
+    address: просп. Республики, 40 (Юго-Восток)
+    sells: [snasti, zimnee]
+    links:
+      twogis: https://2gis.kz/karaganda/firm/70000001074419003
+      site: https://master-fish.kz/
+    note: Магазин сети MasterFish; Караганда есть в списке магазинов на сайте сети. На сайте есть разделы зимней рыбалки, лодок, моторов и эхолотов.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: MasterFish — контакты магазинов
+        url: https://master-fish.kz/kontakty/
+      - title: MasterFish в 2ГИС
+        url: https://2gis.kz/karaganda/firm/70000001074419003

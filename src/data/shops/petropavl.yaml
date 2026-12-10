@@ -1,0 +1,47 @@
+city: petropavl
+shops:
+  - id: turist-khimenko
+    name: Турист
+    address: ул. Андрея Хименко, 1а, ТД «Космос»
+    sells: [snasti, nazhivka]
+    links:
+      twogis: https://2gis.kz/petropavlovsk/firm/70000001038222655
+      instagram: https://www.instagram.com/turist_sko/
+    note: Магазин товаров для туризма и рыбалки в 20-м микрорайоне. В отзывах 2025–2026 годов на 2ГИС упоминают червей, ультралайтовый спиннинг и шнур.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Турист в 2ГИС
+        url: https://2gis.kz/petropavlovsk/firm/70000001038222655
+      - title: Отзывы о Туристе в 2ГИС
+        url: https://2gis.kz/petropavlovsk/firm/70000001038222655/tab/reviews
+      - title: Турист_СКО в Instagram
+        url: https://www.instagram.com/turist_sko/
+  - id: barracuda-volodarskogo
+    name: Barracuda
+    address: ул. Володарского, 85а
+    sells: [snasti, nazhivka]
+    links:
+      twogis: https://2gis.kz/petropavlovsk/firm/70000001063081193
+    note: По карточке 2ГИС работает круглосуточно. В отзывах 2025–2026 годов упоминают опарыша, мотыля, червей и живца.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Barracuda в 2ГИС
+        url: https://2gis.kz/petropavlovsk/firm/70000001063081193
+      - title: Отзывы о Barracuda в 2ГИС
+        url: https://2gis.kz/petropavlovsk/firm/70000001063081193/tab/reviews
+  - id: okun-pushkina
+    name: Окунь
+    address: ул. Пушкина, 63
+    sells: [snasti, nazhivka, zimnee]
+    links:
+      twogis: https://2gis.kz/petropavlovsk/firm/70000001101266347
+      instagram: https://www.instagram.com/magazin_okyn/
+    note: Напротив Вечного огня. В карточке 2ГИС есть черви для рыбалки, в отзыве за февраль 2026 года покупатель пишет, что собрал набор для зимней рыбалки.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Окунь в 2ГИС
+        url: https://2gis.kz/petropavlovsk/firm/70000001101266347
+      - title: Отзывы об Окуне в 2ГИС
+        url: https://2gis.kz/petropavlovsk/firm/70000001101266347/tab/reviews
+      - title: Магазин ОКУНЬ в Instagram
+        url: https://www.instagram.com/magazin_okyn/

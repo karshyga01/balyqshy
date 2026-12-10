@@ -1,0 +1,41 @@
+city: konaev
+shops:
+  - id: big-fish-aisha-city
+    name: Big fish Konaev
+    address: рынок «Айша Сити», ул. Жамбыла, 5Б, бутик 3
+    sells: [snasti]
+    links:
+      twogis: https://2gis.kz/almaty/firm/70000001075024334
+      instagram: https://www.instagram.com/big_fish_konaev/
+    note: Рыболовный магазин на рынке «Айша Сити» (4-й микрорайон). На своей странице магазин называет удочки, приманки и снасти.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Big fish Konaev в Instagram
+        url: https://www.instagram.com/big_fish_konaev/
+      - title: Big fish Konaev в 2ГИС
+        url: https://2gis.kz/almaty/firm/70000001075024334
+  - id: vsegda-klevyi-4-mkr
+    name: Всегда-клевый
+    address: 4-й микрорайон, 41/2, цокольный этаж
+    sells: [snasti, nazhivka, zimnee]
+    links:
+      twogis: https://2gis.kz/almaty/firm/70000001043690136
+    note: В разделе товаров карточки 2ГИС есть опарыш и дождевые черви; в отзыве 2026 года упоминают товары для зимней рыбалки.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Всегда-клевый в 2ГИС
+        url: https://2gis.kz/almaty/firm/70000001043690136
+  - id: u-dachi-sosnovaya
+    name: У Дачи
+    address: ул. Сосновая, 57, дачный посёлок Связист-1, цокольный этаж
+    sells: [snasti]
+    links:
+      twogis: https://2gis.kz/almaty/firm/70000001109576544
+      instagram: https://www.instagram.com/y.dachi.2025/
+    note: В 2ГИС магазин записан как «Удачи». На своей странице называет себя рыболовным магазином с товарами для рыбалки и отдыха.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: «У Дачи» в Instagram
+        url: https://www.instagram.com/y.dachi.2025/
+      - title: «У Дачи» в 2ГИС
+        url: https://2gis.kz/almaty/firm/70000001109576544

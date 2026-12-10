@@ -15,3 +15,29 @@ shops:
         url: https://relax-noiseless-waterboa.tilda.ws/
       - title: «Клевый» в 2ГИС
         url: https://2gis.kz/astana/firm/70000001029115693
+  - id: rybalka-kuishi-dina
+    name: Рыбалка
+    address: ул. Куйши Дина, 12, цокольный этаж
+    sells: [snasti, nazhivka]
+    links:
+      twogis: https://2gis.kz/astana/firm/70000001019408219
+    note: В карточке 2ГИС магазин указан как круглосуточный; по словам магазина, свежая наживка есть в любое время. Есть и товары для туризма и пикника.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: «Рыбалка» в 2ГИС
+        url: https://2gis.kz/astana/firm/70000001019408219
+  - id: master-fish-kenesary
+    name: MasterFish
+    address: ул. Кенесары, 70
+    sells: [snasti, zimnee, lodki]
+    links:
+      twogis: https://2gis.kz/astana/firm/70000001052614534
+      instagram: https://www.instagram.com/master_fish.kz/
+      site: https://master-fish.kz/
+    note: Сеть рыболовных магазинов; на сайте указан и второй адрес в Астане — ул. Нажимеденова, 4. В каталоге сайта есть разделы зимней рыбалки, лодок и моторов.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: MasterFish — контакты магазинов
+        url: https://master-fish.kz/kontakty/
+      - title: MasterFish в 2ГИС
+        url: https://2gis.kz/astana/firm/70000001052614534

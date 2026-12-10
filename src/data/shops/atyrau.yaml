@@ -14,3 +14,31 @@ shops:
         url: https://www.instagram.com/rybalka06_atyrau/
       - title: Рыбалка 06 в 2ГИС
         url: https://2gis.kz/atyrau/firm/70000001045114770
+  - id: mega-fish
+    name: Mega fish
+    address: ул. Курмангазы, 71/1, мкр. Жеруйык
+    sells: [snasti]
+    links:
+      twogis: https://2gis.kz/atyrau/firm/70000001034905770
+      instagram: https://www.instagram.com/mega_fish_atyrau/
+    note: Магазин рыболовных снастей. В отзывах на 2ГИС упоминают выбор спиннингов и воблеров.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Mega fish в 2ГИС
+        url: https://2gis.kz/atyrau/firm/70000001034905770
+      - title: Mega fish в Instagram
+        url: https://www.instagram.com/mega_fish_atyrau/
+  - id: balyk-shop
+    name: Balyk Shop
+    address: ул. Каршымбай Ахмедияров, 24, мкр. Балыкши
+    sells: [snasti]
+    links:
+      twogis: https://2gis.kz/atyrau/firm/70000001100211002
+      instagram: https://www.instagram.com/balykshop/
+    note: Магазин товаров для рыбалки, в описании магазина — катушки, удилища, приманки и аксессуары. В 2ГИС указана вторая точка в микрорайоне Авангард-3.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Balyk Shop в 2ГИС
+        url: https://2gis.kz/atyrau/firm/70000001100211002
+      - title: Balyk Shop в Instagram
+        url: https://www.instagram.com/balykshop/

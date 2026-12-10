@@ -1,0 +1,44 @@
+city: pavlodar
+shops:
+  - id: ihtiandr-lomova
+    name: Ихтиандр
+    address: ул. Ломова, 30
+    sells: [snasti, nazhivka]
+    links:
+      twogis: https://2gis.kz/pavlodar/firm/70000001019838526
+      instagram: https://www.instagram.com/ihtiandr_pavlodar/
+    note: Магазин рыболовного и туристического снаряжения. По отзывам в 2ГИС, здесь продают червей для наживки.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: «Ихтиандр» в 2ГИС
+        url: https://2gis.kz/pavlodar/firm/70000001019838526
+      - title: «Ихтиандр» в Instagram
+        url: https://www.instagram.com/ihtiandr_pavlodar/
+  - id: izbushka-rybaka-kataeva
+    name: Избушка рыбака
+    address: ул. Катаева, 19
+    sells: [snasti, zimnee]
+    links:
+      twogis: https://2gis.kz/pavlodar/firm/70000001018647219
+      instagram: https://www.instagram.com/izbushka_ribaka_pvl/
+    note: Магазин товаров для рыбалки, туризма и отдыха. На странице магазина в соцсети есть подборки о зимних костюмах и палатках.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: «Избушка рыбака» в 2ГИС
+        url: https://2gis.kz/pavlodar/firm/70000001018647219
+      - title: «Избушка рыбака» в Instagram
+        url: https://www.instagram.com/izbushka_ribaka_pvl/
+  - id: mfish-irtyshskaya
+    name: Mfish.kz
+    address: ул. Иртышская, 1/1
+    sells: [snasti]
+    links:
+      twogis: https://2gis.kz/pavlodar/firm/70000001033269778
+      instagram: https://www.instagram.com/mfish.kz/
+    note: Магазин товаров для рыбалки — снасти, приманки, прикормка, аксессуары.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Mfish.kz в 2ГИС
+        url: https://2gis.kz/pavlodar/firm/70000001033269778
+      - title: Mfish.kz в Instagram
+        url: https://www.instagram.com/mfish.kz/

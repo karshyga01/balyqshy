@@ -1,0 +1,44 @@
+city: taraz
+shops:
+  - id: rybolov
+    name: Рыболов
+    address: просп. Жамбыла, 180а
+    sells: [snasti]
+    links:
+      twogis: https://2gis.kz/taraz/firm/70000001051565626
+      instagram: https://www.instagram.com/ribolov_victorkhe/
+    note: Магазин снастей для рыбалки, в 2ГИС отнесён также к товарам для туризма. В соцсетях магазина есть разделы о катушках, леске и лодках. Отзывы на карточке в 2ГИС есть за 2025–2026 годы.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Рыболов — карточка в 2ГИС
+        url: https://2gis.kz/taraz/firm/70000001051565626
+      - title: Рыболов в Instagram
+        url: https://www.instagram.com/ribolov_victorkhe/
+  - id: dom-rybaka
+    name: Дом рыбака
+    address: ул. Лермонтова, 80
+    sells: [snasti]
+    links:
+      twogis: https://2gis.kz/taraz/firm/70000001053452188
+      instagram: https://www.instagram.com/dom_rybaka_taraz/
+    note: Рыболовный магазин, в 2ГИС отмечены розница и опт. В соцсетях магазин пишет о спиннингах, снастях и приманках. Отзывы на карточке в 2ГИС есть за 2025–2026 годы.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Дом рыбака — карточка в 2ГИС
+        url: https://2gis.kz/taraz/firm/70000001053452188
+      - title: Дом рыбака в Instagram
+        url: https://www.instagram.com/dom_rybaka_taraz/
+  - id: flagman
+    name: Флагман
+    address: ул. Ташкентская, 91
+    sells: [snasti]
+    links:
+      twogis: https://2gis.kz/taraz/firm/70000001053426953
+      instagram: https://www.instagram.com/magazin.flagman/
+    note: Магазин товаров для рыбалки и активного отдыха рядом с ТЦ «Арзан». В отзывах на карточке в 2ГИС за 2026 год упоминают фидеры, кормушки и прикормку.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Флагман — карточка в 2ГИС
+        url: https://2gis.kz/taraz/firm/70000001053426953
+      - title: Флагман в Instagram
+        url: https://www.instagram.com/magazin.flagman/

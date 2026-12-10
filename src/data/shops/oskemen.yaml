@@ -1,0 +1,38 @@
+city: oskemen
+shops:
+  - id: robinzon-kabanbay-batyra
+    name: Робинзон
+    address: ул. Кабанбай батыра, 115
+    sells: [snasti]
+    links:
+      twogis: https://2gis.kz/ust-kamenogorsk/firm/12807639721317500
+      instagram: https://www.instagram.com/robinzon_ukg/
+    note: Магазин товаров для рыбалки и отдыха. В отзывах в 2ГИС за 2025–2026 годы пишут о большом выборе снастей и приманок и о том, что продавцы помогают подобрать снасти.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Робинзон в 2ГИС — отзывы
+        url: https://2gis.kz/ust-kamenogorsk/firm/12807639721317500/tab/reviews
+      - title: Робинзон в Instagram
+        url: https://www.instagram.com/robinzon_ukg/
+  - id: rybolov-shakarima
+    name: Рыболов
+    address: просп. Шакарима, 161
+    sells: [snasti, nazhivka]
+    links:
+      twogis: https://2gis.kz/ust-kamenogorsk/firm/12807639721317552
+    note: Магазин товаров для отдыха и рыбалки. В отзывах в 2ГИС за 2025–2026 годы пишут о свежей наживке и о том, что новичку помогли собрать снасти для первой рыбалки.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Рыболов в 2ГИС — отзывы
+        url: https://2gis.kz/ust-kamenogorsk/firm/12807639721317552/tab/reviews
+  - id: nazhivka-gavanskaya
+    name: Магазин рыболовных наживок
+    address: ул. Гаванская, 2
+    sells: [snasti, nazhivka]
+    links:
+      twogis: https://2gis.kz/ust-kamenogorsk/firm/70000001103317284
+    note: В карточке 2ГИС указана круглосуточная работа. В отзывах за 2025–2026 годы упоминают мотыля, опарыша, червей и живца, а также немного снастей и прикормку.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Магазин рыболовных наживок в 2ГИС — отзывы
+        url: https://2gis.kz/ust-kamenogorsk/firm/70000001103317284/tab/reviews

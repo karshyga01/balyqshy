@@ -1,0 +1,30 @@
+city: kokshetau
+shops:
+  - id: rybak-zhunusova
+    name: Рыбак
+    address: Центральный рынок, ул. Сакена Жунусова, 5/1
+    sells: [snasti, nazhivka]
+    links:
+      twogis: https://2gis.kz/kokshetau/firm/70000001033150846
+      instagram: https://www.instagram.com/rybak_kokshetau/
+    note: В карточке 2ГИС указано, что в продаже всегда есть черви и опарыш. Второй филиал — на ул. Сагадата Нурмагамбетова, 40Б.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Рыбак — карточка в 2ГИС
+        url: https://2gis.kz/kokshetau/firm/70000001033150846
+      - title: Рыбак в Instagram
+        url: https://www.instagram.com/rybak_kokshetau/
+  - id: rybalka-i-otdyh-borovskoy
+    name: Рыбалка и отдых
+    address: ТД «Мирас», мкр Боровской, 70а
+    sells: [snasti, nazhivka, zimnee]
+    links:
+      twogis: https://2gis.kz/kokshetau/firm/70000001033588717
+      instagram: https://www.instagram.com/fishing_sport_kokshe/
+    note: В профиле магазина сказано, что у него всё для летней и зимней рыбалки. В отзывах в 2ГИС упоминают свежую наживку — червей и живца.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Рыбалка и отдых — карточка в 2ГИС
+        url: https://2gis.kz/kokshetau/firm/70000001033588717
+      - title: Рыбалка и отдых в Instagram
+        url: https://www.instagram.com/fishing_sport_kokshe/

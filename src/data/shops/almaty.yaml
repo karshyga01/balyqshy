@@ -28,3 +28,19 @@ shops:
     sources:
       - title: KORGAN — сайт магазина
         url: https://korgan.kz/
+  - id: big-fish-zhansugurova
+    name: Big Fish
+    address: ул. Ильяса Жансугурова, 525
+    sells: [snasti, nazhivka, zimnee]
+    links:
+      twogis: https://2gis.kz/almaty/firm/9429940001087481
+      instagram: https://www.instagram.com/big_fish.kz/
+    note: Магазин рыболовных принадлежностей в Турксибском районе, на севере города. В отзыве в 2ГИС за июнь 2026 года покупатель пишет, что брал здесь опарыша и червей. В ноябре 2026 года магазин писал на своей странице, что зимние удочки уже в наличии.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Big Fish в 2ГИС
+        url: https://2gis.kz/almaty/firm/9429940001087481
+      - title: Big Fish в Instagram
+        url: https://www.instagram.com/big_fish.kz/
+      - title: Big Fish в Instagram — зимние удочки в наличии (ноябрь 2026)
+        url: https://www.instagram.com/big_fish.kz/reel/DfMTbb4oMG8/

@@ -1,0 +1,47 @@
+city: semey
+shops:
+  - id: shchukar-ibraeva
+    name: Щукарь
+    address: ул. Ибраева, 152
+    sells: [snasti]
+    links:
+      twogis: https://2gis.kz/semej/firm/70000001062379860
+      instagram: https://www.instagram.com/shukar.kz/
+      site: https://shukar.tilda.ws/
+    note: Рыболовный магазин. По данным сайта магазина, он находится напротив магазина «Нива».
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Щукарь — сайт магазина
+        url: https://shukar.tilda.ws/
+      - title: Щукарь в Instagram
+        url: https://www.instagram.com/shukar.kz/
+      - title: Щукарь в 2ГИС
+        url: https://2gis.kz/semej/firm/70000001062379860
+  - id: ryboloff-aprel
+    name: РыболоFF
+    address: ТРЦ «Апрель», ул. Шыракбека Кабылбаева, 3
+    sells: [snasti, nazhivka]
+    links:
+      twogis: https://2gis.kz/semej/firm/70000001051620879
+      instagram: https://www.instagram.com/ryboloff_semey/
+    note: На своей странице магазин перечисляет удилища, спиннинги, катушки, прикормку и живую наживку.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: РыболоFF в Instagram
+        url: https://www.instagram.com/ryboloff_semey/
+      - title: РыболоFF в 2ГИС
+        url: https://2gis.kz/semej/firm/70000001051620879
+  - id: rybolovny-barys
+    name: Рыболовный Барыс
+    address: ТД «Барыс», ул. Глинки, 25а, 1 этаж, бутик 8
+    sells: [snasti, nazhivka]
+    links:
+      twogis: https://2gis.kz/semej/firm/70000001051586817
+      instagram: https://www.instagram.com/ribolovnybarys/
+    note: Магазин рыболовных снастей в Цементном посёлке. На странице магазина в соцсети есть раздел «Черви».
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Рыболовный Барыс в Instagram
+        url: https://www.instagram.com/ribolovnybarys/
+      - title: Рыболовный Барыс в 2ГИС
+        url: https://2gis.kz/semej/firm/70000001051586817

@@ -13,3 +13,31 @@ shops:
     sources:
       - title: Master Fish — контакты магазинов
         url: https://master-fish.kz/kontakty/
+  - id: kasymbek
+    name: Касымбек («Трофей клуб»)
+    address: ул. Бектаева, 603, мкр Самал-1
+    sells: [snasti]
+    links:
+      twogis: https://2gis.kz/shymkent/firm/70000001100170025
+      instagram: https://www.instagram.com/trofei_club/
+    note: Магазин товаров для рыбалки на двух этажах; в соцсетях называется «Трофей клуб», адрес тот же. В 2ГИС отмечены розница и интернет-магазин, отзывы на карточке есть за 2025–2026 годы.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Касымбек — карточка в 2ГИС
+        url: https://2gis.kz/shymkent/firm/70000001100170025
+      - title: Трофей клуб в Instagram
+        url: https://www.instagram.com/trofei_club/
+  - id: gl-fishing
+    name: GL Fishing
+    address: ул. Туркестан, 33, мкр Ынтымак
+    sells: [snasti]
+    links:
+      twogis: https://2gis.kz/shymkent/firm/70000001062265467
+      instagram: https://www.instagram.com/gl.fishing.shymkent/
+    note: Магазин рыболовных товаров, продаёт в розницу и оптом. В 2ГИС отнесён к товарам для рыбалки и для туризма; отзывы на карточке есть за 2025–2026 годы.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: GL Fishing — карточка в 2ГИС
+        url: https://2gis.kz/shymkent/firm/70000001062265467
+      - title: GL Fishing в Instagram
+        url: https://www.instagram.com/gl.fishing.shymkent/
