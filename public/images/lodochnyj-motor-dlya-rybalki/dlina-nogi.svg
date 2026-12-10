@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" width="360" height="440" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="15" fill="#1f2937">
+  <rect x="0" y="0" width="360" height="440" fill="#ffffff"/>
+  <!-- вода -->
+  <rect x="0" y="150" width="360" height="116" fill="#eef5fb"/>
+  <path d="M0 150H360" stroke="#60a5fa" stroke-width="2"/>
+  <text x="8" y="256" fill="#2563eb">вода</text>
+  <!-- корпус лодки: нос слева, транец справа -->
+  <path d="M8 76H196V206H86Q34 196 8 76Z" fill="#cbd5e1" stroke="#4b5563" stroke-width="2" stroke-linejoin="round"/>
+  <text x="70" y="120">лодка</text>
+  <!-- струбцина на транце -->
+  <path d="M190 68H214V100H208V76H190Z" fill="#6b7280" stroke="#374151" stroke-width="2" stroke-linejoin="round"/>
+  <!-- румпель -->
+  <path d="M212 38L150 28" stroke="#374151" stroke-width="6" stroke-linecap="round"/>
+  <!-- головка мотора -->
+  <rect x="210" y="10" width="62" height="48" rx="10" fill="#94a3b8" stroke="#374151" stroke-width="2"/>
+  <!-- нога -->
+  <path d="M226 58H252V206H226Z" fill="#94a3b8" stroke="#374151" stroke-width="2" stroke-linejoin="round"/>
+  <!-- антикавитационная плита -->
+  <path d="M212 206H270" stroke="#374151" stroke-width="5" stroke-linecap="round"/>
+  <!-- редуктор и винт -->
+  <path d="M228 208H252L250 232Q239 240 228 232Z" fill="#94a3b8" stroke="#374151" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M254 212Q266 206 268 220Q266 234 254 228Z" fill="#f59e0b" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+  <!-- линия низа корпуса -->
+  <path d="M40 206H350" stroke="#c2410c" stroke-width="2" stroke-dasharray="7 5"/>
+  <!-- размер А: высота транца -->
+  <g stroke="#1f2937" stroke-width="2" stroke-linecap="round">
+    <path d="M176 76V206"/>
+    <path d="M168 76H184M168 206H184"/>
+  </g>
+  <text x="160" y="148" text-anchor="end" font-weight="700" font-size="18">А</text>
+  <!-- размер Б: длина ноги -->
+  <g stroke="#1f2937" stroke-width="2" stroke-linecap="round">
+    <path d="M300 76V206"/>
+    <path d="M292 76H308M292 206H308"/>
+    <path d="M208 76H292" stroke-dasharray="3 4" stroke-width="1.5"/>
+  </g>
+  <text x="314" y="142" font-weight="700" font-size="18">Б</text>
+  <!-- пояснения -->
+  <text x="8" y="296" font-weight="700">А — высота транца:</text>
+  <text x="8" y="316">от верха транца до низа корпуса.</text>
+  <text x="8" y="344" font-weight="700">Б — длина ноги:</text>
+  <text x="8" y="364">от упора струбцины до плиты над винтом.</text>
+  <text x="8" y="392" fill="#c2410c">Пунктир: плита примерно на уровне</text>
+  <text x="8" y="412" fill="#c2410c">днища или чуть ниже — точнее скажет</text>
+  <text x="8" y="432" fill="#c2410c">инструкция мотора.</text>
+</svg>

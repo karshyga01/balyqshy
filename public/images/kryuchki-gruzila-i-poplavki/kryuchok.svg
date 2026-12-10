@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 340" width="360" height="340" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="17" fill="#1f2a33">
+  <!-- крючок: ушко, цевьё, изгиб, жало, бородка -->
+  <circle cx="110" cy="38" r="13" fill="none" stroke="#1f2a33" stroke-width="6"/>
+  <path d="M110 51 V255 A55 55 0 0 0 220 255 V194" fill="none" stroke="#1f2a33" stroke-width="7" stroke-linecap="round"/>
+  <polygon points="216,196 224,196 220,160" fill="#1f2a33"/>
+  <polygon points="217,194 199,228 217,216" fill="#1f2a33"/>
+
+  <!-- ширина (зев): от жала до цевья -->
+  <g stroke="#d9480f" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="118" y1="130" x2="212" y2="130"/>
+    <path d="M128 123 L118 130 L128 137 M202 123 L212 130 L202 137"/>
+    <line x1="220" y1="134" x2="220" y2="154" stroke-dasharray="3 4"/>
+  </g>
+
+  <!-- выноски -->
+  <g stroke="#5b6770" stroke-width="2.5" stroke-linecap="round">
+    <line x1="128" y1="38" x2="236" y2="38"/>
+    <line x1="116" y1="88" x2="236" y2="88"/>
+    <line x1="226" y1="170" x2="236" y2="176"/>
+    <line x1="226" y1="220" x2="236" y2="232"/>
+    <line x1="210" y1="296" x2="236" y2="290"/>
+  </g>
+  <text x="242" y="44">ушко</text>
+  <text x="242" y="94">цевьё</text>
+  <text x="242" y="128" fill="#d9480f">ширина</text>
+  <text x="242" y="148" fill="#d9480f">(зев)</text>
+  <text x="242" y="182">жало</text>
+  <text x="242" y="240">бородка</text>
+  <text x="242" y="296">изгиб</text>
+</svg>

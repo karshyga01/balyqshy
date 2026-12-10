@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" width="360" height="440" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="17" fill="#1f2a33">
+  <!-- вода -->
+  <rect x="0" y="112" width="360" height="328" fill="#e3eff5"/>
+  <line x1="0" y1="112" x2="360" y2="112" stroke="#4a7a96" stroke-width="3"/>
+
+  <!-- подписи колонок -->
+  <g text-anchor="middle" font-weight="600">
+    <text x="60" y="24">ваглер</text>
+    <text x="180" y="24">речной</text>
+    <text x="300" y="24">скользящий</text>
+  </g>
+  <g text-anchor="middle" font-size="14" fill="#3d4a55">
+    <text x="60" y="46">крепится снизу</text>
+    <text x="180" y="46">сверху и снизу</text>
+    <text x="300" y="46">ходит по леске</text>
+  </g>
+
+  <!-- 1. Ваглер: леска утоплена, крепление только снизу -->
+  <path d="M4 126 L52 236" fill="none" stroke="#1f2a33" stroke-width="2.5"/>
+  <line x1="60" y1="92" x2="60" y2="118" stroke="#d9480f" stroke-width="6" stroke-linecap="round"/>
+  <path d="M60 116 L60 150 C70 170 70 214 60 232 C50 214 50 170 60 150 Z" fill="#f6f4ee" stroke="#1f2a33" stroke-width="3"/>
+  <circle cx="60" cy="238" r="5" fill="none" stroke="#1f2a33" stroke-width="2.5"/>
+  <line x1="60" y1="243" x2="60" y2="396" stroke="#1f2a33" stroke-width="2.5"/>
+  <g fill="#4b4f54" stroke="#1f2a33" stroke-width="2.5">
+    <circle cx="60" cy="252" r="7"/>
+    <circle cx="60" cy="268" r="7"/>
+    <circle cx="60" cy="322" r="4"/>
+    <circle cx="60" cy="362" r="4"/>
+  </g>
+  <path d="M60 394 V412 Q60 422 68 422 Q76 422 76 413 L72 417" fill="none" stroke="#1f2a33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 2. Речной: тело вверху, кембрики сверху и снизу, груз ближе к крючку -->
+  <path d="M126 66 Q160 66 176 92" fill="none" stroke="#1f2a33" stroke-width="2.5"/>
+  <line x1="180" y1="92" x2="180" y2="118" stroke="#d9480f" stroke-width="6" stroke-linecap="round"/>
+  <path d="M180 116 C198 126 198 160 186 178 L182 236 L178 236 L174 178 C162 160 162 126 180 116 Z" fill="#f6f4ee" stroke="#1f2a33" stroke-width="3"/>
+  <rect x="173" y="124" width="14" height="9" rx="2" fill="#4a7a96"/>
+  <rect x="173" y="224" width="14" height="9" rx="2" fill="#4a7a96"/>
+  <line x1="180" y1="236" x2="180" y2="396" stroke="#1f2a33" stroke-width="2.5"/>
+  <g fill="#4b4f54" stroke="#1f2a33" stroke-width="2.5">
+    <circle cx="180" cy="318" r="7"/>
+    <circle cx="180" cy="334" r="7"/>
+    <circle cx="180" cy="350" r="7"/>
+    <circle cx="180" cy="374" r="4"/>
+  </g>
+  <path d="M180 394 V412 Q180 422 188 422 Q196 422 196 413 L192 417" fill="none" stroke="#1f2a33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 3. Скользящий: стопор и бусинка над поплавком, оливка -->
+  <line x1="300" y1="60" x2="300" y2="396" stroke="#1f2a33" stroke-width="2.5"/>
+  <line x1="292" y1="72" x2="308" y2="72" stroke="#d9480f" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="300" cy="84" r="5" fill="#f6f4ee" stroke="#1f2a33" stroke-width="2.5"/>
+  <line x1="300" y1="92" x2="300" y2="118" stroke="#d9480f" stroke-width="6" stroke-linecap="round"/>
+  <path d="M300 116 C318 130 318 178 300 206 C282 178 282 130 300 116 Z" fill="#f6f4ee" stroke="#1f2a33" stroke-width="3"/>
+  <ellipse cx="300" cy="320" rx="7" ry="13" fill="#4b4f54" stroke="#1f2a33" stroke-width="2.5"/>
+  <circle cx="300" cy="372" r="4" fill="#4b4f54" stroke="#1f2a33" stroke-width="2.5"/>
+  <path d="M300 394 V412 Q300 422 308 422 Q316 422 316 413 L312 417" fill="none" stroke="#1f2a33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-size="14">
+    <text x="313" y="78">стопор</text>
+    <text x="314" y="325">оливка</text>
+  </g>
+</svg>
