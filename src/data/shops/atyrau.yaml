@@ -1,0 +1,16 @@
+city: atyrau
+shops:
+  - id: rybalka-06
+    name: Rybalka06
+    address: мкр. Авангард-3, д. 34
+    sells: [snasti]
+    links:
+      twogis: https://2gis.kz/atyrau/firm/70000001045114770
+      instagram: https://www.instagram.com/rybalka06_atyrau/
+    note: Рыболовный магазин в микрорайоне Авангард-3.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Rybalka06 в Instagram
+        url: https://www.instagram.com/rybalka06_atyrau/
+      - title: Рыбалка 06 в 2ГИС
+        url: https://2gis.kz/atyrau/firm/70000001045114770

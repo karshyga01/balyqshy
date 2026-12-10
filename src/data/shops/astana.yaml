@@ -1,0 +1,17 @@
+city: astana
+shops:
+  - id: klevyi
+    name: Клевый
+    address: ул. Кендала, 9
+    sells: [snasti, nazhivka, zimnee, lodki]
+    links:
+      twogis: https://2gis.kz/astana/firm/70000001029115693
+      instagram: https://www.instagram.com/magazin_klevi_/
+      site: https://relax-noiseless-waterboa.tilda.ws/
+    note: По словам магазина, живая наживка — черви, опарыш, мотыль, живец — есть постоянно. Рядом остановка «Рынок Саянур».
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Сайт магазина «Клевый»
+        url: https://relax-noiseless-waterboa.tilda.ws/
+      - title: «Клевый» в 2ГИС
+        url: https://2gis.kz/astana/firm/70000001029115693

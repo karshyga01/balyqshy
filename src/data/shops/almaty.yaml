@@ -1,0 +1,30 @@
+city: almaty
+shops:
+  - id: master-fish-zhandosova
+    name: Master Fish
+    address: ул. Жандосова, 82, угол ул. Розыбакиева
+    sells: [snasti, zimnee, lodki]
+    links:
+      twogis: https://2gis.kz/almaty/firm/9429940001566624
+      instagram: https://www.instagram.com/master_fish.kz/
+      site: https://master-fish.kz/
+    note: Сеть рыболовных магазинов; в Алматы есть и другие точки, например на ул. Жансугурова (район Ипподрома). На сайте есть разделы зимней рыбалки, лодок и моторов.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: Master Fish — контакты магазинов
+        url: https://master-fish.kz/kontakty/
+      - title: Master Fish в Instagram
+        url: https://www.instagram.com/master_fish.kz/
+  - id: korgan-center
+    name: Корган центр
+    address: просп. Абылай хана, 60
+    sells: [snasti, zimnee, lodki]
+    links:
+      twogis: https://2gis.kz/almaty/firm/9429940000797099
+      instagram: https://www.instagram.com/korgan.center/
+      site: https://korgan.kz/
+    note: Магазин товаров для охоты, рыбалки и туризма, работает с 1991 года. В каталоге есть зимние снасти, лодки, лодочные моторы и эхолоты.
+    checkedAt: '2026-12-10'
+    sources:
+      - title: KORGAN — сайт магазина
+        url: https://korgan.kz/
