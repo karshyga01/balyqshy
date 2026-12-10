@@ -459,6 +459,22 @@ const shops = (await loadShops()).get(city.id) ?? [];
     color: var(--muted);
     font-size: var(--text-13);
   }
+  /*
+   * The boxes sit on --water-2, where --teal links (3.3:1) and --muted text (4.1:1) miss WCAG AA 4.5:1:
+   * use --foam (6.2:1) for links and the lighter body grey (6.4:1) for small print there.
+   */
+  .pending :global(a),
+  .paid :global(a) {
+    color: var(--foam);
+  }
+  .pending :global(a:hover),
+  .paid :global(a:hover) {
+    color: var(--text);
+  }
+  .pending .small,
+  .paid .small {
+    color: #dce6e3;
+  }
   .sources {
     margin-top: 12px;
     font-size: var(--text-13);

@@ -28,13 +28,15 @@ const items = SECTIONS.map(({ route, label }) => {
   return { href, label: t(lang, label), current };
 });
 const home = localizedPath('home', lang);
+// The accessible name starts with the visible text (name + tagline), then says where the link goes (WCAG 2.5.3).
+const brandLabel = `${t(lang, 'site.name')} ${t(lang, 'site.tagline')} — ${t(lang, 'site.home')}`;
 ---
 
 <header class="top wrap">
-  <a class="brand" href={home} aria-label={t(lang, 'site.home')}>
+  <a class="brand" href={home} aria-label={brandLabel}>
     <Icon name="mark" />
     <span>
-      <b>{t(lang, 'site.name')}</b>
+      <b>{t(lang, 'site.name')}</b>{' '}
       <small>{t(lang, 'site.tagline')}</small>
     </span>
   </a>

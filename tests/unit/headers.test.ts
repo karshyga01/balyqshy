@@ -183,6 +183,19 @@ describe('Worker responses (middleware)', () => {
     expect(d.get('frame-ancestors')).toEqual(["'none'"]);
   });
 
+  test("admin allows Cloudflare's injected Web Analytics beacon, exactly as the public CSP does, and nothing else extra", () => {
+    const d = parseCsp(ADMIN_CSP);
+    const pub = parseCsp(PUBLIC_CSP);
+    // Cloudflare injects the beacon into every HTML response, the admin's too; it reports to /cdn-cgi/rum ('self').
+    expect(d.get('script-src')).toEqual(["'self'", 'https://static.cloudflareinsights.com']);
+    expect(d.get('connect-src')).toEqual(["'self'", 'https://api.github.com', 'https://cloudflareinsights.com']);
+    expect(pub.get('script-src')).toContain('https://static.cloudflareinsights.com');
+    expect(pub.get('connect-src')).toContain('https://cloudflareinsights.com');
+    // Still no analytics that need consent in the admin.
+    expect(ADMIN_CSP).not.toContain('yandex');
+    expect(ADMIN_CSP).not.toContain('googletagmanager');
+  });
+
   test('inline scripts of an admin page are allowed by their SHA-256 hash only', async () => {
     const html =
       '<script type="module" src="/_astro/a.js"></script><script>console.log(1)</script>' +

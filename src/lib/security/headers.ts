@@ -84,12 +84,15 @@ export const PUBLIC_CSP = csp({
  *   admin, used by the owner, may load it (public pages never use Google Fonts, spec §6.1);
  * - Astro's inline island bootstrap scripts are allowed by their SHA-256 hashes (withScriptHashes),
  *   never by 'unsafe-inline'. No Metrika in the admin.
+ * - Cloudflare Web Analytics: the edge injects the beacon into the admin's HTML too, so its script host and
+ *   report host are allowed exactly as in PUBLIC_CSP (/cdn-cgi/rum is 'self'); without them the admin logs a
+ *   CSP violation on every load.
  */
 export const ADMIN_CSP = csp({
   'default-src': ["'self'"],
-  'script-src': ["'self'"],
+  'script-src': ["'self'", CF_BEACON_SCRIPT],
   'img-src': ["'self'", 'data:', 'blob:', 'https://avatars.githubusercontent.com', 'https://raw.githubusercontent.com', YT_THUMBS],
-  'connect-src': ["'self'", 'https://api.github.com'],
+  'connect-src': ["'self'", 'https://api.github.com', CF_BEACON_REPORT],
   'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
   'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com'],
   'frame-ancestors': ["'none'"],
