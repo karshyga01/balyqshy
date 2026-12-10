@@ -9,9 +9,11 @@ import {
   fishDataSchema,
   placesFileSchema,
   regionDataSchema,
+  shopsFileSchema,
   tackleSetSchema,
   waterbodyDataSchema,
 } from './lib/schemas';
+import { hasShopFiles, SHOPS_DIR } from './lib/shops/dir';
 import { hasTackleFiles, TACKLE_DIR } from './lib/tackle/dir';
 
 // Entry id = file name. (The default glob id would use `data.slug`, which here is an
@@ -81,4 +83,13 @@ const tackle = defineCollection({
   schema: tackleSetSchema,
 });
 
-export const collections = { regions, cities, waterbodies, bans, articles, fish, places, tackle };
+// Tackle and bait shops (block on /mesta/<city>/): one file per city, entry id = file name = city id. E2E runs
+// read fixtures, like places. The site builds with no shops file at all.
+const shops = defineCollection({
+  loader: hasShopFiles()
+    ? glob({ pattern: '*.yaml', base: SHOPS_DIR, generateId })
+    : { name: 'empty-shops', load: async ({ store }) => store.clear() },
+  schema: shopsFileSchema,
+});
+
+export const collections = { regions, cities, waterbodies, bans, articles, fish, places, tackle, shops };

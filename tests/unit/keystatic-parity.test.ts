@@ -9,6 +9,7 @@ import keystaticConfig from '../../keystatic.config';
 import { readdirSync } from 'node:fs';
 import { BAIT_IDS, FISH_GROUPS } from '../../src/lib/fish/vocab';
 import { PLACE_FEATURES, PLACE_KINDS, PLACE_VERIFICATION } from '../../src/lib/places/vocab';
+import { SHOP_SELLS } from '../../src/lib/shops/vocab';
 import { TACKLE_LEVELS, TACKLE_VERIFICATION } from '../../src/lib/tackle/vocab';
 import {
   articleDataSchema,
@@ -18,6 +19,7 @@ import {
   fishDataSchema,
   placesFileSchema,
   regionDataSchema,
+  shopsFileSchema,
   tackleSetSchema,
   waterbodyDataSchema,
 } from '../../src/lib/schemas';
@@ -76,6 +78,7 @@ const pairs = [
   { name: 'regions', schema: regionDataSchema, path: 'src/data/regions/*', label: 'Области' },
   { name: 'fish', schema: fishDataSchema, path: 'src/data/fish/*', label: 'Рыбы' },
   { name: 'places', schema: placesFileSchema, path: 'src/data/places/*', label: 'Места' },
+  { name: 'shops', schema: shopsFileSchema, path: 'src/data/shops/*', label: 'Магазины' },
   { name: 'tackle', schema: tackleSetSchema, path: 'src/data/tackle/*', label: 'Снасти' },
   { name: 'articlesRu', schema: articleDataSchema, path: 'src/content/articles/ru/*', label: 'Статьи RU' },
   { name: 'articlesKk', schema: articleDataSchema, path: 'src/content/articles/kk/*', label: 'Статьи KZ' },
@@ -144,6 +147,7 @@ describe('keystatic ↔ zod parity', () => {
     expect(optionValues(place.waterbody)).toEqual(waterIds);
     const fishIds = readdirSync('src/data/fish').filter((f) => f.endsWith('.yaml')).map((f) => f.replace(/\.yaml$/, ''));
     expect(optionValues(place.fish).sort()).toEqual(fishIds.sort());
+    expect(optionValues(collections.shops.schema.shops.element.fields.sells)).toEqual([...SHOP_SELLS]);
     const tackle = collections.tackle.schema;
     const option = tackle.items.element.fields.options.element.fields;
     expect(optionValues(option.level)).toEqual([...TACKLE_LEVELS]);
@@ -181,6 +185,10 @@ describe('keystatic ↔ zod parity', () => {
     const place = collections.places.schema.places.element.fields;
     for (const key of ['waterbody', 'lat', 'lon', 'caution', 'price', 'contacts']) expect(omitted(place[key]), key).toBeUndefined();
     expect(omitted(place.name.fields.kk)).toBeUndefined();
+    const shop = collections.shops.schema.shops.element.fields;
+    expect(omitted(shop.note)).toBeUndefined();
+    expect(omitted(shop.links.fields.instagram)).toBeUndefined();
+    expect(omitted(shop.links.fields.site)).toBeUndefined();
     const tackle = collections.tackle.schema;
     expect(omitted(tackle.intro.fields.kk)).toBeUndefined();
     expect(omitted(tackle.items.element.fields.mistakes)).toBeUndefined();

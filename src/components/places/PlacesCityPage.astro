@@ -1,7 +1,8 @@
 ---
 // Places around one city (shared by /mesta/<city>/ and /kk/orindar/<city>/): free places, paid ponds and holiday
 // bases, a no-JS feature filter (CSS :target), map links built from coordinates (no map library), and links to
-// the region's bans, the city's forecast and the fish pages.
+// the region's bans, the city's forecast and the fish pages. After the places: the city's tackle and bait shops
+// (ShopsBlock, src/data/shops/<city>.yaml), when it has any.
 //
 // Price, contacts and the sources of paid ponds and bases come only from placeDetails() (src/lib/places/view.ts):
 // until the owner verifies a place the card says «Цены и контакты уточняются». The kk page is the template in
@@ -14,11 +15,13 @@ import { breadcrumbList, type Crumb } from '../../lib/jsonld';
 import type { PlaceCity } from '../../lib/places/load';
 import { placesDescription, placesTitle } from '../../lib/places/meta';
 import { featuresOf, fishOf, mapLinks, placeDetails, placesByKind } from '../../lib/places/view';
+import { loadShops } from '../../lib/shops/load';
 import type { Fish, Lang, Waterbody } from '../../lib/types';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
 import Icon from '../Icon.astro';
 import OutboundLink from '../OutboundLink.astro';
+import ShopsBlock from './ShopsBlock.astro';
 
 interface Props {
   lang: Lang;
@@ -65,6 +68,8 @@ const introParas = introText ? paragraphs(introText) : undefined;
 const [ruOnlyBefore, ruOnlyAfter] = t(lang, 'places.intro.ruOnly').split('{name}');
 // Inline text the page language cannot show: RU data on the kk page.
 const ruText = lang === 'kk' ? 'ru' : undefined;
+// Tackle and bait shops of the city (src/data/shops/<city>.yaml); no block when the city has none.
+const shops = (await loadShops()).get(city.id) ?? [];
 ---
 
 <Base
@@ -260,6 +265,8 @@ const ruText = lang === 'kk' ? 'ru' : undefined;
         }
       </div>
     </div>
+
+    <ShopsBlock lang={lang} shops={shops} />
 
     <section class="sec" aria-labelledby="h-fish" data-places-fish>
       <h2 id="h-fish">{t(lang, 'places.fishLinks')}</h2>

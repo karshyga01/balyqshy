@@ -3,7 +3,7 @@
 //   ru/pravila-rybalki-na-ldu         pravila, published; its kk translation (kk/muz-ustindegi-erezheler) is a draft
 //   ru/zimnyaya-rybalka-dlya-novichka gaidy novichok, topic zima, fish okun, published; translated pair with
 //                                     kk/qysqy-balyq-aulau (fish okun, no topic); has a {% figure %} (its image
-//                                     file is not in public/, only the markup is checked)
+//                                     file is not in public/, only the markup is checked); both have a {% video %}
 //   ru/kak-vybrat-palatku             gaidy lyubitel, no topic, published, ru only
 //   ru/chto-vzyat-na-zimnyuyu-rybalku  gaidy, topic zima, fish okun, draft
 import { expect, test, type Page } from '@playwright/test';
@@ -109,6 +109,35 @@ test('{% figure %}: <figure> with a sized lazy <img> and a caption, inside the c
   await page.setViewportSize({ width: 390, height: 844 });
   const [imgBox, bodyBox] = [await img.boundingBox(), await page.locator('[data-article="body"]').boundingBox()];
   expect(imgBox!.width).toBeLessThanOrEqual(bodyBox!.width + 0.5);
+});
+
+test('{% video %}: one link card to YouTube with a sized lazy thumbnail, no player or script', async ({ page }) => {
+  // The thumbnail host is not needed for the markup checks (and CI may have no network): answer with nothing.
+  await page.route('https://i.ytimg.com/**', (route) => route.fulfill({ status: 204, body: '' }));
+  await page.goto(GUIDE_RU);
+  const card = page.locator('[data-article="body"] a[data-article="video"]');
+  await expect(card).toHaveCount(1);
+  await expect(card).toHaveAttribute('href', 'https://www.youtube.com/watch?v=aaaaaaaaaa1');
+  await expect(card).toHaveAttribute('target', '_blank');
+  await expect(card).toHaveAttribute('rel', 'noopener noreferrer');
+  const img = card.locator('img');
+  await expect(img).toHaveAttribute('src', 'https://i.ytimg.com/vi/aaaaaaaaaa1/hqdefault.jpg');
+  await expect(img).toHaveAttribute('alt', 'Тест: как сверлить лунку');
+  await expect(img).toHaveAttribute('width', '480');
+  await expect(img).toHaveAttribute('height', '360');
+  await expect(img).toHaveAttribute('loading', 'lazy');
+  await expect(card).toContainText('Тест: канал автора');
+  await expect(card).toContainText('Смотреть на YouTube');
+  await expect(page.locator('[data-article="body"] iframe')).toHaveCount(0);
+  await expect(page.locator(PAGE_SCRIPTS)).toHaveCount(0);
+  // A 360 px phone: the card fits the column, no horizontal scroll.
+  await page.setViewportSize({ width: 360, height: 740 });
+  const [cardBox, bodyBox] = [await card.boundingBox(), await page.locator('[data-article="body"]').boundingBox()];
+  expect(cardBox!.width).toBeLessThanOrEqual(bodyBox!.width + 0.5);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+  await page.goto(GUIDE_KK);
+  await expect(page.locator('[data-article="body"] a[data-article="video"]')).toContainText('YouTube-та көру');
 });
 
 test('level badge rendered for guides', async ({ page }) => {

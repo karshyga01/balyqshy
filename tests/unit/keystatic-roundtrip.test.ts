@@ -25,6 +25,7 @@ import {
   fishDataSchema,
   placesFileSchema,
   regionDataSchema,
+  shopsFileSchema,
   tackleSetSchema,
   waterbodiesFileSchema,
 } from '../../src/lib/schemas';
@@ -118,6 +119,8 @@ const yamlCases = [
   ...yamlFiles(dataPath('src/data/fish')).map((file) => ({ file, name: label(file), real: true, collection: 'fish', schema: fishDataSchema })),
   ...yamlFiles(dataPath('src/data/places')).map((file) => ({ file, name: label(file), real: true, collection: 'places', schema: placesFileSchema })),
   ...yamlFiles('tests/fixtures/data/places').map((file) => ({ file, name: label(file), real: false, collection: 'places', schema: placesFileSchema })),
+  ...yamlFiles(dataPath('src/data/shops')).map((file) => ({ file, name: label(file), real: true, collection: 'shops', schema: shopsFileSchema })),
+  ...yamlFiles('tests/fixtures/data/shops').map((file) => ({ file, name: label(file), real: false, collection: 'shops', schema: shopsFileSchema })),
   ...yamlFiles(dataPath('src/data/tackle')).map((file) => ({ file, name: label(file), real: true, collection: 'tackle', schema: tackleSetSchema })),
   ...yamlFiles('tests/fixtures/data/tackle').map((file) => ({ file, name: label(file), real: false, collection: 'tackle', schema: tackleSetSchema })),
 ];
@@ -192,7 +195,7 @@ describe('keystatic save without changes keeps the data', () => {
 
 describe("keystatic's own reader accepts every existing file", () => {
   const reader = createReader(DATA_ROOT, keystaticConfig);
-  it.each(['bans', 'cities', 'regions', 'fish', 'places', 'tackle'] as const)('%s', async (name) => {
+  it.each(['bans', 'cities', 'regions', 'fish', 'places', 'shops', 'tackle'] as const)('%s', async (name) => {
     const entries = await reader.collections[name].all();
     expect(entries).toHaveLength(yamlFiles(dataPath('src/data', name)).length);
   });

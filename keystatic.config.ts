@@ -15,6 +15,7 @@ import { parseKeystaticRepo } from './src/lib/build-env';
 import { BAIT_IDS, FISH_GROUPS } from './src/lib/fish/vocab';
 import { CONTACT_KEYS, DESCRIPTION_WORDS, INTRO_WORDS, PLACE_FEATURES, PLACE_KINDS } from './src/lib/places/vocab';
 import { BASIN_IDS, MIN_FISH_DESCRIPTION } from './src/lib/schemas';
+import { SHOP_NOTE_WORDS, SHOP_SELLS } from './src/lib/shops/vocab';
 import {
   LOOK_FOR_WORDS,
   MISTAKES_WORDS,
@@ -575,6 +576,94 @@ const places = collection({
   },
 });
 
+const SELLS_ADMIN_LABELS: Record<(typeof SHOP_SELLS)[number], string> = {
+  snasti: 'Снасти',
+  nazhivka: 'Наживка (мотыль, опарыш, червь)',
+  zimnee: 'Зимнее снаряжение',
+  lodki: 'Лодки и моторы',
+};
+
+// Tackle and bait shops (spec 2026-12-10): one file per city, shown on the city's places page /mesta/<город>/ in
+// the block «Где купить снасти и наживку». Only for a city that has that page (3+ places). No phones or prices:
+// the 2GIS card has them.
+const shops = collection({
+  label: 'Магазины',
+  path: 'src/data/shops/*',
+  format: 'yaml',
+  slugField: 'file',
+  // Field order follows the files.
+  schema: {
+    city: fields.relationship({
+      label: 'Город',
+      description: 'Совпадает с именем файла. Только город со страницей мест (3 места и больше). ' + TECH,
+      collection: 'cities',
+      validation: { isRequired: true },
+    }),
+    shops: fields.array(
+      fields.object({
+        id: fields.text({
+          label: 'Код магазина',
+          description: 'Латиницей через дефис, например rybolov-abaya. Ссылка на магазин: …#shop-<код>. ' + TECH,
+          validation: { isRequired: true, pattern: slugPattern },
+        }),
+        name: fields.text({
+          label: 'Название',
+          description: 'Как пишет сам магазин, например «Рыболов». Без телефонов.',
+          validation: { isRequired: true },
+        }),
+        address: fields.text({
+          label: 'Адрес',
+          description: 'По-русски, например «ул. Абая, 12» или «мкр. Самал-2, д. 5». Без телефонов.',
+          validation: { isRequired: true },
+        }),
+        sells: idList({
+          label: 'Что продаёт',
+          description: 'Хотя бы одно. Только то, что видно на сайте или в Instagram магазина.',
+          options: SHOP_SELLS.map((s) => ({ label: SELLS_ADMIN_LABELS[s], value: s })),
+        }),
+        links: fields.object(
+          {
+            twogis: httpsUrl({
+              label: 'Карточка в 2ГИС',
+              description:
+                'Откройте магазин в 2ГИС и скопируйте ссылку, она начинается с https://2gis.kz/. Короткая ссылка go.2gis.com не подойдёт: откройте её в браузере и скопируйте полный адрес.',
+            }),
+            instagram: fields.url({
+              label: 'Instagram (необязательно)',
+              description: 'Ссылка на аккаунт, начинается с https://www.instagram.com/',
+            }),
+            site: fields.url({ label: 'Сайт (необязательно)', description: 'Ссылка, начинается с https://' }),
+          },
+          { label: 'Ссылки' },
+        ),
+        note: optionalText({
+          label: 'Заметка (необязательно)',
+          description: `Коротко, чем известен магазин, до ${SHOP_NOTE_WORDS} слов. Без цен, телефонов и слов «лучший».`,
+          multiline: true,
+        }),
+        checkedAt: isoDate({ label: 'Дата проверки', description: 'Когда сверяли, что магазин работает.', defaultToday: true }),
+        sources: fields.array(
+          fields.object({
+            title: fields.text({ label: 'Название источника', multiline: true, validation: { isRequired: true } }),
+            url: httpsUrl({ label: 'Ссылка' }),
+          }),
+          {
+            label: 'Источники',
+            description: 'Хотя бы один: сайт или Instagram магазина, либо его карточка в 2ГИС.',
+            itemLabel: (props) => props.fields.title.value || 'Источник',
+          },
+        ),
+      }),
+      {
+        label: 'Магазины',
+        description: 'Обычно 2–3 магазина. Пустой список — блока на странице города не будет.',
+        itemLabel: (props) => props.fields.name.value || 'Без названия',
+      },
+    ),
+    file: fileName({ label: 'Имя файла', description: 'Код города, например astana. ' + TECH }),
+  },
+});
+
 const TACKLE_LEVEL_LABELS: Record<(typeof TACKLE_LEVELS)[number], string> = {
   econom: 'Эконом',
   middle: 'Средний бюджет',
@@ -728,11 +817,11 @@ export default config({
   ui: {
     brand: { name: 'Балықшы' },
     navigation: {
-      'Проверка данных': ['bans', 'places', 'tackle'],
+      'Проверка данных': ['bans', 'places', 'shops', 'tackle'],
       Статьи: ['articlesRu', 'articlesKk'],
       Справочники: ['fish', 'cities', 'waterbodies', 'regions'],
     },
   },
-  collections: { bans, places, tackle, cities, regions, fish, articlesRu: articles('ru'), articlesKk: articles('kk') },
+  collections: { bans, places, shops, tackle, cities, regions, fish, articlesRu: articles('ru'), articlesKk: articles('kk') },
   singletons: { waterbodies: waterbodiesSingleton },
 });

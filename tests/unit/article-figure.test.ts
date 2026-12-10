@@ -25,11 +25,14 @@ const realArticles = [...mdocFiles(dataPath('src/content/articles/ru')), ...mdoc
 const fixtureArticles = [...mdocFiles(join(ROOT, 'tests/fixtures/data/articles/ru')), ...mdocFiles(join(ROOT, 'tests/fixtures/data/articles/kk'))];
 const short = (file: string) => file.split(/[\\/]/).slice(-3).join('/');
 
-// The site's schema with the component replaced by a plain tag name, so Markdoc can transform it in Node.
+// The site's schema with the components replaced by plain tag names, so Markdoc can transform it in Node.
 const siteConfig = {
   ...markdocConfig,
   nodes: { ...markdocConfig.nodes, document: { ...markdocConfig.nodes!.document, render: undefined } },
-  tags: { figure: { ...markdocConfig.tags!.figure, render: 'site-figure' } },
+  tags: {
+    figure: { ...markdocConfig.tags!.figure, render: 'site-figure' },
+    video: { ...markdocConfig.tags!.video, render: 'site-video' },
+  },
 } as unknown as Parameters<typeof Markdoc.validate>[1];
 
 /** Validation errors of a Markdoc source against a config (warnings left out). */

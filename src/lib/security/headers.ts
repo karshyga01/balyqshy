@@ -46,6 +46,12 @@ const GA_SCRIPT = [GTM];
 const GA_IMG = [GTM, 'https://*.google-analytics.com'];
 const GA_CONNECT = [GTM, 'https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.google.com'];
 
+/**
+ * YouTube thumbnails (https://i.ytimg.com/vi/<id>/hqdefault.jpg) of the {% video %} cards in articles
+ * (src/components/articles/Video.astro). Only the image: the card links to YouTube, there is no player frame.
+ */
+const YT_THUMBS = 'https://i.ytimg.com';
+
 const csp = (directives: Record<string, string[]>) =>
   Object.entries(directives)
     .map(([name, sources]) => [name, ...sources].join(' '))
@@ -53,14 +59,15 @@ const csp = (directives: Record<string, string[]>) =>
 
 /**
  * CSP of every public page: no inline scripts (islands are external files), no eval. Third parties:
- * Yandex Metrika and Google Analytics (both only after consent) and Cloudflare's cookie-less beacon.
+ * Yandex Metrika and Google Analytics (both only after consent), Cloudflare's cookie-less beacon and YouTube
+ * thumbnails (images only).
  * connect-src has no https://api.github.com, although the brief listed it for /*: only the Keystatic admin
  * talks to GitHub, and it has its own policy (ADMIN_CSP, set by src/middleware.ts). Public pages never need it.
  */
 export const PUBLIC_CSP = csp({
   'default-src': ["'self'"],
   'script-src': ["'self'", ...MC, 'https://yastatic.net', CF_BEACON_SCRIPT, ...GA_SCRIPT],
-  'img-src': ["'self'", 'data:', ...MC, ...GA_IMG],
+  'img-src': ["'self'", 'data:', ...MC, ...GA_IMG, YT_THUMBS],
   'connect-src': ["'self'", ...MC, ...MC_WSS, ...WEBVISOR, CF_BEACON_REPORT, ...GA_CONNECT],
   'frame-src': [...MC, ...WEBVISOR.filter((h) => h.startsWith('https:'))],
   'style-src': ["'self'", "'unsafe-inline'"],
@@ -71,7 +78,8 @@ export const PUBLIC_CSP = csp({
 /**
  * CSP of the Keystatic admin (/keystatic, /api/keystatic). Looser than PUBLIC_CSP only where the admin
  * needs it (checked in the browser with this policy applied, see the Task 14 report):
- * - GitHub avatars and repo images; the GitHub API; blob:/data: images for upload previews;
+ * - GitHub avatars and repo images; the GitHub API; blob:/data: images for upload previews; YouTube thumbnails
+ *   in the preview of the «Видео» block;
  * - Google Fonts: Keystatic's UI (@keystar/ui) loads the Inter font from fonts.googleapis.com; only the
  *   admin, used by the owner, may load it (public pages never use Google Fonts, spec §6.1);
  * - Astro's inline island bootstrap scripts are allowed by their SHA-256 hashes (withScriptHashes),
@@ -80,7 +88,7 @@ export const PUBLIC_CSP = csp({
 export const ADMIN_CSP = csp({
   'default-src': ["'self'"],
   'script-src': ["'self'"],
-  'img-src': ["'self'", 'data:', 'blob:', 'https://avatars.githubusercontent.com', 'https://raw.githubusercontent.com'],
+  'img-src': ["'self'", 'data:', 'blob:', 'https://avatars.githubusercontent.com', 'https://raw.githubusercontent.com', YT_THUMBS],
   'connect-src': ["'self'", 'https://api.github.com'],
   'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
   'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com'],

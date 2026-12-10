@@ -1,0 +1,29 @@
+city: karaganda
+shops:
+  - id: test-rybolov
+    name: 'Тест: Рыболов'
+    address: 'ул. Абая, 12'
+    sells:
+      - snasti
+      - nazhivka
+      - zimnee
+    links:
+      twogis: 'https://2gis.kz/karaganda/firm/70000001000000001'
+      instagram: 'https://www.instagram.com/test_rybolov/'
+      site: 'https://example.com/rybolov'
+    note: 'Тест: мотыль и опарыш круглый год, зимние удочки и балансиры.'
+    checkedAt: '2026-12-10'
+    sources:
+      - title: 'Тест: Instagram магазина'
+        url: 'https://www.instagram.com/test_rybolov/'
+  - id: test-lodki
+    name: 'Тест: Лодки и моторы'
+    address: 'мкр. Самал-2, д. 5'
+    sells:
+      - lodki
+    links:
+      twogis: 'https://2gis.kz/karaganda/firm/70000001000000002'
+    checkedAt: '2026-12-09'
+    sources:
+      - title: 'Тест: карточка в 2ГИС'
+        url: 'https://2gis.kz/karaganda/firm/70000001000000002'

@@ -12,6 +12,7 @@ import {
   PLACE_KINDS,
   PLACE_VERIFICATION,
 } from './places/vocab';
+import { INSTAGRAM_HOSTS, SHOP_NOTE_WORDS, SHOP_SELLS, TWOGIS_HOSTS } from './shops/vocab';
 import { tackleLeakIn } from './tackle/text';
 import {
   LOOK_FOR_WORDS,
@@ -509,6 +510,81 @@ export const tackleSetSchema = z
     });
   });
 
+/** An https link whose host is one of `hosts` (message names the expected site). */
+const linkOn = (hosts: readonly string[], message: string) =>
+  httpsUrl.refine((u) => {
+    try {
+      return hosts.includes(new URL(u).hostname.toLowerCase());
+    } catch {
+      return false;
+    }
+  }, message);
+
+const shopSchema = z
+  .strictObject({
+    id: slug,
+    name: text,
+    address: text,
+    sells: z.array(z.enum(SHOP_SELLS)).min(1, 'отметьте хотя бы одно: снасти, наживка, зимнее или лодки'),
+    links: z.strictObject({
+      twogis: linkOn(TWOGIS_HOSTS, 'ссылка на карточку магазина в 2ГИС: адрес начинается с https://2gis.kz/ (или https://2gis.ru/); короткую ссылку go.2gis.com откройте в браузере и скопируйте полный адрес'),
+      instagram: linkOn(INSTAGRAM_HOSTS, 'ссылка на Instagram: адрес начинается с https://www.instagram.com/').optional(),
+      site: httpsUrl.optional(),
+    }),
+    note: text.optional(),
+    checkedAt: isoDate,
+    sources: z.array(z.strictObject({ title: text, url: httpsUrl })).min(1, 'нужен хотя бы один источник: сайт или Instagram магазина либо его карточка в 2ГИС'),
+  })
+  .superRefine((s, ctx) => {
+    if (new Set(s.sells).size !== s.sells.length) {
+      ctx.addIssue({ code: 'custom', path: ['sells'], message: 'отметка «что продаёт» указана дважды' });
+    }
+    // Published at once and never with a phone or a price (spec 2026-12-10: phones are in the 2GIS card).
+    for (const key of ['name', 'address'] as const) {
+      const leak = priceOrContactIn(s[key]);
+      if (leak) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [key],
+          message: `в тексте есть ${leak} — без телефонов, цен и ссылок: ссылки пишите в поле «Ссылки»`,
+        });
+      }
+    }
+    if (s.note !== undefined) {
+      const leak = tackleLeakIn(s.note);
+      if (leak) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['note'],
+          message: `в заметке есть ${leak} — без телефонов, цен, ссылок и слов «лучший»`,
+        });
+      }
+      const words = wordCount(s.note);
+      if (words > SHOP_NOTE_WORDS) {
+        ctx.addIssue({ code: 'custom', path: ['note'], message: `заметка — не больше ${SHOP_NOTE_WORDS} слов (сейчас ${words})` });
+      }
+    }
+  });
+
+/**
+ * Tackle and bait shops of one city (src/data/shops/<city>.yaml, spec 2026-12-10). The city is a cross-file
+ * reference (it must exist and have a places page) checked by shopRefErrors (src/lib/shops/view.ts) in the page
+ * loader and in tests/unit/shops-data.test.ts. Messages are in Russian: the owner edits shops in the admin
+ * («Магазины»).
+ */
+export const shopsFileSchema = z
+  .strictObject({
+    city: slug,
+    shops: z.array(shopSchema),
+  })
+  .superRefine((f, ctx) => {
+    const seen = new Set<string>();
+    f.shops.forEach((s, i) => {
+      if (seen.has(s.id)) ctx.addIssue({ code: 'custom', path: ['shops', i, 'id'], message: `код магазина «${s.id}» повторяется` });
+      seen.add(s.id);
+    });
+  });
+
 export type RegionData = z.infer<typeof regionDataSchema>;
 export type CityData = z.infer<typeof cityDataSchema>;
 export type BanRecordData = z.infer<typeof banRecordSchema>;
@@ -517,6 +593,8 @@ export type ArticleData = z.infer<typeof articleDataSchema>;
 export type FishData = z.infer<typeof fishDataSchema>;
 export type PlacesFileData = z.infer<typeof placesFileSchema>;
 export type TackleSetData = z.infer<typeof tackleSetSchema>;
+export type ShopsFileData = z.infer<typeof shopsFileSchema>;
+export type ShopData = ShopsFileData['shops'][number];
 
 // Compile-time guarantee that the schemas and the shared interfaces stay in sync.
 // (Region.basins is the wider string[]; the schema narrows it to BasinId[].)

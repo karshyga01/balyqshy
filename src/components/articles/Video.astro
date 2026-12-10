@@ -1,0 +1,98 @@
+---
+// {% video %} of article bodies (markdoc.config.mjs, src/lib/articles/video.ts): a YouTube video as one link card
+// — thumbnail, title, author and «Смотреть на YouTube». No player, no JS: the tap opens YouTube in a new tab.
+// width/height reserve the thumbnail's space (no layout shift) and it loads lazily from i.ytimg.com (allowed in
+// PUBLIC_CSP img-src). The CSS crop to 16:9 hides the black bars of hqdefault.jpg.
+import { VIDEO_CTA, VIDEO_THUMB, videoLang, videoUrls, type VideoProps } from '../../lib/articles/video';
+
+type Props = VideoProps;
+
+const { id, title, author } = Astro.props;
+const { watch, thumb } = videoUrls(id);
+const cta = VIDEO_CTA[videoLang(Astro.url.pathname)];
+---
+
+<a class="video" href={watch} target="_blank" rel="noopener noreferrer" data-article="video" data-video={id}>
+  <span class="thumb">
+    <img src={thumb} alt={title} width={VIDEO_THUMB.width} height={VIDEO_THUMB.height} loading="lazy" decoding="async" />
+    <span class="play" aria-hidden="true"></span>
+  </span>
+  <span class="body">
+    <span class="title">{title}</span>
+    <span class="author">{author}</span>
+    <span class="cta">{cta} <span aria-hidden="true">↗</span></span>
+  </span>
+</a>
+
+<style>
+  .video {
+    display: grid;
+    gap: 0;
+    margin-block: 1.6em;
+    overflow: hidden;
+    border-radius: var(--r-m);
+    background: var(--water);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .video:hover .cta,
+  .video:focus-visible .cta {
+    text-decoration: underline;
+  }
+  .thumb {
+    position: relative;
+    display: block;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: var(--water-2);
+  }
+  /* A plain play mark drawn with CSS: no extra request. */
+  .play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 56px;
+    height: 40px;
+    margin: -20px 0 0 -28px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.7);
+  }
+  .play::after {
+    position: absolute;
+    top: 12px;
+    left: 23px;
+    border-width: 8px 0 8px 14px;
+    border-style: solid;
+    border-color: transparent transparent transparent #fff;
+    content: '';
+  }
+  .body {
+    display: grid;
+    gap: 4px;
+    padding: 12px 14px 14px;
+  }
+  .title {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .author {
+    color: var(--muted);
+    font-size: var(--text-15);
+  }
+  .cta {
+    margin-top: 4px;
+    color: var(--foam);
+    font-size: var(--text-15);
+  }
+  @media (min-width: 560px) {
+    .video {
+      grid-template-columns: 240px 1fr;
+      align-items: center;
+    }
+  }
+</style>

@@ -1,6 +1,6 @@
 // Places catalogue (/mesta/, spec 2026-12-08 wave 2) on the fixture build: tests/fixtures/data/places has
 // karaganda (3 places: free with a caution, a paid pond not verified, a verified base), pavlodar (1 place: no
-// page, not on the index) and kostanay (no places: no page).
+// page, not on the index) and kostanay (no places: no page). tests/fixtures/data/shops has karaganda (2 shops).
 import { expect, test } from '@playwright/test';
 import { PAGE_SCRIPTS } from './scripts';
 
@@ -81,6 +81,48 @@ test('/kk/orindar/qaragandy/: Kazakh template, RU texts linked, prices still hid
   await expect(page.locator('[data-place="test-paid-draft"] [data-place-pending]')).toContainText('нақтылануда');
   await expect(page.locator('[data-place="test-paid-draft"]')).not.toContainText('9999');
   await expect(page.locator('[data-places-ban]')).toHaveAttribute('href', '/kk/tyiym/qaragandy-oblysy/');
+});
+
+test('shops block: after the places, labels, external nofollow links, note and check date (tests/fixtures/data/shops)', async ({ page }) => {
+  await page.goto('/mesta/karaganda/');
+  const block = page.locator('[data-shops]');
+  await expect(block.locator('h2')).toHaveText('Где купить снасти и наживку');
+  await expect(block.locator('[data-shop]')).toHaveCount(2);
+  // After the places list, before the fish links.
+  const order = await page.evaluate(() =>
+    ['#places', '[data-shops]', '[data-places-fish]'].map((s) => document.querySelector(s)!.getBoundingClientRect().top),
+  );
+  expect(order[0]).toBeLessThan(order[1]);
+  expect(order[1]).toBeLessThan(order[2]);
+
+  const shop = block.locator('[data-shop="test-rybolov"]');
+  await expect(shop.locator('h3')).toHaveText('Тест: Рыболов');
+  await expect(shop.locator('[data-shop-address]')).toHaveText('ул. Абая, 12');
+  await expect(shop.locator('[data-shop-sells] li')).toHaveText(['снасти', 'наживка', 'зимнее']);
+  await expect(shop.locator('[data-shop-note]')).toContainText('мотыль и опарыш');
+  await expect(shop.locator('[data-shop-checked]')).toHaveText('проверено 10.12.2026');
+  const links = shop.locator('[data-shop-links] a');
+  await expect(links).toHaveText(['2ГИС', 'Instagram', 'Сайт']);
+  await expect(links.first()).toHaveAttribute('href', 'https://2gis.kz/karaganda/firm/70000001000000001');
+  for (const a of await links.all()) {
+    await expect(a).toHaveAttribute('rel', 'noopener noreferrer nofollow');
+    await expect(a).toHaveAttribute('target', '_blank');
+  }
+  // No phones on the page block.
+  await expect(block.locator('a[href^="tel:"]')).toHaveCount(0);
+
+  const boats = block.locator('[data-shop="test-lodki"]');
+  await expect(boats.locator('[data-shop-sells] li')).toHaveText(['лодки']);
+  await expect(boats.locator('[data-shop-note]')).toHaveCount(0);
+  await expect(boats.locator('[data-shop-links] a')).toHaveText(['2ГИС']);
+  await expect(page.locator(PAGE_SCRIPTS)).toHaveCount(0);
+
+  await page.goto('/kk/orindar/qaragandy/');
+  const kk = page.locator('[data-shops]');
+  await expect(kk.locator('h2')).toHaveText('Құрал мен жем қайдан алуға болады');
+  await expect(kk.locator('[data-shop="test-rybolov"] [data-shop-sells] li')).toHaveText(['құрал', 'жем', 'қысқы']);
+  await expect(kk.locator('[data-shop="test-rybolov"] [data-shop-address]')).toHaveAttribute('lang', 'ru');
+  await expect(kk.locator('[data-shop="test-rybolov"] [data-shop-checked]')).toHaveText('тексерілді 10.12.2026');
 });
 
 test('footer, fish pages and the home picker link to places', async ({ page }) => {

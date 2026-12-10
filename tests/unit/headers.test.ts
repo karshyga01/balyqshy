@@ -59,7 +59,8 @@ const header = (name: string) => all?.headers.filter(([n]) => n === name).map(([
  */
 const THIRD_PARTY: Record<string, string[]> = {
   'script-src': ['https://static.cloudflareinsights.com', 'https://www.googletagmanager.com'],
-  'img-src': ['https://www.googletagmanager.com', 'https://*.google-analytics.com'],
+  // i.ytimg.com: thumbnails of the {% video %} cards (images only, no YouTube player or script).
+  'img-src': ['https://www.googletagmanager.com', 'https://*.google-analytics.com', 'https://i.ytimg.com'],
   'connect-src': [
     'https://cloudflareinsights.com',
     'https://www.googletagmanager.com',
@@ -104,9 +105,12 @@ describe('public/_headers', () => {
         const known = brief.get(name)?.includes(s);
         const metrika = /^(https|wss):\/\/(mc\.yandex\.(ru|kz|com)|mc\.webvisor\.(org|com)|metri[kc]a\.yandex\.(ru|kz|com))$/.test(s);
         const other = (THIRD_PARTY[name] ?? []).includes(s);
-        expect(known || metrika || other, `${name} ${s} is neither in the brief nor a Metrika, GA or Cloudflare host`).toBe(true);
+        expect(known || metrika || other, `${name} ${s} is neither in the brief nor a Metrika, GA, Cloudflare or YouTube thumbnail host`).toBe(true);
       }
     }
+    // YouTube is allowed for thumbnails only: no player frames, no scripts.
+    expect(file).not.toMatch(/youtube\.com|youtube-nocookie\.com/);
+    for (const name of ['script-src', 'frame-src', 'connect-src']) expect(d.get(name), name).not.toContain('https://i.ytimg.com');
     expect(d.get('frame-ancestors')).not.toContain('*');
     expect(d.get('frame-ancestors')).not.toContain("'self'");
   });
@@ -171,6 +175,8 @@ describe('Worker responses (middleware)', () => {
     expect(h['Strict-Transport-Security']).toBe(SECURITY_HEADERS['Strict-Transport-Security']);
     const d = parseCsp(ADMIN_CSP);
     expect(d.get('img-src')).toContain('https://avatars.githubusercontent.com');
+    // Thumbnail in the preview of the «Видео» block.
+    expect(d.get('img-src')).toContain('https://i.ytimg.com');
     expect(d.get('connect-src')).toContain('https://api.github.com');
     expect(ADMIN_CSP).not.toContain('unsafe-eval');
     expect(d.get('script-src')).not.toContain("'unsafe-inline'");

@@ -1,0 +1,137 @@
+---
+// «Где купить снасти и наживку» on a places city page (spec 2026-12-10): the city's tackle and bait shops from
+// src/data/shops/<city>.yaml. Static HTML, no JS. No phones or prices: the 2GIS card has them. Links to shops are
+// external and not endorsed (rel="noopener noreferrer nofollow"). Address and note are written in Russian, so the
+// kk page marks them lang="ru"; the name is the shop's own proper name, left unmarked.
+import { formatDate } from '../../lib/bans/view';
+import type { ShopData } from '../../lib/schemas';
+import { sellsLabels, shopLinks } from '../../lib/shops/view';
+import { SHOPS_TEXT } from '../../lib/shops/vocab';
+import type { Lang } from '../../lib/types';
+
+interface Props {
+  lang: Lang;
+  shops: ShopData[];
+}
+
+const { lang, shops } = Astro.props;
+const text = SHOPS_TEXT[lang];
+const ruText = lang === 'kk' ? 'ru' : undefined;
+const items = shops.map((s) => ({
+  s,
+  sells: sellsLabels(s, lang),
+  links: shopLinks(s, lang),
+  checked: text.checked.replace('{date}', formatDate(s.checkedAt)),
+}));
+---
+
+{
+  items.length > 0 && (
+    <section class="shops" aria-labelledby="h-shops" data-shops>
+      <h2 id="h-shops">{text.title}</h2>
+      <p class="hint">{text.hint}</p>
+      <ul class="list">
+        {items.map((x) => (
+          <li class="shop" id={`shop-${x.s.id}`} data-shop={x.s.id}>
+            <h3>{x.s.name}</h3>
+            <p class="address" lang={ruText} data-shop-address>
+              {x.s.address}
+            </p>
+            <ul class="tags" aria-label={text.sells} data-shop-sells>
+              {x.sells.map((label) => (
+                <li>{label}</li>
+              ))}
+            </ul>
+            {x.s.note && (
+              <p class="note" lang={ruText} data-shop-note>
+                {x.s.note}
+              </p>
+            )}
+            <p class="links" data-shop-links>
+              {x.links.map((l) => (
+                <a href={l.href} target="_blank" rel="noopener noreferrer nofollow" data-shop-link={l.key}>
+                  {l.text}
+                </a>
+              ))}
+            </p>
+            <p class="checked" data-shop-checked>
+              {x.checked}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .shops {
+    max-width: 760px;
+    margin-top: 36px;
+  }
+  .shops > h2 {
+    margin-bottom: 6px;
+    font-size: var(--text-26);
+  }
+  .hint {
+    color: var(--muted);
+    font-size: var(--text-15);
+  }
+  .list {
+    display: grid;
+    gap: 12px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .shop {
+    padding: 14px 16px;
+    border-radius: var(--r-l);
+    background: var(--water);
+    scroll-margin-top: 12px;
+  }
+  .shop h3 {
+    font-size: var(--text-20);
+    overflow-wrap: anywhere;
+  }
+  .address {
+    margin-top: 4px;
+    color: #dce6e3;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tags li {
+    padding: 3px 10px;
+    border-radius: var(--r-pill);
+    background: var(--water-2);
+    font-size: var(--text-13);
+  }
+  .note {
+    margin-top: 8px;
+    color: #dce6e3;
+    font-size: var(--text-15);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 10px;
+    font-size: var(--text-15);
+  }
+  /* Tap targets on a phone: at least 24 px tall. */
+  .links a {
+    display: inline-block;
+    padding-block: 2px;
+  }
+  .checked {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: var(--text-13);
+  }
+</style>
