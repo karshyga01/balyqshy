@@ -1,17 +1,17 @@
 city: shymkent
 shops:
   - id: master-fish
-    name: Master Fish
+    name: MasterFish
     address: ул. Каскабулак (Перова), 23, угол ул. Дулати
     sells: [snasti, zimnee, lodki]
     links:
       twogis: https://2gis.kz/shymkent/firm/70000001039660033
       instagram: https://www.instagram.com/master_fish.kz/
       site: https://master-fish.kz/
-    note: Шымкентский магазин казахстанской сети Master Fish. На сайте сети есть разделы зимней рыбалки, лодок и моторов.
+    note: Шымкентский магазин казахстанской сети MasterFish. На сайте сети есть разделы зимней рыбалки, лодок и моторов.
     checkedAt: '2026-12-10'
     sources:
-      - title: Master Fish — контакты магазинов
+      - title: MasterFish — контакты магазинов
         url: https://master-fish.kz/kontakty/
   - id: kasymbek
     name: Касымбек («Трофей клуб»)

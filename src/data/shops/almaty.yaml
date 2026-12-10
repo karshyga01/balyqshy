@@ -1,7 +1,7 @@
 city: almaty
 shops:
   - id: master-fish-zhandosova
-    name: Master Fish
+    name: MasterFish
     address: ул. Жандосова, 82, угол ул. Розыбакиева
     sells: [snasti, zimnee, lodki]
     links:
@@ -11,9 +11,9 @@ shops:
     note: Сеть рыболовных магазинов; в Алматы есть и другие точки, например на ул. Жансугурова (район Ипподрома). На сайте есть разделы зимней рыбалки, лодок и моторов.
     checkedAt: '2026-12-10'
     sources:
-      - title: Master Fish — контакты магазинов
+      - title: MasterFish — контакты магазинов
         url: https://master-fish.kz/kontakty/
-      - title: Master Fish в Instagram
+      - title: MasterFish в Instagram
         url: https://www.instagram.com/master_fish.kz/
   - id: korgan-center
     name: Корган центр
