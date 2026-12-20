@@ -13,32 +13,32 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",
-    "@astrojs/markdoc": "^2.1.6",
-    "@astrojs/react": "^7.1.9",
-    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/markdoc": "^2.1.7",
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/sitemap": "^3.7.8",
     "@keystatic/astro": "^6.0.0",
     "@keystatic/core": "^0.6.10",
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.4.14",
+    "astro": "^7.5.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "satori": "^0.64.3",
+    "satori": "^0.67.0",
     "suncalc": "^2.1.4",
     "tailwindcss": "^4.3.5",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@types/js-yaml": "^4.0.9",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/suncalc": "^1.9.2",
     "js-yaml": "^4.3.2",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.175.0"
   }
 }
